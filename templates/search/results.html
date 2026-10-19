@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% block title %}Universal Search - ResumeAI{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/search.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="search-page-container">
+    <!-- Header & Search Box -->
+    <header class="search-header-hero">
+        <div class="search-badge">
+            <i class="fas fa-search"></i> Universal Learning Discovery
+        </div>
+        <h1 class="search-title">Universal Global Search</h1>
+        <p class="search-subtitle">
+            Explore and discover any course, subject, topic, concept, practice question, quiz assessment, or career roadmap benchmark across all engineering and professional disciplines.
+        </p>
+
+        <!-- Search Form -->
+        <form action="{{ url_for('search.search_page') }}" method="GET" class="search-form-bar" id="searchPageForm">
+            <div class="search-input-wrapper">
+                <i class="fas fa-search search-bar-icon"></i>
+                <input 
+                    type="text" 
+                    name="q" 
+                    id="searchPageInput" 
+                    class="search-bar-input" 
+                    placeholder="Search anything... (e.g. Python, SQL Joins, Binary Trees, React, REST API)" 
+                    value="{{ query }}"
+                    autocomplete="off"
+                    autofocus
+                >
+                {% if query %}
+                <a href="{{ url_for('search.search_page') }}" class="search-clear-btn" title="Clear search">
+                    <i class="fas fa-times"></i>
+                </a>
+                {% endif %}
+                <button type="submit" class="search-submit-btn" id="btnSearchSubmit">
+                    <span>Search</span>
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+
+            <!-- Type Filter Tabs -->
+            <div class="search-filter-pills" role="tablist">
+                <a href="{{ url_for('search.search_page', q=query) }}" class="filter-pill {% if not filter_type %}active{% endif %}">
+                    All Results
+                </a>
+                <a href="{{ url_for('search.search_page', q=query, type='topic') }}" class="filter-pill {% if filter_type == 'topic' %}active{% endif %}">
+                    <i class="fas fa-book-open"></i> Study Topics
+                </a>
+                <a href="{{ url_for('search.search_page', q=query, type='practice') }}" class="filter-pill {% if filter_type == 'practice' %}active{% endif %}">
+                    <i class="fas fa-code"></i> Practice
+                </a>
+                <a href="{{ url_for('search.search_page', q=query, type='quiz') }}" class="filter-pill {% if filter_type == 'quiz' %}active{% endif %}">
+                    <i class="fas fa-award"></i> Quizzes
+                </a>
+                <a href="{{ url_for('search.search_page', q=query, type='course') }}" class="filter-pill {% if filter_type == 'course' %}active{% endif %}">
+                    <i class="fas fa-layer-group"></i> Courses
+                </a>
+                <a href="{{ url_for('search.search_page', q=query, type='skill') }}" class="filter-pill {% if filter_type == 'skill' %}active{% endif %}">
+                    <i class="fas fa-check-circle"></i> Skills &amp; Benchmarks
+                </a>
+            </div>
+        </form>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="search-results-section" id="searchResultsSection">
+        {% if query %}
+            <div class="results-meta-bar">
+                <div class="results-count">
+                    Showing <strong>{{ response.total }}</strong> result{{ 's' if response.total != 1 else '' }} for "<strong>{{ query }}</strong>"
+                    {% if filter_type %} in <em>{{ filter_type }}</em>{% endif %}
+                </div>
+                <div class="search-mode-tag">
+                    <i class="fas fa-compass"></i> Universal Explore Mode
+                </div>
+            </div>
+
+            {% if response.total == 0 %}
+                <div class="search-empty-state">
+                    <div class="empty-icon-wrap">
+                        <i class="fas fa-search-minus"></i>
+                    </div>
+                    <h2>No matching learning resources found</h2>
+                    <p>We couldn't find any resources matching "<strong>{{ query }}</strong>". Try searching for core engineering concepts such as:</p>
+                    <div class="suggested-queries">
+                        <a href="{{ url_for('search.search_page', q='Python') }}" class="suggested-tag">Python</a>
+                        <a href="{{ url_for('search.search_page', q='SQL') }}" class="suggested-tag">SQL</a>
+                        <a href="{{ url_for('search.search_page', q='Binary Trees') }}" class="suggested-tag">Binary Trees</a>
+                        <a href="{{ url_for('search.search_page', q='Operating Systems') }}" class="suggested-tag">Operating Systems</a>
+                        <a href="{{ url_for('search.search_page', q='React') }}" class="suggested-tag">React</a>
+                        <a href="{{ url_for('search.search_page', q='Machine Learning') }}" class="suggested-tag">Machine Learning</a>
+                    </div>
+                </div>
+            {% else %}
+                <div class="search-cards-grid">
+                    {% for item in response.results %}
+                        <div class="search-result-card type-{{ item.type }}">
+                            <div class="card-header-row">
+                                <span class="result-badge badge-{{ item.type }}">
+                                    {% if item.type == 'topic' %}
+                                        <i class="fas fa-book-open"></i> Study Topic
+                                    {% elif item.type == 'practice' %}
+                                        <i class="fas fa-code"></i> Practice Topic
+                                    {% elif item.type == 'quiz' %}
+                                        <i class="fas fa-award"></i> Diagnostic Quiz
+                                    {% elif item.type == 'course' %}
+                                        <i class="fas fa-layer-group"></i> Course
+                                    {% elif item.type == 'concept' %}
+                                        <i class="fas fa-lightbulb"></i> Tested Concept
+                                    {% elif item.type == 'skill' %}
+                                        <i class="fas fa-check-circle"></i> Industry Benchmark
+                                    {% elif item.type == 'roadmap' %}
+                                        <i class="fas fa-compass"></i> Roadmap Stage
+                                    {% else %}
+                                        <i class="fas fa-bookmark"></i> Resource
+                                    {% endif %}
+                                </span>
+                                {% if item.parent_title %}
+                                    <span class="parent-title">{{ item.parent_title }}</span>
+                                {% endif %}
+                            </div>
+
+                            <h3 class="card-title">
+                                <a href="{{ item.route }}">{{ item.title }}</a>
+                            </h3>
+
+                            <p class="card-description">{{ item.description }}</p>
+
+                            <div class="card-footer-row">
+                                <div class="card-meta">
+                                    {% if item.metadata.difficulty %}
+                                        <span class="meta-tag"><i class="fas fa-signal"></i> {{ item.metadata.difficulty }}</span>
+                                    {% endif %}
+                                    {% if item.metadata.domain %}
+                                        <span class="meta-tag"><i class="fas fa-tag"></i> {{ item.metadata.domain|upper }}</span>
+                                    {% endif %}
+                                    {% if item.metadata.category %}
+                                        <span class="meta-tag"><i class="fas fa-folder"></i> {{ item.metadata.category }}</span>
+                                    {% endif %}
+                                </div>
+                                <a href="{{ item.route }}" class="card-action-btn">
+                                    <span>
+                                        {% if item.type == 'topic' %}Read Topic &rarr;
+                                        {% elif item.type == 'practice' %}Start Practice &rarr;
+                                        {% elif item.type == 'quiz' %}Take Quiz &rarr;
+                                        {% elif item.type == 'course' %}Browse Course &rarr;
+                                        {% elif item.type == 'skill' %}View in Roadmap &rarr;
+                                        {% else %}Explore &rarr;{% endif %}
+                                    </span>
+                                </a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% else %}
+            <!-- Initial landing state when query is empty -->
+            <div class="search-initial-state">
+                <div class="initial-icon-wrap">
+                    <i class="fas fa-compass"></i>
+                </div>
+                <h2>Explore the Entire Universal Learning Catalog</h2>
+                <p>Search across 10 distinct learning categories including Computer Science, Programming, Data Science, Machine Learning, Mathematics, Electronics, Quantitative Aptitude, and Professional Skills.</p>
+
+                <div class="popular-search-section">
+                    <span class="popular-label">Popular Topics:</span>
+                    <div class="popular-pills">
+                        <a href="{{ url_for('search.search_page', q='Python') }}" class="popular-pill"><i class="fab fa-python"></i> Python OOP</a>
+                        <a href="{{ url_for('search.search_page', q='SQL') }}" class="popular-pill"><i class="fas fa-database"></i> SQL Relational Joins</a>
+                        <a href="{{ url_for('search.search_page', q='Binary Trees') }}" class="popular-pill"><i class="fas fa-network-wired"></i> Binary Search Trees</a>
+                        <a href="{{ url_for('search.search_page', q='Operating Systems') }}" class="popular-pill"><i class="fas fa-cogs"></i> OS Deadlocks</a>
+                        <a href="{{ url_for('search.search_page', q='React') }}" class="popular-pill"><i class="fab fa-react"></i> React Hooks</a>
+                        <a href="{{ url_for('search.search_page', q='Machine Learning') }}" class="popular-pill"><i class="fas fa-brain"></i> Linear Regression</a>
+                        <a href="{{ url_for('search.search_page', q='REST APIs') }}" class="popular-pill"><i class="fas fa-plug"></i> REST Architecture</a>
+                        <a href="{{ url_for('search.search_page', q='Bayes') }}" class="popular-pill"><i class="fas fa-calculator"></i> Bayes' Theorem</a>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </main>
+</div>
+{% endblock %}

@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block title %}{{ overview.topic.title }} - Topic Quiz - ResumeAI{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/quiz.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="quiz-container" style="max-width: 900px;">
+
+    <!-- TOP CONTEXTUAL NAV (BACK + SEARCH) -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.75rem;">
+        <a href="{{ url_for('quiz.quiz_hub_view') }}" class="back-link" style="color: #6B21A8; text-decoration: none; font-size: 0.92rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.4rem;">
+            &larr; Back to Quiz Center
+        </a>
+        <button type="button" onclick="document.getElementById('navGlobalSearchTrigger')?.click()" class="btn-card-action" style="padding: 0.4rem 0.85rem; font-size: 0.85rem; font-weight: 700; background: #FFFFFF; color: #102A43; border: 1px solid #D7E2EE; border-radius: 8px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.04);">
+            🔍 Search Quizzes (Ctrl+K)
+        </button>
+    </div>
+
+    <!-- Topic Card Header -->
+    <div class="runner-card" style="margin-bottom: 2rem;">
+        <div style="display: flex; gap: 1.5rem; align-items: flex-start; flex-wrap: wrap;">
+            <div class="card-icon" style="width: 56px; height: 56px; font-size: 1.6rem;">
+                <i class="{{ overview.topic.icon }}"></i>
+            </div>
+            <div style="flex: 1;">
+                <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.4rem;">
+                    <span class="badge" style="background: rgba(168, 85, 247, 0.15); color: #6B21A8; font-size: 0.75rem; padding: 2px 8px; border-radius: 4px;">
+                        {{ overview.topic.domain }}
+                    </span>
+                    <span class="badge" style="background: rgba(56, 189, 248, 0.15); color: #0369A1; font-size: 0.75rem; padding: 2px 8px; border-radius: 4px;">
+                        {{ overview.total_available_questions }} Questions Available
+                    </span>
+                </div>
+                <h1 style="font-size: 1.8rem; font-weight: 800; color: #102A43; margin: 0 0 0.5rem;">
+                    {{ overview.topic.title }} Quiz
+                </h1>
+                <p style="color: var(--quiz-text-muted); font-size: 0.95rem; margin: 0; line-height: 1.5;">
+                    {{ overview.topic.description }}
+                </p>
+            </div>
+        </div>
+
+        <!-- Cross-Module Quick Links -->
+        <div style="display: flex; gap: 0.75rem; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--quiz-border); flex-wrap: wrap;">
+            {% if overview.topic.study_topic_id %}
+            <a href="{{ url_for('study.topic_learning_view', identifier=overview.topic.study_topic_id) }}" class="btn-quiz-secondary">
+                <i class="fas fa-book-reader" style="color: #38bdf8;"></i> Review Study Guide
+            </a>
+            {% endif %}
+            {% if overview.topic.practice_topic_id %}
+            <a href="{{ url_for('practice.practice_topic_view', topic_id_or_slug=overview.topic.practice_topic_id) }}" class="btn-quiz-secondary">
+                <i class="fas fa-code" style="color: #34d399;"></i> Hands-On Practice
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Tested Concepts Breakdown (WHITE CARDS) -->
+    <div class="runner-card" style="margin-bottom: 2rem; background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 16px; padding: 1.75rem;">
+        <h3 style="font-size: 1.15rem; font-weight: 800; color: #102A43; margin: 0 0 1rem;">
+            Concepts Tested in this Assessment
+        </h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.75rem;">
+            {% for c in overview.concepts %}
+            <div style="background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 10px; padding: 0.85rem 1.1rem; display: flex; align-items: center; gap: 0.75rem; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);">
+                <i class="fas fa-check-circle" style="color: #EC4899; font-size: 0.95rem;"></i>
+                <span style="font-size: 0.92rem; color: #102A43; font-weight: 700;">{{ c.name }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Five Quiz Levels Overview (WHITE CARDS) -->
+    <div class="runner-card" style="margin-bottom: 2rem; background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 16px; padding: 1.75rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+            <h3 style="font-size: 1.15rem; font-weight: 800; color: #102A43; margin: 0;">
+                Five Graded Assessment Levels (100 Questions)
+            </h3>
+            <span style="font-size: 0.8rem; font-weight: 700; color: #7C3AED; background: #F5F3FF; border: 1px solid #DDD6FE; padding: 0.2rem 0.6rem; border-radius: 6px;">
+                20 Questions Per Level
+            </span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem;">
+            <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 0.85rem; text-align: center;">
+                <div style="font-size: 0.75rem; font-weight: 800; color: #059669; text-transform: uppercase;">Level 1</div>
+                <div style="font-size: 0.95rem; font-weight: 800; color: #102A43; margin: 0.2rem 0;">Easy</div>
+                <div style="font-size: 0.78rem; color: #526B84;">20 Questions</div>
+            </div>
+            <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 0.85rem; text-align: center;">
+                <div style="font-size: 0.75rem; font-weight: 800; color: #0284C7; text-transform: uppercase;">Level 2</div>
+                <div style="font-size: 0.95rem; font-weight: 800; color: #102A43; margin: 0.2rem 0;">Intermediate</div>
+                <div style="font-size: 0.78rem; color: #526B84;">20 Questions</div>
+            </div>
+            <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 0.85rem; text-align: center;">
+                <div style="font-size: 0.75rem; font-weight: 800; color: #D97706; text-transform: uppercase;">Level 3</div>
+                <div style="font-size: 0.95rem; font-weight: 800; color: #102A43; margin: 0.2rem 0;">Hard</div>
+                <div style="font-size: 0.78rem; color: #526B84;">20 Questions</div>
+            </div>
+            <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 0.85rem; text-align: center;">
+                <div style="font-size: 0.75rem; font-weight: 800; color: #DC2626; text-transform: uppercase;">Level 4</div>
+                <div style="font-size: 0.95rem; font-weight: 800; color: #102A43; margin: 0.2rem 0;">Advanced</div>
+                <div style="font-size: 0.78rem; color: #526B84;">20 Questions</div>
+            </div>
+            <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 0.85rem; text-align: center;">
+                <div style="font-size: 0.75rem; font-weight: 800; color: #7C3AED; text-transform: uppercase;">Level 5</div>
+                <div style="font-size: 0.95rem; font-weight: 800; color: #102A43; margin: 0.2rem 0;">Expert</div>
+                <div style="font-size: 0.78rem; color: #526B84;">20 Questions</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Launch Form (WHITE CARD) -->
+    <div class="runner-card" style="background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 16px; padding: 1.75rem;">
+        <h3 style="font-size: 1.15rem; font-weight: 800; color: #102A43; margin: 0 0 1.25rem;">
+            Configure Assessment Parameters
+        </h3>
+
+        <form id="quizLauncherForm" onsubmit="event.preventDefault(); launchQuiz();">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.75rem;">
+                <div>
+                    <label style="display: block; font-size: 0.85rem; font-weight: 700; color: #163A5F; margin-bottom: 0.5rem;">
+                        Select Difficulty Level
+                    </label>
+                    <select id="selectDifficulty" style="width: 100%; background: #FFFFFF; border: 1px solid #D7E2EE; color: #102A43; padding: 0.75rem 1rem; border-radius: 8px; font-size: 0.95rem; font-weight: 600;">
+                        <option value="Adaptive" selected>Adaptive Multi-Tier (Recommended)</option>
+                        <option value="Easy">Level 1 — Easy (20 Questions)</option>
+                        <option value="Intermediate">Level 2 — Intermediate (20 Questions)</option>
+                        <option value="Hard">Level 3 — Hard (20 Questions)</option>
+                        <option value="Advanced">Level 4 — Advanced (20 Questions)</option>
+                        <option value="Expert">Level 5 — Expert / Challenge (20 Questions)</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="display: block; font-size: 0.85rem; font-weight: 700; color: #163A5F; margin-bottom: 0.5rem;">
+                        Number of Questions
+                    </label>
+                    <select id="selectCount" style="width: 100%; background: #FFFFFF; border: 1px solid #D7E2EE; color: #102A43; padding: 0.75rem 1rem; border-radius: 8px; font-size: 0.95rem; font-weight: 600;">
+                        <option value="5" selected>Standard Assessment (5 Questions)</option>
+                        <option value="10">Extended Assessment (10 Questions)</option>
+                        <option value="20">Full Level Assessment (20 Questions)</option>
+                        <option value="3">Quick Check (3 Questions)</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-daily-start" style="width: 100%; padding: 0.85rem; font-weight: 800;" id="btnStartQuizSession">
+                <i class="fas fa-play"></i> Begin Quiz &rarr;
+            </button>
+        </form>
+    </div>
+
+</div>
+
+<script>
+async function launchQuiz() {
+    const diff = document.getElementById("selectDifficulty").value;
+    const count = parseInt(document.getElementById("selectCount").value, 10);
+    const btn = document.getElementById("btnStartQuizSession");
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Initializing Session...';
+
+    try {
+        const res = await fetch("{{ url_for('quiz.api_quiz_session_start') }}", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                topic_id: "{{ overview.topic.id }}",
+                quiz_type: "topic",
+                difficulty: diff,
+                question_count: count
+            })
+        });
+        const data = await res.json();
+        if (data.success && data.session) {
+            window.location.href = "/quiz/session/" + data.session.id;
+        } else {
+            alert(data.error || "Failed to start quiz.");
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-play"></i> Begin Quiz &rarr;';
+        }
+    } catch (e) {
+        console.error(e);
+        alert("An error occurred starting the quiz.");
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-play"></i> Begin Quiz &rarr;';
+    }
+}
+</script>
+{% endblock %}

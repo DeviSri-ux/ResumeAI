@@ -1,0 +1,478 @@
+{% extends "base.html" %}
+
+{% block title %}Career Intelligence &amp; Growth Roadmap - ResumeAI{% endblock %}
+
+{% block content %}
+<div class="career-container">
+
+    <!-- Breadcrumb & Navigation Bar -->
+    <div class="report-nav-bar">
+        {% if submission %}
+        <a href="{{ url_for('analyze_view', id=submission.id) }}" class="back-link" id="backToAnalysisBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            {{ t('career.back_to_analysis') }}
+        </a>
+        {% else %}
+        <a href="{{ url_for('index') }}" class="back-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            {{ t('career.back_to_dashboard') }}
+        </a>
+        {% endif %}
+
+        <div class="report-actions">
+            <a href="{{ url_for('roadmap_view', id=submission.id if submission and submission.id else '') }}" class="btn btn-primary btn-sm" id="btnGoToDedicatedRoadmap" style="background: linear-gradient(135deg, #168CFF, #315CF5); color: #fff; font-weight: 700;">
+                🗺️ {{ t('career.dedicated_roadmap') }} &rarr;
+            </a>
+            <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('navGlobalSearchTrigger')?.click()" title="Search catalog (Ctrl+K)">
+                🔍 {{ t('career.search_catalog') }}
+            </button>
+            {% if submission %}
+            <a href="{{ url_for('analyze_view', id=submission.id) }}" class="btn btn-outline btn-sm">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="20" x2="18" y2="10"></line>
+                    <line x1="12" y1="20" x2="12" y2="4"></line>
+                    <line x1="6" y1="20" x2="6" y2="14"></line>
+                </svg>
+                {{ t('career.view_6pillar') }}
+            </a>
+            {% endif %}
+            <a href="{{ url_for('index') }}#upload-card" class="btn btn-outline btn-sm">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                {{ t('career.upload_another') }}
+            </a>
+        </div>
+    </div>
+
+    <!-- Error State: Submission ID Not Found -->
+    {% if not_found %}
+    <div class="career-error-card">
+        <div class="career-error-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="15" y1="9" x2="9" y2="15"></line>
+                <line x1="9" y1="9" x2="15" y2="15"></line>
+            </svg>
+        </div>
+        <div class="career-error-body">
+            <h3>{{ t('career.record_not_found') }}</h3>
+            <p>{{ t('career.record_not_found_desc') }}</p>
+            <div class="career-empty-actions">
+                <a href="{{ url_for('index') }}#upload-card" class="btn btn-primary">
+                    {{ t('career.upload_new') }} &rarr;
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Empty State: No Active Submission -->
+    {% elif not submission %}
+    <div class="career-empty-hero">
+        <div class="career-empty-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+        </div>
+        <h2 class="career-empty-title">{{ t('career.unlock_title') }}</h2>
+        <p class="career-empty-desc">
+            {{ t('career.unlock_desc') }}
+        </p>
+        <div class="career-empty-actions">
+            <a href="{{ url_for('index') }}#upload-card" class="btn btn-primary btn-lg">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
+                {{ t('career.upload_analyze_btn') }}
+            </a>
+        </div>
+    </div>
+
+    <!-- Active State: Career Dashboard -->
+    {% else %}
+
+    <!-- Top Header Banner -->
+    <div class="career-hero-card">
+        <div class="career-hero-content">
+            <div class="notice-badge-row">
+                <span class="status-badge info">{{ t('career.hero_badge_standing') }}</span>
+                <span class="status-badge success-badge">{{ t('career.hero_badge_evidence') }}</span>
+                <span class="status-badge standby">{{ t('career.hero_badge_eval') }}</span>
+            </div>
+            <h1 class="career-hero-title">{{ t('career.hero_title') }}</h1>
+            <div style="font-size: 1.1rem; font-weight: 800; color: #1D4ED8; margin-bottom: 0.5rem; letter-spacing: 0.02em;">
+                📍 {{ t('career.hero_subhead') }}
+            </div>
+            <p class="career-hero-subtitle">
+                {{ t('career.hero_desc') }} <strong>{{ submission.target_role }}</strong>.
+            </p>
+            <div class="metadata-chips" style="margin-top: 1rem; display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                <span class="chip chip-role">{{ t('career.target_role_label') }} <strong>{{ submission.target_role }}</strong></span>
+                <button type="button" onclick="document.getElementById('modalChangeTargetRole').style.display='flex'" class="btn btn-outline btn-xs" style="color: #1D4ED8; border: 1px solid #BFDBFE; background: #EFF6FF; font-weight: 700; cursor: pointer; border-radius: 6px; padding: 0.25rem 0.75rem;">
+                    ✏️ {{ t('career.change_target_role') }}
+                </button>
+                <span class="chip chip-type">{{ t('career.format_label') }} {{ submission.file_type }}</span>
+                <span class="chip chip-time">{{ submission.created_at }}</span>
+                <span class="chip">ID: <code>{{ submission.id[:8] }}...</code></span>
+            </div>
+            <div style="margin-top: 1.25rem; display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                <a href="{{ url_for('roadmap_view', id=submission.id) }}" class="btn btn-primary btn-sm" style="background: linear-gradient(135deg, #168CFF, #315CF5); color: #fff; font-weight: 700; border: none; padding: 0.65rem 1.25rem; border-radius: 10px; display: inline-flex; align-items: center; gap: 0.4rem; box-shadow: 0 4px 14px rgba(22, 140, 255, 0.4); text-decoration: none;">
+                    🗺️ {{ t('career.open_dedicated_roadmap') }} &rarr;
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications Banner -->
+    {% if career_data and career_data.notifications %}
+    <div class="career-notifications-wrap" id="careerNotificationsSection">
+        <div class="notif-header-row">
+            <div class="notif-title-group">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="notif-bell-icon">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                </svg>
+                <h3 class="notif-section-title">{{ t('career.actionable_updates') }}</h3>
+            </div>
+            <button type="button" class="btn btn-outline btn-xs" id="markAllNotifsBtn" onclick="markAllNotificationsRead('{{ submission.id }}')">
+                {{ t('career.mark_all_read') }}
+            </button>
+        </div>
+        <div class="notif-list" id="notifItemsContainer">
+            {% for notif in career_data.notifications %}
+            <div class="notif-item priority-{{ notif.priority|lower }} {% if notif.read %}is-read{% endif %}" id="notif-card-{{ notif.id }}">
+                <div class="notif-priority-indicator">
+                    <span class="notif-badge badge-{{ notif.priority|lower }}">{{ notif.priority }}</span>
+                </div>
+                <div class="notif-item-body">
+                    <h4 class="notif-item-title">{{ notif.title }}</h4>
+                    <p class="notif-item-msg">{{ notif.message }}</p>
+                    <span class="notif-item-reason"><strong>{{ t('career.why_label') }}</strong> {{ notif.reason }}</span>
+                </div>
+                {% if not notif.read %}
+                <button type="button" class="btn-notif-dismiss" title="Mark read" aria-label="Mark notification read" onclick="markNotificationRead('{{ notif.id }}')">
+                    &check;
+                </button>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Main Career Content Grid -->
+    <div class="career-grid">
+
+        <!-- Left Column: Career Profile & Readiness -->
+        <div class="career-column-left">
+
+            <!-- SECTION 1: CAREER PROFILE -->
+            <section class="career-card" id="sectionCareerProfile">
+                <div class="career-card-header">
+                    <div class="career-card-icon-box">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="career-card-title">{{ t('career.profile_title') }}</h2>
+                        <p class="career-card-desc">{{ t('career.profile_desc') }}</p>
+                    </div>
+                </div>
+
+                <div class="career-card-body">
+                    <div class="profile-meta-grid">
+                        <div class="profile-meta-item">
+                            <span class="profile-meta-label">{{ t('career.selected_target_role') }}</span>
+                            <span class="profile-meta-val highlight">{{ submission.target_role }}</span>
+                        </div>
+                        <div class="profile-meta-item">
+                            <span class="profile-meta-label">{{ t('career.resume_analysis_status') }}</span>
+                            <span class="profile-meta-val">
+                                {% if submission.analysis_status == 'complete' %}
+                                <span class="status-dot-inline green"></span> {{ t('career.status_validated') }}
+                                {% else %}
+                                <span class="status-dot-inline yellow"></span> {{ t('career.status_doc_verified') }}
+                                {% endif %}
+                            </span>
+                        </div>
+                        <div class="profile-meta-item">
+                            <span class="profile-meta-label">{{ t('career.experience_tier') }}</span>
+                            <span class="profile-meta-val">
+                                {{ career_data.career_profile.experience_level if career_data and career_data.career_profile else "Entry Level / Emerging" }}
+                            </span>
+                        </div>
+                    </div>
+
+                    {% if role_benchmark and role_benchmark.description %}
+                    <div style="margin-top: 1rem; padding: 0.85rem 1.1rem; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px;">
+                        <span style="display: block; font-size: 0.72rem; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem;">{{ t('career.role_scope_purpose') }}</span>
+                        <p style="margin: 0; font-size: 0.88rem; color: #1E293B; line-height: 1.55;">{{ role_benchmark.description }}</p>
+                    </div>
+                    {% endif %}
+
+                    <div class="profile-summary-box" style="margin-top: 1rem;">
+                        <span class="summary-box-label">{{ t('career.current_profile_assessment') }}</span>
+                        <p class="summary-box-text">
+                            {{ career_data.career_profile.current_profile_summary if career_data and career_data.career_profile else "Your resume has been evaluated against the competency requirements for this target role." }}
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 2: CAREER READINESS ASSESSMENT -->
+            <section class="career-card" id="sectionProgress">
+                <div class="career-card-header">
+                    <div class="career-card-icon-box">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="career-card-title">{{ t('career.readiness_title') }}</h2>
+                        <p class="career-card-desc">{{ t('career.readiness_desc') }}</p>
+                    </div>
+                </div>
+
+                <div class="career-card-body">
+                    {% set detected = career_data.skill_profile.detected_skills if career_data and career_data.skill_profile else [] %}
+                    {% set gaps = career_data.skill_gaps if career_data and career_data.skill_gaps else [] %}
+                    {% set needs_evidence = gaps | selectattr('evidence_category', 'equalto', 'NOT CLEARLY MENTIONED') | list %}
+                    {% set needs_development = gaps | selectattr('priority_tier', 'in', ['DO FIRST', 'DO NEXT']) | list %}
+
+                    <div class="progress-stats-grid" style="margin-bottom: 1.25rem;">
+                        <div class="prog-stat-box" style="border-left: 4px solid #16B878;">
+                            <span class="prog-stat-number">{{ detected | length }}</span>
+                            <span class="prog-stat-title">{{ t('career.already_demonstrated') }}</span>
+                        </div>
+                        <div class="prog-stat-box" style="border-left: 4px solid #FF8A00;">
+                            <span class="prog-stat-number">{{ needs_evidence | length }}</span>
+                            <span class="prog-stat-title">{{ t('career.need_stronger_evidence') }}</span>
+                        </div>
+                        <div class="prog-stat-box" style="border-left: 4px solid #315CF5;">
+                            <span class="prog-stat-number">{{ needs_development | length }}</span>
+                            <span class="prog-stat-title">{{ t('career.need_development') }}</span>
+                        </div>
+                    </div>
+
+                    <div class="profile-summary-box" style="background: #F8FAFC; border: 1px solid #D7E2EE; border-radius: 12px; padding: 1rem 1.15rem; margin-bottom: 0;">
+                        <span class="summary-box-label">{{ t('career.how_to_read') }}</span>
+                        <p class="summary-box-text" style="color: #294765; line-height: 1.6; margin: 0.35rem 0 0 0;">
+                            {{ t('career.how_to_read_desc') }}
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- Right Column: Target Role Requirements & Evidence Expectations -->
+        <div class="career-column-right">
+
+            <!-- SECTION 3: TARGET ROLE REQUIREMENTS & EXPECTATIONS -->
+            <section class="career-card" id="sectionRoleRequirements">
+                <div class="career-card-header">
+                    <div class="career-card-icon-box" style="background: #EFF6FF; color: #1E40AF; border: 1px solid #BFDBFE;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                            <polyline points="10 9 9 9 8 9"></polyline>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="career-card-title">{{ t('career.competency_expectations') }}</h2>
+                        <p class="career-card-desc">{{ t('career.competency_expectations_desc') }} {{ submission.target_role }}</p>
+                    </div>
+                </div>
+
+                <div class="career-card-body">
+                    {% if role_benchmark and role_benchmark.core_foundations %}
+                    <div style="margin-bottom: 1.25rem;">
+                        <span style="display: block; font-size: 0.75rem; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.45rem;">{{ t('career.core_foundations') }}</span>
+                        <div style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
+                            {% for c in role_benchmark.core_foundations %}
+                            <span style="font-size: 0.78rem; font-weight: 700; background: #EFF6FF; color: #1E40AF; border: 1px solid #BFDBFE; padding: 0.25rem 0.65rem; border-radius: 6px;">{{ c }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if role_benchmark and role_benchmark.tools %}
+                    <div style="margin-bottom: 1.25rem;">
+                        <span style="display: block; font-size: 0.75rem; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.45rem;">{{ t('career.industry_tools') }}</span>
+                        <div style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
+                            {% for t in role_benchmark.tools %}
+                            <span style="font-size: 0.78rem; font-weight: 600; background: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; padding: 0.25rem 0.65rem; border-radius: 6px;">{{ t }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Evidence Employers Commonly Expect -->
+                    <div style="margin-top: 1rem; border-top: 1px solid #E2E8F0; padding-top: 1rem;">
+                        <span style="display: block; font-size: 0.75rem; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.65rem;">{{ t('career.evidence_expectations') }}</span>
+                        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                            <div style="display: flex; gap: 0.65rem; align-items: flex-start;">
+                                <span style="font-size: 1rem; line-height: 1.2;">📦</span>
+                                <div>
+                                    <strong style="font-size: 0.85rem; color: #102A43;">{{ t('career.verifiable_projects') }}</strong>
+                                    <p style="margin: 0.15rem 0 0 0; font-size: 0.82rem; color: #475569; line-height: 1.45;">{{ t('career.verifiable_projects_desc') }}</p>
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 0.65rem; align-items: flex-start;">
+                                <span style="font-size: 1rem; line-height: 1.2;">🧪</span>
+                                <div>
+                                    <strong style="font-size: 0.85rem; color: #102A43;">{{ t('career.measurable_scope') }}</strong>
+                                    <p style="margin: 0.15rem 0 0 0; font-size: 0.82rem; color: #475569; line-height: 1.45;">{{ t('career.measurable_scope_desc') }}</p>
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 0.65rem; align-items: flex-start;">
+                                <span style="font-size: 1rem; line-height: 1.2;">📈</span>
+                                <div>
+                                    <strong style="font-size: 0.85rem; color: #102A43;">{{ t('career.engineering_hygiene') }}</strong>
+                                    <p style="margin: 0.15rem 0 0 0; font-size: 0.82rem; color: #475569; line-height: 1.45;">{{ t('career.engineering_hygiene_desc') }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Roadmap Handoff Notice -->
+                    <div style="margin-top: 1.25rem; padding: 1.15rem; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">
+                        <div>
+                            <span style="font-size: 0.72rem; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 0.2rem;">{{ t('career.ordered_plan') }}</span>
+                            <p style="margin: 0; font-size: 0.84rem; color: #334155;">{{ t('career.ordered_plan_desc') }}</p>
+                        </div>
+                        <a href="{{ url_for('roadmap_view', id=submission.id if submission and submission.id else '') }}" class="btn btn-primary btn-sm" id="btnViewCareerRoadmap" style="background: linear-gradient(135deg, #168CFF, #315CF5); color: #FFFFFF; font-weight: 700; text-decoration: none; padding: 0.55rem 1.1rem; border-radius: 8px;">
+                            {{ t('career.view_career_roadmap') }} &rarr;
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+    <!-- MODAL: CHANGE TARGET ROLE (20 ROLE FAMILIES) -->
+    <div id="modalChangeTargetRole" style="display: none; position: fixed; inset: 0; background: rgba(7, 27, 58, 0.65); backdrop-filter: blur(4px); z-index: 9999; justify-content: center; align-items: center; padding: 1rem;">
+        <div style="background: #FFFFFF; border-radius: 16px; border: 1px solid #D7E2EE; width: 100%; max-width: 520px; box-shadow: 0 16px 36px rgba(0, 0, 0, 0.2); overflow: hidden;">
+            <div style="background: #0E2552; padding: 1.25rem 1.5rem; display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; align-items: center; gap: 0.6rem;">
+                    <span style="font-size: 1.2rem;">🎯</span>
+                    <h3 style="color: #FFFFFF; font-size: 1.15rem; font-weight: 800; margin: 0;">{{ t('career.modal_title') }}</h3>
+                </div>
+                <button type="button" onclick="document.getElementById('modalChangeTargetRole').style.display='none'" style="background: none; border: none; color: #FFFFFF; font-size: 1.4rem; cursor: pointer; line-height: 1;">&times;</button>
+            </div>
+            <form action="{{ url_for('set_target_role') }}" method="POST" style="padding: 1.5rem;">
+                <input type="hidden" name="submission_id" value="{{ submission.id if submission else '' }}">
+                <p style="font-size: 0.9rem; color: #294765; margin: 0 0 1.25rem 0; line-height: 1.5;">
+                    {{ t('career.modal_desc') }}
+                </p>
+                <div style="margin-bottom: 1.25rem;">
+                    <label for="selectTargetRole" style="display: block; font-size: 0.85rem; font-weight: 700; color: #102A43; margin-bottom: 0.4rem;">
+                        {{ t('career.modal_select_label') }}
+                    </label>
+                    <select id="selectTargetRole" name="target_role" onchange="if(this.value==='custom'){document.getElementById('customRoleInput').style.display='block';}else{document.getElementById('customRoleInput').style.display='none';}" style="width: 100%; padding: 0.65rem 0.85rem; border-radius: 8px; border: 1px solid #CBD5E1; font-size: 0.92rem; color: #102A43; background: #F8FAFC;">
+                        <option value="Software Engineer" {% if submission and submission.target_role == 'Software Engineer' %}selected{% endif %}>1. Software Engineer / Developer</option>
+                        <option value="Full Stack Developer" {% if submission and submission.target_role == 'Full Stack Developer' %}selected{% endif %}>2. Full Stack Developer</option>
+                        <option value="Frontend Developer" {% if submission and submission.target_role == 'Frontend Developer' %}selected{% endif %}>3. Frontend Developer</option>
+                        <option value="Backend Developer" {% if submission and submission.target_role == 'Backend Developer' %}selected{% endif %}>4. Backend Developer</option>
+                        <option value="Mobile App Developer" {% if submission and submission.target_role == 'Mobile App Developer' %}selected{% endif %}>5. Mobile App Developer (iOS / Android)</option>
+                        <option value="Data Analyst" {% if submission and submission.target_role == 'Data Analyst' %}selected{% endif %}>6. Data Analyst / BI Analyst</option>
+                        <option value="Data Scientist" {% if submission and submission.target_role == 'Data Scientist' %}selected{% endif %}>7. Data Scientist</option>
+                        <option value="Machine Learning Engineer" {% if submission and submission.target_role == 'Machine Learning Engineer' %}selected{% endif %}>8. Machine Learning Engineer (MLOps)</option>
+                        <option value="AI Engineer" {% if submission and submission.target_role == 'AI Engineer' %}selected{% endif %}>9. AI / Generative AI Engineer (LLMs / RAG)</option>
+                        <option value="Data Engineer" {% if submission and submission.target_role == 'Data Engineer' %}selected{% endif %}>10. Data Engineer (Pipelines / Big Data)</option>
+                        <option value="DevOps Engineer" {% if submission and submission.target_role == 'DevOps Engineer' %}selected{% endif %}>11. DevOps Engineer (CI/CD / K8s)</option>
+                        <option value="Cloud Engineer" {% if submission and submission.target_role == 'Cloud Engineer' %}selected{% endif %}>12. Cloud Engineer (AWS / Azure)</option>
+                        <option value="Cybersecurity Analyst" {% if submission and submission.target_role == 'Cybersecurity Analyst' %}selected{% endif %}>13. Cybersecurity Analyst / Security Engineer</option>
+                        <option value="QA Engineer" {% if submission and submission.target_role == 'QA Engineer' %}selected{% endif %}>14. QA / Software Test Engineer (SDET)</option>
+                        <option value="Database Administrator" {% if submission and submission.target_role == 'Database Administrator' %}selected{% endif %}>15. Database Developer / Administrator (DBA)</option>
+                        <option value="UI UX Designer" {% if submission and submission.target_role == 'UI UX Designer' %}selected{% endif %}>16. UI/UX Designer / Product Designer</option>
+                        <option value="Business Analyst" {% if submission and submission.target_role == 'Business Analyst' %}selected{% endif %}>17. Business Analyst / Systems Analyst</option>
+                        <option value="Product Manager" {% if submission and submission.target_role == 'Product Manager' %}selected{% endif %}>18. Product / Technical Product Manager</option>
+                        <option value="Embedded Engineer" {% if submission and submission.target_role == 'Embedded Engineer' %}selected{% endif %}>19. Embedded / IoT Engineer (Firmware)</option>
+                        <option value="Network Engineer" {% if submission and submission.target_role == 'Network Engineer' %}selected{% endif %}>20. Network Engineer / Systems Administrator</option>
+                        <option value="custom">Other / Custom Title...</option>
+                    </select>
+                </div>
+                <div id="customRoleInput" style="display: none; margin-bottom: 1.25rem;">
+                    <label for="inputCustomRole" style="display: block; font-size: 0.85rem; font-weight: 700; color: #102A43; margin-bottom: 0.4rem;">
+                        {{ t('career.modal_custom_label') }}
+                    </label>
+                    <input type="text" id="inputCustomRole" oninput="document.getElementById('selectTargetRole').value=this.value;" placeholder="e.g. Distributed Systems Engineer" style="width: 100%; padding: 0.65rem 0.85rem; border-radius: 8px; border: 1px solid #CBD5E1; font-size: 0.92rem; color: #102A43; box-sizing: border-box;">
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+                    <button type="button" onclick="document.getElementById('modalChangeTargetRole').style.display='none'" class="btn-card-action" style="padding: 0.6rem 1.1rem; font-size: 0.88rem; font-weight: 700; background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1; border-radius: 8px; cursor: pointer;">
+                        {{ t('career.modal_btn_cancel') }}
+                    </button>
+                    <button type="submit" class="btn-card-action" style="padding: 0.6rem 1.35rem; font-size: 0.88rem; font-weight: 700; background: linear-gradient(135deg, #168CFF, #315CF5); color: #FFFFFF; border: none; border-radius: 8px; cursor: pointer; box-shadow: 0 3px 8px rgba(22, 140, 255, 0.25);">
+                        {{ t('career.modal_btn_update') }} &rarr;
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Notification dismissal helper
+async function markNotificationRead(notifId) {
+    try {
+        const res = await fetch(`/api/career/notifications/${notifId}/read`, {
+            method: 'POST',
+            headers: { 'Accept': 'application/json' }
+        });
+        const data = await res.json();
+        if (data.success) {
+            const card = document.getElementById(`notif-card-${notifId}`);
+            if (card) {
+                card.classList.add('is-read');
+                const btn = card.querySelector('.btn-notif-dismiss');
+                if (btn) btn.remove();
+            }
+        }
+    } catch (e) {
+        console.error('Failed to mark notification read:', e);
+    }
+}
+
+// Mark all notifications for submission as read
+async function markAllNotificationsRead(subId) {
+    try {
+        const res = await fetch(`/api/career/notifications/${subId}/read`, {
+            method: 'POST',
+            headers: { 'Accept': 'application/json' }
+        });
+        const data = await res.json();
+        if (data.success) {
+            document.querySelectorAll('.notif-item').forEach(card => {
+                card.classList.add('is-read');
+                const btn = card.querySelector('.btn-notif-dismiss');
+                if (btn) btn.remove();
+            });
+            const markAllBtn = document.getElementById('markAllNotifsBtn');
+            if (markAllBtn) markAllBtn.disabled = true;
+        }
+    } catch (e) {
+        console.error('Failed to mark all notifications read:', e);
+    }
+}
+</script>
+{% endblock %}

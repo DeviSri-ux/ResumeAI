@@ -1,0 +1,304 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('quiz.hero_tag') }} - ResumeAI{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/quiz.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="quiz-container">
+
+    <!-- Top Hero Banner with Daily Quiz Focus -->
+    <section class="quiz-hero">
+        <div class="quiz-hero-info">
+            <span class="quiz-tag">
+                <i class="fas fa-brain"></i>
+                Milestone 4 &bull; {{ t('quiz.hero_tag') }}
+            </span>
+            <h1 class="quiz-hero-title">{{ t('quiz.hero_title') }}</h1>
+            <p class="quiz-hero-subtitle">
+                {{ t('quiz.hero_subtitle') }}
+            </p>
+        </div>
+
+        <!-- Today's Daily Quiz Launcher -->
+        <div class="hero-daily-card">
+            <div class="daily-label">
+                <span><i class="fas fa-calendar-day"></i> {{ t('quiz.daily_assessment') }}</span>
+                {% if data.daily_quiz.completed %}
+                <span class="badge" style="background: rgba(52, 211, 153, 0.2); color: #047857; font-size: 0.72rem; padding: 2px 8px; border-radius: 4px;">{{ t('quiz.status_completed') }}</span>
+                {% else %}
+                <span class="badge" style="background: rgba(168, 85, 247, 0.2); color: #6B21A8; font-size: 0.72rem; padding: 2px 8px; border-radius: 4px;">{{ t('quiz.status_ready') }}</span>
+                {% endif %}
+            </div>
+            <div class="daily-title">{{ t('quiz.daily_title') | safe }}</div>
+            <p class="daily-desc">
+                {% if data.daily_quiz.completed %}
+                You scored {{ data.daily_quiz.score }}/{{ data.daily_quiz.total_questions }} on today's quiz. Review your concepts or explore topic quizzes below.
+                {% else %}
+                {{ t('quiz.daily_desc') }}
+                {% endif %}
+            </p>
+            {% if data.daily_quiz.completed and data.daily_quiz.session_id %}
+            <a href="{{ url_for('quiz.quiz_result_view', session_id=data.daily_quiz.session_id) }}" class="btn-daily-start" id="btnViewDailyQuizResult">
+                {{ t('quiz.view_diagnostic') }} &rarr;
+            </a>
+            {% else %}
+            <form action="{{ url_for('quiz.api_quiz_session_start') }}" method="POST" id="dailyQuizForm" onsubmit="event.preventDefault(); startDailyQuiz();">
+                <button type="submit" class="btn-daily-start" style="width: 100%;" id="btnStartDailyQuiz">
+                    <i class="fas fa-play"></i> {{ t('quiz.start_daily') }} &rarr;
+                </button>
+            </form>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- Fallback Resume Banner if no resume has been analyzed -->
+    {% if not data.recommendations.has_resume_link %}
+    <div class="fallback-resume-banner">
+        <div>
+            <h4 style="font-weight: 700; color: #fff; margin: 0 0 0.35rem;">{{ t('quiz.personalize_title') }}</h4>
+            <p style="color: var(--quiz-text-muted); font-size: 0.9rem; margin: 0;">
+                {{ t('quiz.personalize_desc') }}
+            </p>
+        </div>
+        <div style="display: flex; gap: 0.75rem;">
+            <a href="{{ url_for('index') }}#upload-card" class="btn btn-primary btn-sm">{{ t('practice.upload_resume') }}</a>
+            <a href="#topicSection" class="btn btn-outline btn-sm">{{ t('practice.explore_all') }}</a>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Compact Daily Motivation (Section 36) -->
+    <div class="quiz-motivation-card" style="background: linear-gradient(135deg, rgba(14, 37, 82, 0.9) 0%, rgba(7, 27, 58, 0.95) 100%); border: 1px solid rgba(244, 63, 140, 0.35); border-radius: 16px; padding: 1rem 1.4rem; margin-bottom: 2rem; display: flex; align-items: center; gap: 1rem; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.15);">
+        <div style="width: 38px; height: 38px; border-radius: 12px; background: linear-gradient(135deg, #F43F8C, #EC4899); color: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 1.15rem; box-shadow: 0 4px 12px rgba(244, 63, 140, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.35);">
+            📝
+        </div>
+        <div style="flex: 1;">
+            <span style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #F472B6; display: block; margin-bottom: 0.15rem;">{{ t('quiz.todays_thought') }}</span>
+            <p style="font-size: 0.92rem; color: #FFFFFF; margin: 0; line-height: 1.4; font-style: italic;">
+                &ldquo;{{ t('quiz.quote') }}&rdquo;
+            </p>
+        </div>
+    </div>
+
+    <!-- Real Empirical Metrics -->
+    <section class="quiz-metrics-grid" aria-label="Assessment Metrics">
+        <div class="quiz-metric-card">
+            <span class="quiz-metric-label">{{ t('quiz.completed_stat') }} <i class="fas fa-tasks" style="color: #a855f7;"></i></span>
+            <span class="quiz-metric-val" id="valQuizzesCompleted">{{ data.overall_stats.total_quizzes }}</span>
+            <span class="quiz-metric-subtext">{{ t('quiz.completed_sub') }}</span>
+        </div>
+        <div class="quiz-metric-card">
+            <span class="quiz-metric-label">{{ t('quiz.accuracy_stat') }} <i class="fas fa-chart-pie" style="color: #38bdf8;"></i></span>
+            <span class="quiz-metric-val" id="valAvgAccuracy">{{ data.overall_stats.average_accuracy }}%</span>
+            <span class="quiz-metric-subtext">{{ t('quiz.accuracy_sub') }}</span>
+        </div>
+        <div class="quiz-metric-card">
+            <span class="quiz-metric-label">{{ t('quiz.mastered_stat') }} <i class="fas fa-check-double" style="color: #34d399;"></i></span>
+            <span class="quiz-metric-val" id="valMasteredConcepts">{{ data.overall_stats.mastered_concepts }}</span>
+            <span class="quiz-metric-subtext">{{ t('quiz.mastered_sub') }}</span>
+        </div>
+        <div class="quiz-metric-card">
+            <span class="quiz-metric-label">{{ t('quiz.needs_review_stat') }} <i class="fas fa-exclamation-triangle" style="color: #f87171;"></i></span>
+            <span class="quiz-metric-val" id="valNeedsReviewCount">{{ data.overall_stats.needs_review_count }}</span>
+            <span class="quiz-metric-subtext">{{ t('quiz.needs_review_sub') }}</span>
+        </div>
+    </section>
+
+    <!-- Weak Concept Alerts (if any exist) -->
+    {% if data.weak_concepts %}
+    <section class="weak-concepts-banner" aria-label="Weak Concepts Alert">
+        <div class="weak-concepts-header">
+            <i class="fas fa-exclamation-circle"></i>
+            <span>{{ t('quiz.weak_concepts_title') }}</span>
+        </div>
+        <div class="weak-concepts-list">
+            {% for wc in data.weak_concepts %}
+            <div class="weak-concept-chip">
+                <span><strong>{{ wc.concept_name }}</strong> ({{ wc.accuracy }}% accuracy)</span>
+                <a href="{{ url_for('quiz.quiz_topic_view', topic_id_or_slug=wc.topic_id) }}" class="btn-quiz-primary" style="font-size: 0.72rem; padding: 0.2rem 0.6rem;">
+                    {{ t('quiz.btn_retest') }} &rarr;
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- MASTER ROADMAP ASSESSMENT PATHWAY (EXACT ROADMAP ORDER) -->
+    <section class="quiz-roadmap-pathway" aria-label="Required Career Roadmap Assessment" style="margin-bottom: 3.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <span style="font-size: 0.75rem; font-weight: 800; color: #BE185D; text-transform: uppercase; letter-spacing: 0.08em; background: #FDF2F8; border: 1px solid #FBCFE8; padding: 0.25rem 0.65rem; border-radius: 9999px;">
+                    {{ t('quiz.pathway_tag') }}
+                </span>
+                <h2 style="font-size: 1.6rem; font-weight: 800; color: #102A43; margin: 0.5rem 0 0.25rem 0;">
+                    {{ t('quiz.pathway_title') }}
+                </h2>
+                <p style="font-size: 0.92rem; color: #526B84; margin: 0;">
+                    {{ t('quiz.pathway_desc') }}
+                </p>
+            </div>
+            <div style="font-size: 0.85rem; font-weight: 700; color: #526B84;">
+                <span>{{ (data.roadmap_sequence|length) if data.roadmap_sequence else 0 }} {{ t('quiz.required_topics') }}</span>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 1.5rem;">
+            {% for item in data.roadmap_sequence %}
+            <div class="roadmap-quiz-card" style="background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 16px; padding: 1.65rem; box-shadow: 0 4px 14px rgba(35, 65, 100, 0.05); display: flex; flex-direction: column; justify-content: space-between; position: relative;">
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                        <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; font-weight: 800; color: #BE185D; background: #FDF2F8; border: 1px solid #FBCFE8; padding: 0.2rem 0.55rem; border-radius: 6px;">
+                            {{ item.sequence_order }}
+                        </span>
+                        <span style="font-size: 0.72rem; font-weight: 700; color: #526B84; text-transform: uppercase;">
+                            {{ item.stage_title }}
+                        </span>
+                    </div>
+
+                    <h3 style="font-size: 1.25rem; font-weight: 800; color: #102A43; margin: 0 0 0.4rem 0;">
+                        {{ item.title }}
+                    </h3>
+
+                    <p style="font-size: 0.88rem; color: #294765; margin: 0 0 1rem 0; line-height: 1.5;">
+                        {{ item.why_it_matters }}
+                    </p>
+
+                    <div style="margin-bottom: 1.25rem;">
+                        <span style="font-size: 0.76rem; font-weight: 700; color: #7C3AED; background: #F5F3FF; border: 1px solid #DDD6FE; padding: 0.25rem 0.6rem; border-radius: 6px; display: inline-flex; align-items: center; gap: 0.35rem;">
+                            🏆 {{ t('quiz.levels_badge') }}
+                        </span>
+                    </div>
+                </div>
+
+                <div style="border-top: 1px solid #E2E8F0; padding-top: 1rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                    <a href="{{ item.quiz_url }}" class="btn btn-sm" style="background: linear-gradient(135deg, #F43F8C 0%, #EC4899 100%); color: #FFFFFF; font-weight: 800; border-radius: 8px; padding: 0.45rem 1rem; text-decoration: none; box-shadow: 0 2px 8px rgba(244, 63, 140, 0.3);">
+                        {{ t('quiz.take_quiz_btn') }} &rarr;
+                    </a>
+                    <div style="display: flex; gap: 0.4rem;">
+                        <a href="{{ item.study_url }}" class="btn btn-sm" style="background: #FFFFFF; color: #102A43; border: 1px solid #D7E2EE; font-weight: 700; border-radius: 8px; padding: 0.45rem 0.75rem; text-decoration: none;">
+                            📖 {{ t('common.study') }}
+                        </a>
+                        <a href="{{ item.practice_url }}" class="btn btn-sm" style="background: #FFFFFF; color: #102A43; border: 1px solid #D7E2EE; font-weight: 700; border-radius: 8px; padding: 0.45rem 0.75rem; text-decoration: none;">
+                            🛠️ {{ t('common.practice') }}
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- Cross-Discipline Mixed Assessment Card -->
+    <div class="mixed-quiz-card" style="background: #FFFFFF; border: 1px solid #D7E2EE; border-left: 5px solid #7C3AED; box-shadow: 0 4px 14px rgba(35, 65, 100, 0.05);">
+        <div>
+            <div style="font-size: 0.75rem; font-weight: 700; color: #7C3AED; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.35rem;">
+                <i class="fas fa-random"></i> {{ t('quiz.mixed_tag') }}
+            </div>
+            <h3 style="font-size: 1.25rem; font-weight: 800; color: #102A43; margin: 0 0 0.4rem;">
+                {{ t('quiz.mixed_title') }}
+            </h3>
+            <p style="font-size: 0.9rem; color: #294765; margin: 0; max-width: 650px;">
+                {{ t('quiz.mixed_desc') }}
+            </p>
+        </div>
+        <button onclick="startMixedQuiz()" class="btn-daily-start" id="btnStartMixedQuiz">
+            <i class="fas fa-bolt"></i> {{ t('quiz.btn_mixed') }} &rarr;
+        </button>
+    </div>
+
+    <!-- Explore Catalog CTA: Universal Exploration Belongs in Explore -->
+    <div id="topicSection" style="margin-top: 2.5rem; margin-bottom: 3rem;">
+        <div style="background: #FFFFFF; border: 1px solid #D7E2EE; border-left: 5px solid #F43F8C; border-radius: 16px; padding: 1.6rem 2rem; box-shadow: 0 4px 16px rgba(35, 65, 100, 0.05); display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; flex-wrap: wrap;">
+            <div style="max-width: 680px;">
+                <div style="font-size: 0.76rem; font-weight: 800; color: #BE185D; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.4rem;">
+                    {{ t('quiz.catalog_tag') }}
+                </div>
+                <h3 style="font-size: 1.25rem; font-weight: 800; color: #102A43; margin: 0 0 0.4rem 0;">
+                    {{ t('quiz.catalog_title') }}
+                </h3>
+                <p style="font-size: 0.92rem; color: #405B76; line-height: 1.55; margin: 0;">
+                    {{ t('quiz.catalog_desc') }}
+                </p>
+            </div>
+            <a href="{{ url_for('explore.explore_view', id=data.submission_id if data.submission_id else '') }}" class="btn btn-primary" style="background: linear-gradient(135deg, #F43F8C, #EC4899); color: #FFFFFF; font-weight: 700; padding: 0.65rem 1.4rem; border-radius: 10px; text-decoration: none; white-space: nowrap; box-shadow: 0 4px 12px rgba(244, 63, 140, 0.25);">
+                {{ t('quiz.browse_catalog') }} &rarr;
+            </a>
+        </div>
+    </div>
+
+    <!-- Recent History Section -->
+    {% if data.recent_history %}
+    <section style="margin-top: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <h3 style="font-size: 1.2rem; font-weight: 700; color: #102A43; margin: 0;">{{ t('quiz.recent_submissions') }}</h3>
+            <a href="{{ url_for('quiz.quiz_history_view') }}" style="color: #6B21A8; font-size: 0.88rem; text-decoration: none;">{{ t('quiz.view_full_history') }} &rarr;</a>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem;">
+            {% for item in data.recent_history %}
+            <div class="quiz-metric-card" style="padding: 1rem 1.25rem;">
+                <div style="display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--quiz-text-subtle);">
+                    <span>{{ item.quiz_type|capitalize }} Quiz</span>
+                    <span>{{ item.completed_at[:10] if item.completed_at else 'Recent' }}</span>
+                </div>
+                <div style="font-size: 1.05rem; font-weight: 700; color: #102A43;">{{ item.topic_title or 'Mixed Assessment' }}</div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.5rem;">
+                    <span style="font-size: 0.9rem; font-weight: 700; color: {% if item.accuracy >= 80 %}#34d399{% elif item.accuracy < 60 %}#f87171{% else %}#fbbf24{% endif %};">
+                        Score: {{ item.score }}/{{ item.total_questions }} ({{ item.accuracy }}%)
+                    </span>
+                    <a href="{{ url_for('quiz.quiz_result_view', session_id=item.id) }}" class="btn-quiz-secondary" style="font-size: 0.75rem; padding: 0.2rem 0.5rem;">
+                        {{ t('quiz.report_btn') }} &rarr;
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+</div>
+
+<script>
+async function startDailyQuiz() {
+    try {
+        const res = await fetch("{{ url_for('quiz.api_quiz_session_start') }}", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({quiz_type: "daily", difficulty: "Adaptive", question_count: 5})
+        });
+        const data = await res.json();
+        if (data.success && data.session) {
+            window.location.href = "/quiz/session/" + data.session.id;
+        } else {
+            alert(data.error || "Could not launch Daily Quiz.");
+        }
+    } catch (e) {
+        console.error(e);
+        alert("Error launching Daily Quiz.");
+    }
+}
+
+async function startMixedQuiz() {
+    try {
+        const res = await fetch("{{ url_for('quiz.api_quiz_session_start') }}", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({quiz_type: "mixed", difficulty: "Adaptive", question_count: 5})
+        });
+        const data = await res.json();
+        if (data.success && data.session) {
+            window.location.href = "/quiz/session/" + data.session.id;
+        } else {
+            alert(data.error || "Could not launch Mixed Assessment.");
+        }
+    } catch (e) {
+        console.error(e);
+        alert("Error launching Mixed Assessment.");
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz Diagnostic Results - ResumeAI{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/quiz.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="quiz-container" style="max-width: 900px;">
+
+    <!-- TOP CONTEXTUAL NAV (BACK + SEARCH) -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.75rem;">
+        <a href="{{ url_for('quiz.quiz_hub_view') }}" class="back-link" style="color: #7B4DFF; text-decoration: none; font-size: 0.92rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.4rem;">
+            &larr; Back to Quiz Center
+        </a>
+        <button type="button" onclick="document.getElementById('navGlobalSearchTrigger')?.click()" class="btn-card-action" style="padding: 0.4rem 0.85rem; font-size: 0.85rem; font-weight: 700; background: #FFFFFF; color: #102A43; border: 1px solid #D7E2EE; border-radius: 8px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.04);">
+            🔍 Search (Ctrl+K)
+        </button>
+    </div>
+
+    <!-- Result Hero Banner -->
+    <div class="result-hero">
+        <div class="result-score-circle" style="border-color: {% if state.accuracy >= 80 %}#34d399{% elif state.accuracy < 60 %}#f87171{% else %}#fbbf24{% endif %};">
+            <span style="font-size: 2.2rem; font-weight: 800; color: #7B4DFF;">{{ state.score }}/{{ state.total_questions }}</span>
+            <span style="font-size: 0.8rem; color: var(--quiz-text-muted);">{{ state.accuracy }}% Accuracy</span>
+        </div>
+        <h1 style="font-size: 1.8rem; font-weight: 800; color: #102A43; margin: 0 0 0.5rem;">
+            Assessment Completed: {{ state.topic_title }}
+        </h1>
+        <p style="color: var(--quiz-text-muted); font-size: 0.95rem; margin: 0;">
+            Earned <strong style="color: #7B4DFF; font-weight: 800;">+{{ state.result_summary.xp_earned or 50 }} XP</strong> &bull;
+            Time spent: {{ state.result_summary.time_spent_seconds or 30 }} seconds
+        </p>
+
+        <!-- Recommended Action Buttons -->
+        <div style="display: flex; justify-content: center; gap: 0.75rem; margin-top: 1.5rem; flex-wrap: wrap;">
+            {% if state.result_summary.weak_concepts %}
+            <button type="button" class="btn-daily-start" id="btnRetestWeakConcepts" onclick="launchTargetedRetest('{{ state.topic_slug if state.topic_slug else '' }}')" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+                <i class="fas fa-redo-alt"></i> Retest Weak Concepts
+            </button>
+            {% endif %}
+            {% if state.topic_slug and state.topic_slug != 'mixed' %}
+            <a href="{{ url_for('quiz.quiz_topic_view', topic_id_or_slug=state.topic_slug) }}" class="btn-daily-start">
+                <i class="fas fa-redo"></i> Retake Full Quiz
+            </a>
+            {% endif %}
+            <a href="{{ url_for('quiz.quiz_hub_view') }}" class="btn-quiz-secondary">
+                <i class="fas fa-th"></i> Quiz Catalog
+            </a>
+            <a href="{{ url_for('roadmap_view') }}" class="btn-quiz-secondary">
+                <i class="fas fa-route"></i> Continue Roadmap &rarr;
+            </a>
+        </div>
+    </div>
+
+    <!-- Diagnostic Breakdown Grid (WHITE CARDS) -->
+    <div class="diagnostic-grid">
+        <!-- Strong Concepts -->
+        <div class="diagnostic-panel" style="border-left: 4px solid #16B878; background: #FFFFFF; border: 1px solid #D7E2EE; border-left: 4px solid #16B878; border-radius: 16px; padding: 1.5rem; box-shadow: 0 4px 14px rgba(35, 65, 100, 0.05);">
+            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+                <i class="fas fa-check-circle" style="color: #16B878; font-size: 1.15rem;"></i>
+                <h3 style="font-size: 1.1rem; font-weight: 800; color: #102A43; margin: 0;">Strong Concepts (&ge; 80%)</h3>
+            </div>
+            {% if state.result_summary.strong_concepts %}
+            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                {% for sc in state.result_summary.strong_concepts %}
+                <div style="background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 10px; padding: 0.85rem 1.1rem; display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-weight: 700; color: #166534; font-size: 0.9rem;">{{ sc.concept_name }}</span>
+                    <span style="color: #15803D; font-weight: 800; font-size: 0.88rem;">{{ sc.accuracy }}%</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p style="color: #526B84; font-size: 0.88rem; margin: 0; line-height: 1.5;">
+                No concepts reached 80% accuracy in this session. Revisiting core materials will help solidify mastery.
+            </p>
+            {% endif %}
+        </div>
+
+        <!-- Needs Review (Weak Concepts) -->
+        <div class="diagnostic-panel" style="border-left: 4px solid #F43F8C; background: #FFFFFF; border: 1px solid #D7E2EE; border-left: 4px solid #F43F8C; border-radius: 16px; padding: 1.5rem; box-shadow: 0 4px 14px rgba(35, 65, 100, 0.05);">
+            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+                <i class="fas fa-exclamation-triangle" style="color: #F43F8C; font-size: 1.15rem;"></i>
+                <h3 style="font-size: 1.1rem; font-weight: 800; color: #102A43; margin: 0;">Needs Review (&lt; 60%)</h3>
+            </div>
+            {% if state.result_summary.weak_concepts %}
+            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                {% for wc in state.result_summary.weak_concepts %}
+                <div style="background: #FFF1F2; border: 1px solid #FECDD3; border-radius: 10px; padding: 0.9rem 1.1rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                        <span style="font-weight: 700; color: #9F1239; font-size: 0.9rem;">{{ wc.concept_name }}</span>
+                        <span style="color: #BE185D; font-weight: 800; font-size: 0.88rem;">{{ wc.accuracy }}%</span>
+                    </div>
+                    <!-- Action Remediation Bridges -->
+                    <div style="display: flex; gap: 0.5rem; margin-top: 0.4rem; flex-wrap: wrap;">
+                        {% if wc.actions and wc.actions.study_url %}
+                        <a href="{{ wc.actions.study_url }}" class="btn btn-sm" style="font-size: 0.78rem; font-weight: 700; padding: 0.35rem 0.75rem; border-radius: 8px; background: #FFFFFF; color: #102A43; border: 1px solid #D7E2EE; text-decoration: none;">
+                            📖 Review in Study Center
+                        </a>
+                        {% endif %}
+                        {% if wc.actions and wc.actions.practice_url %}
+                        <a href="{{ wc.actions.practice_url }}" class="btn btn-sm" style="font-size: 0.78rem; font-weight: 700; padding: 0.35rem 0.75rem; border-radius: 8px; background: #FFFFFF; color: #102A43; border: 1px solid #D7E2EE; text-decoration: none;">
+                            🛠️ Practice Exercises
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p style="color: #166534; font-size: 0.88rem; margin: 0; font-weight: 600;">
+                <i class="fas fa-check"></i> Great job! No concepts tested fell below the 60% review threshold.
+            </p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Question-by-Question Diagnostic Review (WHITE CARDS) -->
+    <div class="runner-card" style="background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 16px; padding: 1.75rem;">
+        <h3 style="font-size: 1.2rem; font-weight: 800; color: #102A43; margin: 0 0 1.25rem;">
+            Question Review & Educational Feedback
+        </h3>
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+            {% for att in state.result_summary.attempts %}
+            <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 1.1rem 1.3rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+                    <span style="font-size: 0.82rem; font-weight: 700; color: #6B21A8;">
+                        {{ att.concept_name }}
+                    </span>
+                    <span style="font-size: 0.78rem; font-weight: 700; color: {% if att.is_correct %}#059669{% else %}#DC2626{% endif %};">
+                        {% if att.is_correct %}<i class="fas fa-check"></i> Correct{% else %}<i class="fas fa-times"></i> Incorrect{% endif %}
+                    </span>
+                </div>
+                <div style="font-size: 0.9rem; color: #294765; line-height: 1.55;">
+                    {{ att.feedback }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+async function launchTargetedRetest(topicSlug) {
+    const btn = document.getElementById('btnRetestWeakConcepts');
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Preparing Retest...';
+    }
+    try {
+        const resp = await fetch('/api/quiz/session/start', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                topic_id: topicSlug || 'mixed',
+                quiz_type: 'retest',
+                question_count: 5
+            })
+        });
+        const data = await resp.json();
+        if (data.success && data.session && data.session.id) {
+            window.location.href = '/quiz/session/' + data.session.id;
+        } else {
+            alert(data.error || 'Could not start retest session. Try taking the topic quiz directly.');
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-redo-alt"></i> Retest Weak Concepts';
+            }
+        }
+    } catch (err) {
+        alert('Network error initiating retest: ' + err.message);
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-redo-alt"></i> Retest Weak Concepts';
+        }
+    }
+}
+</script>
+{% endblock %}

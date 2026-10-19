@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile &amp; Achievements - ResumeAI{% endblock %}
+
+{% block content %}
+<div class="profile-achievements-container" style="max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem 4rem 1.5rem;">
+
+    <!-- Breadcrumb & Top Bar -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+        <a href="{{ url_for('dashboard_view') }}" style="display: inline-flex; align-items: center; gap: 0.5rem; color: #168CFF; text-decoration: none; font-weight: 700; font-size: 0.92rem;">
+            &larr; Back to Dashboard
+        </a>
+        <div style="font-size: 0.82rem; font-weight: 700; color: #526B84; background: #F1F5F9; padding: 0.35rem 0.85rem; border-radius: 9999px;">
+            Account Identity &amp; Recognition
+        </div>
+    </div>
+
+    <!-- 1. PROFILE HEADER HERO CARD -->
+    <div style="background: linear-gradient(135deg, #0E2552 0%, #12315B 100%); border-radius: 20px; padding: 2.25rem 2.5rem; color: #FFFFFF; box-shadow: 0 12px 32px rgba(14, 37, 82, 0.25); margin-bottom: 2.5rem; position: relative; overflow: hidden;">
+        <div style="position: absolute; right: -40px; top: -40px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgba(22, 140, 255, 0.18) 0%, rgba(22, 140, 255, 0) 70%); pointer-events: none;"></div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 2rem; position: relative; z-index: 1;">
+            <div style="display: flex; align-items: center; gap: 1.75rem; flex-wrap: wrap;">
+                <!-- Large Avatar Circle -->
+                <div style="width: 96px; height: 96px; border-radius: 24px; background: linear-gradient(135deg, #168CFF, #7B4DFF); display: flex; align-items: center; justify-content: center; font-size: 3.2rem; box-shadow: 0 8px 24px rgba(22, 140, 255, 0.35); border: 2px solid rgba(255, 255, 255, 0.3);">
+                    <span id="currentAvatarIcon">{{ primary_avatar.icon if primary_avatar else '🎓' }}</span>
+                </div>
+                <div>
+                    <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.35rem;">
+                        <h1 id="userDisplayNameHeader" style="font-size: 1.85rem; font-weight: 800; color: #FFFFFF; margin: 0; letter-spacing: -0.02em;">
+                            {{ user_name or "Learner" }}
+                        </h1>
+                        <span style="background: rgba(22, 184, 120, 0.2); color: #4ADE80; font-size: 0.75rem; font-weight: 700; padding: 0.2rem 0.65rem; border-radius: 9999px; border: 1px solid rgba(74, 222, 128, 0.3);">
+                            Active Learner
+                        </span>
+                    </div>
+                    <p style="font-size: 0.95rem; color: #DCE7FF; margin: 0 0 0.5rem 0;">
+                        {{ user_email if user_email else 'Career Exploration Account' }}
+                    </p>
+                    <div style="font-size: 0.85rem; color: #93C5FD; display: flex; align-items: center; gap: 0.5rem;">
+                        <span>Target Role: <strong style="color: #FFFFFF;">{{ target_role or 'General Technical Track' }}</strong></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Edit Display Name Action Form -->
+            <div style="background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 14px; padding: 1.25rem 1.5rem; min-width: 280px;">
+                <div style="font-size: 0.75rem; font-weight: 800; color: #93C5FD; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.5rem;">Edit Display Name</div>
+                <div style="display: flex; gap: 0.5rem;">
+                    <input type="text" id="inputEditDisplayName" value="{{ user_name or '' }}" placeholder="Enter preferred name..." style="flex: 1; padding: 0.5rem 0.75rem; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.12); color: #FFFFFF; font-size: 0.9rem; outline: none;">
+                    <button type="button" onclick="saveDisplayName()" style="padding: 0.5rem 1rem; border-radius: 8px; border: none; background: #168CFF; color: #FFFFFF; font-weight: 700; font-size: 0.85rem; cursor: pointer; transition: background 0.2s;">
+                        Save
+                    </button>
+                </div>
+                <div id="displayNameFeedback" style="font-size: 0.75rem; color: #4ADE80; margin-top: 0.4rem; display: none;">✓ Name saved successfully.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. RECOGNITION STATS STRIP -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; margin-bottom: 2.5rem;">
+        <div style="background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 16px; padding: 1.4rem; box-shadow: 0 4px 14px rgba(35, 65, 100, 0.05); border-left: 4px solid #168CFF;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                <span style="font-size: 0.76rem; font-weight: 800; color: #526B84; text-transform: uppercase; letter-spacing: 0.05em;">Total Experience</span>
+                <span style="font-size: 1.25rem;">⭐</span>
+            </div>
+            <div style="font-size: 1.85rem; font-weight: 800; color: #102A43;">{{ gamification.total_xp or 0 }} <span style="font-size: 1rem; font-weight: 700; color: #168CFF;">XP</span></div>
+            <div style="font-size: 0.8rem; color: #526B84; margin-top: 0.25rem;">Earned exclusively through verified learning activities.</div>
+        </div>
+
+        <div style="background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 16px; padding: 1.4rem; box-shadow: 0 4px 14px rgba(35, 65, 100, 0.05); border-left: 4px solid #FF8A00;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                <span style="font-size: 0.76rem; font-weight: 800; color: #526B84; text-transform: uppercase; letter-spacing: 0.05em;">Current Streak</span>
+                <span style="font-size: 1.25rem;">🔥</span>
+            </div>
+            <div style="font-size: 1.85rem; font-weight: 800; color: #102A43;">{{ gamification.streak_days or 0 }} <span style="font-size: 1rem; font-weight: 700; color: #FF8A00;">Day{% if (gamification.streak_days or 0) != 1 %}s{% endif %}</span></div>
+            <div style="font-size: 0.8rem; color: #526B84; margin-top: 0.25rem;">Consecutive qualifying learning activity days.</div>
+        </div>
+
+        <div style="background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 16px; padding: 1.4rem; box-shadow: 0 4px 14px rgba(35, 65, 100, 0.05); border-left: 4px solid #16B878;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                <span style="font-size: 0.76rem; font-weight: 800; color: #526B84; text-transform: uppercase; letter-spacing: 0.05em;">Earned Badges</span>
+                <span style="font-size: 1.25rem;">🏆</span>
+            </div>
+            <div style="font-size: 1.85rem; font-weight: 800; color: #102A43;">{{ (gamification.badges|length) if gamification.badges else 0 }} <span style="font-size: 1rem; font-weight: 700; color: #16B878;">Badges</span></div>
+            <div style="font-size: 0.8rem; color: #526B84; margin-top: 0.25rem;">Criterion-based milestone recognitions.</div>
+        </div>
+
+        <div style="background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 16px; padding: 1.4rem; box-shadow: 0 4px 14px rgba(35, 65, 100, 0.05); border-left: 4px solid #7B4DFF;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                <span style="font-size: 0.76rem; font-weight: 800; color: #526B84; text-transform: uppercase; letter-spacing: 0.05em;">Avatar Unlocks</span>
+                <span style="font-size: 1.25rem;">👑</span>
+            </div>
+            <div style="font-size: 1.85rem; font-weight: 800; color: #102A43;">{{ gamification.unlocked_avatars_count or 1 }}/{{ gamification.total_avatars_count or 6 }} <span style="font-size: 1rem; font-weight: 700; color: #7B4DFF;">Unlocked</span></div>
+            <div style="font-size: 0.8rem; color: #526B84; margin-top: 0.25rem;">Personal personas unlocked by progress.</div>
+        </div>
+    </div>
+
+    <!-- 2.5 PREFERRED LEARNING MEDIUM / LANGUAGE -->
+    <div style="background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 20px; padding: 2rem; box-shadow: 0 4px 18px rgba(35, 65, 100, 0.05); margin-bottom: 2.5rem; border-top: 4px solid #168CFF;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;">
+            <div>
+                <span style="font-size: 0.75rem; font-weight: 800; color: #168CFF; text-transform: uppercase; letter-spacing: 0.06em; background: #EFF6FF; padding: 0.2rem 0.6rem; border-radius: 9999px;">AI Educational Language</span>
+                <h2 style="font-size: 1.45rem; font-weight: 800; color: #102A43; margin: 0.4rem 0 0.2rem 0;">Preferred Learning Medium</h2>
+                <p style="font-size: 0.9rem; color: #526B84; margin: 0; max-width: 640px;">
+                    ResumeAI teaches, explains concepts, provides analogies, generates practice exercises, and guides your career roadmap in this language. Standard programming keywords and executable code remain syntax-valid and unchanged.
+                </p>
+            </div>
+            
+            <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+                <div style="display: flex; align-items: center; gap: 0.75rem; background: #F8FAFC; border: 1px solid #CBD5E1; padding: 0.75rem 1.25rem; border-radius: 14px;">
+                    <span style="font-size: 2rem;">{{ current_learning_language.flag if current_learning_language else '🇺🇸' }}</span>
+                    <div>
+                        <div style="font-size: 1.1rem; font-weight: 800; color: #102A43;">
+                            {{ current_learning_language.native_name if current_learning_language else 'English' }}
+                        </div>
+                        <div style="font-size: 0.8rem; color: #526B84;">
+                            {{ current_learning_language.name if current_learning_language else 'English' }} &bull; <code>{{ current_learning_language.code if current_learning_language else 'en' }}</code>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" onclick="openLearningMediumModal()" class="btn btn-primary" style="padding: 0.75rem 1.4rem; border-radius: 12px; font-weight: 800; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; box-shadow: 0 4px 14px rgba(22, 140, 255, 0.25);">
+                    <span>🌐 Change Medium</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. AVATAR SELECTOR & GALLERY -->
+    <div style="background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 20px; padding: 2rem; box-shadow: 0 4px 18px rgba(35, 65, 100, 0.05); margin-bottom: 2.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.75rem;">
+            <div>
+                <span style="font-size: 0.75rem; font-weight: 800; color: #7B4DFF; text-transform: uppercase; letter-spacing: 0.06em; background: #F3E8FF; padding: 0.2rem 0.6rem; border-radius: 9999px;">Visual Persona</span>
+                <h2 style="font-size: 1.45rem; font-weight: 800; color: #102A43; margin: 0.4rem 0 0.2rem 0;">Avatar Collection &amp; Selection</h2>
+                <p style="font-size: 0.9rem; color: #526B84; margin: 0;">Select your active visual persona from your unlocked collection. Changes persist across sessions.</p>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.25rem;" id="avatarGridContainer">
+            {% for av in gamification.avatars %}
+            <div id="avatar-card-{{ av.id }}" style="background: {% if av.is_selected %}#F0FDF4{% else %}#FFFFFF{% endif %}; border: 2px solid {% if av.is_selected %}#16B878{% elif av.is_unlocked %}#CBD5E1{% else %}#E2E8F0{% endif %}; border-radius: 16px; padding: 1.35rem; display: flex; flex-direction: column; justify-content: space-between; position: relative; transition: all 0.2s;">
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                        <span style="font-size: 2.5rem;">{{ av.icon }}</span>
+                        {% if av.is_selected %}
+                        <span style="font-size: 0.72rem; font-weight: 800; color: #15803D; background: #DCFCE7; padding: 0.2rem 0.6rem; border-radius: 9999px;">✓ Active</span>
+                        {% elif av.is_unlocked %}
+                        <span style="font-size: 0.72rem; font-weight: 700; color: #168CFF; background: #EFF6FF; padding: 0.2rem 0.6rem; border-radius: 9999px;">Unlocked</span>
+                        {% else %}
+                        <span style="font-size: 0.72rem; font-weight: 700; color: #64748B; background: #F1F5F9; padding: 0.2rem 0.6rem; border-radius: 9999px;">🔒 Locked</span>
+                        {% endif %}
+                    </div>
+                    <h3 style="font-size: 1.1rem; font-weight: 800; color: #102A43; margin: 0 0 0.35rem 0;">{{ av.name }}</h3>
+                    <p style="font-size: 0.85rem; color: #405B76; line-height: 1.5; margin: 0 0 0.75rem 0;">{{ av.description }}</p>
+                    <div style="font-size: 0.78rem; color: #526B84; background: #F8FAFC; padding: 0.45rem 0.65rem; border-radius: 8px; margin-bottom: 1rem; border: 1px solid #E2E8F0;">
+                        <strong>Requirement:</strong> {{ av.condition }}
+                    </div>
+                </div>
+
+                <div>
+                    {% if av.is_selected %}
+                    <button type="button" disabled style="width: 100%; padding: 0.55rem; border-radius: 8px; border: none; background: #DCFCE7; color: #166534; font-weight: 800; font-size: 0.85rem; cursor: default;">
+                        ✓ Current Avatar
+                    </button>
+                    {% elif av.is_unlocked %}
+                    <button type="button" onclick="selectAvatar('{{ av.id }}', '{{ av.icon }}', '{{ av.name }}')" style="width: 100%; padding: 0.55rem; border-radius: 8px; border: none; background: #168CFF; color: #FFFFFF; font-weight: 800; font-size: 0.85rem; cursor: pointer; transition: background 0.2s;">
+                        Set as Active &rarr;
+                    </button>
+                    {% else %}
+                    <button type="button" disabled style="width: 100%; padding: 0.55rem; border-radius: 8px; border: 1px dashed #CBD5E1; background: #F8FAFC; color: #94A3B8; font-weight: 700; font-size: 0.85rem; cursor: not-allowed;">
+                        Locked
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- 4. BADGES & ACHIEVEMENTS COLLECTION -->
+    <div style="background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 20px; padding: 2rem; box-shadow: 0 4px 18px rgba(35, 65, 100, 0.05);">
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.75rem;">
+            <div>
+                <span style="font-size: 0.75rem; font-weight: 800; color: #16B878; text-transform: uppercase; letter-spacing: 0.06em; background: #DCFCE7; padding: 0.2rem 0.6rem; border-radius: 9999px;">Mastery Milestones</span>
+                <h2 style="font-size: 1.45rem; font-weight: 800; color: #102A43; margin: 0.4rem 0 0.2rem 0;">Badges &amp; Milestone Accomplishments</h2>
+                <p style="font-size: 0.9rem; color: #526B84; margin: 0;">Every badge represents documented evidence of study, practice, quiz excellence, or consistency.</p>
+            </div>
+        </div>
+
+        {% if gamification.badges %}
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.25rem;">
+            {% for badge in gamification.badges %}
+            <div style="background: #FFFFFF; border: 1px solid #D7E2EE; border-left: 5px solid #16B878; border-radius: 14px; padding: 1.35rem; box-shadow: 0 3px 12px rgba(35, 65, 100, 0.04); display: flex; gap: 1rem; align-items: flex-start;">
+                <div style="font-size: 2rem; line-height: 1;">{{ badge.icon or '🏅' }}</div>
+                <div>
+                    <h3 style="font-size: 1.05rem; font-weight: 800; color: #102A43; margin: 0 0 0.25rem 0;">{{ badge.name }}</h3>
+                    <p style="font-size: 0.85rem; color: #405B76; line-height: 1.5; margin: 0 0 0.5rem 0;">{{ badge.description }}</p>
+                    <div style="font-size: 0.75rem; color: #15803D; font-weight: 700;">
+                        ✓ Unlocked: {{ badge.unlocked_at or 'Verified' }}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 3rem 1.5rem; background: #F8FAFC; border-radius: 14px; border: 1px dashed #CBD5E1;">
+            <div style="font-size: 2.5rem; margin-bottom: 0.75rem;">🏅</div>
+            <h3 style="font-size: 1.15rem; font-weight: 800; color: #102A43; margin: 0 0 0.35rem 0;">No Badges Earned Yet</h3>
+            <p style="font-size: 0.9rem; color: #526B84; max-width: 480px; margin: 0 auto 1.25rem; line-height: 1.5;">
+                Badges are awarded when you reach verified milestones like reading your first study topic, scoring >= 80% on a diagnostic quiz, or maintaining an active learning streak.
+            </p>
+            <a href="{{ url_for('dashboard_view') }}" class="btn btn-primary" style="padding: 0.6rem 1.25rem; border-radius: 8px; font-weight: 700; text-decoration: none;">
+                Continue Today's Learning Goal &rarr;
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+
+<script>
+async function saveDisplayName() {
+    const nameInput = document.getElementById('inputEditDisplayName');
+    const newName = nameInput.value.trim();
+    if (!newName) return;
+
+    try {
+        const resp = await fetch('{{ url_for("api_update_profile") }}', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ name: newName })
+        });
+        const res = await resp.json();
+        if (res.success) {
+            document.getElementById('userDisplayNameHeader').textContent = res.name;
+            const fb = document.getElementById('displayNameFeedback');
+            fb.style.display = 'block';
+            setTimeout(() => { fb.style.display = 'none'; }, 3000);
+        }
+    } catch (e) {
+        console.error('Error saving name', e);
+    }
+}
+
+async function selectAvatar(avatarId, avatarIcon, avatarName) {
+    try {
+        const resp = await fetch('{{ url_for("api_update_profile") }}', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ avatar_id: avatarId })
+        });
+        const res = await resp.json();
+        if (res.success) {
+            window.location.reload();
+        }
+    } catch (e) {
+        console.error('Error selecting avatar', e);
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+
+{% block title %}Universal Study Center - ResumeAI{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/study.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="study-hub-layout">
+
+    <!-- A. HEADER / GREETING (WHITE HERO CARD) -->
+    <header class="study-hero-banner" style="background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 18px; padding: 2rem; margin-bottom: 1.75rem; box-shadow: 0 4px 16px rgba(35, 65, 100, 0.06); border-left: 5px solid #7B4DFF;">
+        <div class="study-hero-tag" style="background: #F3E8FF; color: #5B21B6; border: 1px solid #E9D5FF; font-weight: 800; font-size: 0.75rem; text-transform: uppercase; padding: 0.25rem 0.65rem; border-radius: 9999px; display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.75rem;">
+            <i class="fas fa-graduation-cap"></i> {{ t('study.hero_tag') }}
+        </div>
+        <h1 class="study-hero-title" style="font-size: 1.85rem; font-weight: 800; color: #102A43; margin: 0 0 0.5rem 0; letter-spacing: -0.02em;">
+            {{ greeting_prefix }}, {{ user_name }}
+        </h1>
+        <p class="study-hero-subtitle" style="font-size: 0.95rem; color: #294765; margin: 0; line-height: 1.6; max-width: 800px;">
+            {{ t('study.hero_subtitle') }}
+        </p>
+    </header>
+
+    <!-- Daily Motivation Component (Clean White Card) -->
+    <div class="study-motivation-card" style="background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 16px; padding: 1rem 1.4rem; margin-bottom: 2rem; display: flex; align-items: center; gap: 1rem; box-shadow: 0 4px 14px rgba(35, 65, 100, 0.05); border-left: 4px solid #16B878;">
+        <div style="width: 38px; height: 38px; border-radius: 12px; background: #DCFCE7; color: #15803D; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 1.15rem;">
+            💡
+        </div>
+        <div style="flex: 1;">
+            <span style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #16B878; display: block; margin-bottom: 0.15rem;">{{ t('study.todays_thought') }}</span>
+            <p style="font-size: 0.92rem; color: #102A43; margin: 0; line-height: 1.4; font-style: italic;">
+                &ldquo;{{ t('study.todays_quote') }}&rdquo;
+            </p>
+        </div>
+    </div>
+
+    <!-- B. LEARNING SUMMARY (WHITE METRIC CARDS) -->
+    <section class="study-metrics-grid" aria-label="Learning Metrics" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2.25rem;">
+        <div class="study-metric-card" style="background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 14px; padding: 1.25rem; box-shadow: 0 2px 8px rgba(35, 65, 100, 0.04);">
+            <div class="study-metric-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                <span class="study-metric-label" style="font-size: 0.78rem; font-weight: 700; color: #526B84; text-transform: uppercase;">{{ t('study.metric_streak') }}</span>
+                <i class="fas fa-fire study-metric-icon" style="color: #f97316;"></i>
+            </div>
+            <div class="study-metric-value" id="valStreakDays" style="font-size: 1.6rem; font-weight: 800; color: #102A43;">{{ learning_summary.streak_days }} <span style="font-size: 0.9rem; font-weight: 600; color: #526B84;">{{ t('common.days') }}</span></div>
+            <div class="study-metric-subtext" style="font-size: 0.78rem; color: #526B84; margin-top: 0.25rem;">{{ t('study.metric_streak_sub') }}</div>
+        </div>
+
+        <div class="study-metric-card" style="background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 14px; padding: 1.25rem; box-shadow: 0 2px 8px rgba(35, 65, 100, 0.04);">
+            <div class="study-metric-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                <span class="study-metric-label" style="font-size: 0.78rem; font-weight: 700; color: #526B84; text-transform: uppercase;">{{ t('study.metric_mastered') }}</span>
+                <i class="fas fa-check-circle study-metric-icon" style="color: #16B878;"></i>
+            </div>
+            <div class="study-metric-value" id="valTopicsCompleted" style="font-size: 1.6rem; font-weight: 800; color: #102A43;">{{ learning_summary.topics_completed }}</div>
+            <div class="study-metric-subtext" style="font-size: 0.78rem; color: #526B84; margin-top: 0.25rem;">{{ t('study.metric_mastered_sub') }}</div>
+        </div>
+
+        <div class="study-metric-card" style="background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 14px; padding: 1.25rem; box-shadow: 0 2px 8px rgba(35, 65, 100, 0.04);">
+            <div class="study-metric-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                <span class="study-metric-label" style="font-size: 0.78rem; font-weight: 700; color: #526B84; text-transform: uppercase;">{{ t('study.metric_in_progress') }}</span>
+                <i class="fas fa-spinner study-metric-icon" style="color: #168CFF;"></i>
+            </div>
+            <div class="study-metric-value" id="valTopicsInProgress" style="font-size: 1.6rem; font-weight: 800; color: #102A43;">{{ learning_summary.topics_in_progress }}</div>
+            <div class="study-metric-subtext" style="font-size: 0.78rem; color: #526B84; margin-top: 0.25rem;">{{ t('study.metric_in_progress_sub') }}</div>
+        </div>
+
+        <div class="study-metric-card" style="background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 14px; padding: 1.25rem; box-shadow: 0 2px 8px rgba(35, 65, 100, 0.04);">
+            <div class="study-metric-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                <span class="study-metric-label" style="font-size: 0.78rem; font-weight: 700; color: #526B84; text-transform: uppercase;">{{ t('study.metric_avg_mastery') }}</span>
+                <i class="fas fa-chart-line study-metric-icon" style="color: #7B4DFF;"></i>
+            </div>
+            <div class="study-metric-value" id="valAvgMastery" style="font-size: 1.6rem; font-weight: 800; color: #102A43;">{{ learning_summary.average_mastery }}%</div>
+            <div class="study-metric-subtext" style="font-size: 0.78rem; color: #526B84; margin-top: 0.25rem;">{{ t('study.metric_avg_mastery_sub') }}</div>
+        </div>
+
+        <div class="study-metric-card" style="background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 14px; padding: 1.25rem; box-shadow: 0 2px 8px rgba(35, 65, 100, 0.04);">
+            <div class="study-metric-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                <span class="study-metric-label" style="font-size: 0.78rem; font-weight: 700; color: #526B84; text-transform: uppercase;">{{ t('study.metric_study_time') }}</span>
+                <i class="fas fa-clock study-metric-icon" style="color: #FF8A00;"></i>
+            </div>
+            <div class="study-metric-value" id="valStudyMinutes" style="font-size: 1.6rem; font-weight: 800; color: #102A43;">{{ learning_summary.total_study_minutes }} <span style="font-size: 0.9rem; font-weight: 600; color: #526B84;">{{ t('common.min') }}</span></div>
+            <div class="study-metric-subtext" style="font-size: 0.78rem; color: #526B84; margin-top: 0.25rem;">{{ t('study.metric_study_time_sub') }}</div>
+        </div>
+    </section>
+
+    <!-- C. TODAY'S FOCUSED OBJECTIVE (WHITE CARD) -->
+    {% if todays_objective %}
+    <section class="study-todays-objective" aria-label="Today's Learning Focus" style="background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 16px; padding: 1.5rem; margin-bottom: 2.25rem; box-shadow: 0 4px 16px rgba(35, 65, 100, 0.06); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.25rem; border-left: 5px solid #168CFF;">
+        <div class="todays-objective-left" style="display: flex; align-items: center; gap: 1rem;">
+            <div class="todays-objective-icon-wrap" style="width: 44px; height: 44px; border-radius: 12px; background: #EFF6FF; color: #075985; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0;">
+                <i class="fas fa-crosshairs"></i>
+            </div>
+            <div>
+                <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.25rem;">
+                    <span style="font-size: 0.75rem; font-weight: 800; color: #168CFF; text-transform: uppercase; letter-spacing: 0.05em;">
+                        {{ t('study.todays_objective_tag') }} &bull; {{ todays_objective.course_title }} &rarr; {{ todays_objective.subject_title }}
+                    </span>
+                    {% if todays_objective.is_personalized %}
+                    <span style="font-size: 0.7rem; font-weight: 700; background: #DCFCE7; color: #15803D; padding: 0.15rem 0.5rem; border-radius: 4px;">
+                        <i class="fas fa-user-check"></i> {{ t('study.personalized_badge') }}
+                    </span>
+                    {% endif %}
+                </div>
+                <div class="todays-objective-title" style="font-size: 1.25rem; font-weight: 800; color: #102A43; margin-bottom: 0.25rem;">{{ todays_objective.topic_title }}</div>
+                <div style="font-size: 0.88rem; color: #294765; line-height: 1.5;">
+                    <strong style="color: #102A43;">Rationale:</strong> {{ todays_objective.reason }}
+                </div>
+                <div class="todays-objective-meta" style="margin-top: 0.4rem; display: flex; gap: 1.25rem; font-size: 0.82rem; color: #526B84;">
+                    <span><i class="fas fa-clock"></i> Est. {{ todays_objective.est_minutes }} {{ t('common.min') }}</span>
+                    <span><i class="fas fa-shield-alt"></i> Current Mastery: {{ todays_objective.mastery }}%</span>
+                </div>
+            </div>
+        </div>
+        <a href="{{ url_for('study.topic_learning_view', identifier=todays_objective.topic_id) }}" class="study-btn study-btn-primary" id="btnStartTodaysTopic" style="white-space: nowrap; font-weight: 700; padding: 0.65rem 1.4rem; border-radius: 8px;">
+            {{ todays_objective.action_label }} &rarr;
+        </a>
+    </section>
+    {% endif %}
+
+    <!-- D. FALLBACK NOTICE IF NO RESUME LINKED -->
+    {% if recommendations and not recommendations.has_resume_link %}
+    <div class="study-empty-state" style="margin-bottom: 2.25rem; padding: 1.5rem 1.75rem; border: 1px solid #D7E2EE; border-radius: 16px; background: #FFFFFF; box-shadow: 0 4px 14px rgba(35, 65, 100, 0.05); border-left: 5px solid #FF8A00;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.25rem;">
+            <div>
+                <div style="font-size: 1.15rem; font-weight: 800; color: #102A43; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.5rem;">
+                    <span>⚡</span> {{ t('career.unlock_title') }}
+                </div>
+                <p style="font-size: 0.9rem; color: #294765; margin: 0; line-height: 1.5;">
+                    {{ t('career.unlock_desc') }}
+                </p>
+            </div>
+            <a href="{{ url_for('analyzer_view') }}" class="study-btn study-btn-primary" style="white-space: nowrap; font-weight: 700; padding: 0.65rem 1.25rem; border-radius: 8px;">
+                {{ t('dash.analyze_my_resume') }} &rarr;
+            </a>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- E. MASTER ROADMAP LEARNING PATHWAY (SINGLE SOURCE OF TRUTH) -->
+    <section class="study-roadmap-pathway" aria-label="Required Career Roadmap Learning" style="margin-bottom: 3rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <span style="font-size: 0.75rem; font-weight: 800; color: #5B21B6; text-transform: uppercase; letter-spacing: 0.08em; background: #F3E8FF; padding: 0.25rem 0.65rem; border-radius: 9999px;">
+                    {{ t('study.personalized_badge') }}
+                </span>
+                <h2 style="font-size: 1.6rem; font-weight: 800; color: #102A43; margin: 0.5rem 0 0.25rem 0;">
+                    {{ t('study.master_sequence_title') }}
+                </h2>
+                <p style="font-size: 0.92rem; color: #526B84; margin: 0;">
+                    {{ t('study.master_sequence_subtitle') }}
+                </p>
+            </div>
+            <a href="{{ url_for('roadmap_view', id=recommendations.submission_id if recommendations and recommendations.submission_id else '') }}" class="study-btn study-btn-sm study-btn-secondary" style="background: #FFFFFF; color: #102A43; border: 1px solid #D7E2EE; font-weight: 700; padding: 0.45rem 0.9rem; border-radius: 8px;">
+                <i class="fas fa-route" style="color: #16B878;"></i> {{ t('career.view_career_roadmap') }} &rarr;
+            </a>
+        </div>
+
+        <!-- Ordered Stack of Broad, Full-Width Roadmap Topic Cards -->
+        <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+            {% for item in roadmap_sequence %}
+            <div class="study-roadmap-card" id="roadmap-topic-card-{{ item.sequence_order }}" style="background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 16px; padding: 1.5rem; box-shadow: 0 4px 16px rgba(35, 65, 100, 0.06); display: flex; flex-direction: column; gap: 0.85rem; border-left: 5px solid #7B4DFF;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+                    <div style="display: flex; align-items: center; gap: 0.85rem;">
+                        <span style="display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; font-weight: 800; font-size: 0.95rem; background: #F3E8FF; color: #5B21B6; border: 1px solid #E9D5FF; flex-shrink: 0;">
+                            {{ item.sequence_order }}
+                        </span>
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.2rem;">
+                                <span style="font-size: 0.75rem; font-weight: 700; color: #526B84; text-transform: uppercase;">
+                                    {{ item.stage_title }}
+                                </span>
+                                <span style="font-size: 0.72rem; font-weight: 700; background: #EFF6FF; color: #1E40AF; padding: 0.15rem 0.5rem; border-radius: 4px;">
+                                    {{ item.domain }}
+                                </span>
+                            </div>
+                            <h3 style="font-size: 1.2rem; font-weight: 800; color: #102A43; margin: 0;">
+                                {{ item.topic_title }}
+                            </h3>
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                        <span style="font-size: 0.8rem; font-weight: 700; color: #526B84;">
+                            Mastery: <strong>{{ item.mastery_percentage }}%</strong>
+                        </span>
+                        <div style="width: 80px; height: 8px; background: #E2E8F0; border-radius: 9999px; overflow: hidden;">
+                            <div style="width: {{ item.mastery_percentage }}%; height: 100%; background: #16B878;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <p style="font-size: 0.92rem; color: #294765; margin: 0; line-height: 1.55;">
+                    <strong style="color: #102A43;">Why this matters:</strong> {{ item.why }}
+                </p>
+
+                <!-- Action Buttons: Study, Practice, Quiz -->
+                <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #EDF2F7; padding-top: 0.85rem; flex-wrap: wrap; gap: 0.75rem;">
+                    <span style="font-size: 0.82rem; color: #526B84;">
+                        {{ item.summary }}
+                    </span>
+                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                        <a href="{{ item.study_url }}" class="study-btn study-btn-sm study-btn-primary" style="font-weight: 700; padding: 0.4rem 0.85rem; font-size: 0.82rem; background: #7B4DFF; color: #FFFFFF; text-decoration: none; border-radius: 6px;">
+                            📚 {{ t('dash.read_topic') }} &rarr;
+                        </a>
+                        <a href="{{ item.practice_url }}" class="study-btn study-btn-sm" style="background: #FFF7ED; color: #C2410C; border: 1px solid #FFEDD5; font-weight: 700; padding: 0.4rem 0.85rem; font-size: 0.82rem; text-decoration: none; border-radius: 6px;" title="Practice this exact topic">
+                            🧪 {{ t('dash.practice') }} &rarr;
+                        </a>
+                        <a href="{{ item.quiz_url }}" class="study-btn study-btn-sm" style="background: #FDF2F8; color: #BE185D; border: 1px solid #FCE7F3; font-weight: 700; padding: 0.4rem 0.85rem; font-size: 0.82rem; text-decoration: none; border-radius: 6px;" title="Test this exact topic">
+                            📝 {{ t('study.step2_quiz_title') }} &rarr;
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- F. SEPARATE EXPLORE NAVIGATION (OUTSIDE REQUIRED ROADMAP) -->
+    <div style="background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 14px; padding: 1.5rem; text-align: center; margin-top: 2rem;">
+        <h4 style="font-size: 1.05rem; font-weight: 800; color: #102A43; margin-bottom: 0.35rem;">{{ t('study.explore_catalog_title') }}</h4>
+        <p style="font-size: 0.88rem; color: #526B84; max-width: 600px; margin: 0 auto 1rem auto; line-height: 1.5;">
+            {{ t('study.explore_catalog_desc') }}
+        </p>
+        <a href="{{ url_for('explore.explore_view') }}" class="study-btn study-btn-sm study-btn-secondary" style="font-weight: 700; background: #FFFFFF; color: #102A43; border: 1px solid #D7E2EE; padding: 0.45rem 1rem; border-radius: 8px; text-decoration: none;">
+            {{ t('study.view_curriculum') }} &rarr;
+        </a>
+    </div>
+
+</div>
+{% endblock %}

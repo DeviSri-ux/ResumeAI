@@ -1,0 +1,287 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('practice.hero_tag') }} - ResumeAI{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/practice.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="practice-container">
+    <!-- Top Hero Banner with Today's Practice Recommendation -->
+    <section class="practice-hero">
+        <div class="practice-hero-info">
+            <span class="practice-tag">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="16 18 22 12 16 6"></polyline>
+                    <polyline points="8 6 2 12 8 18"></polyline>
+                </svg>
+                {{ t('practice.hero_tag') }}
+            </span>
+            <h1 class="practice-hero-title">{{ t('practice.hero_title') }}</h1>
+            <p class="practice-hero-subtitle">
+                {{ t('practice.hero_subtitle') }}
+            </p>
+        </div>
+
+        <!-- Today's Highlighted Practice Card -->
+        {% if data.recommendations and data.recommendations.today_practice %}
+        {% set today = data.recommendations.today_practice %}
+        <div class="hero-today-card">
+            <div class="today-label">
+                <span>{{ t('practice.today_focused') }}</span>
+                <span class="badge" style="background: rgba(56,189,248,0.2); color: #0369A1; font-size: 0.7rem; padding: 2px 6px; border-radius: 4px;">{{ today.badge }}</span>
+            </div>
+            <div class="today-topic-title">{{ today.topic.title }}</div>
+            <div class="today-reason">
+                {{ today.reason }}
+            </div>
+            <a href="{{ url_for('practice.practice_topic_view', topic_id_or_slug=today.topic.slug, id=data.submission_id if data.submission_id else '') }}" class="btn-today-start" id="btnStartTodayPractice">
+                {{ t('practice.start_today') }} &rarr;
+            </a>
+        </div>
+        {% endif %}
+    </section>
+
+    <!-- Fallback Banner if no resume has been analyzed -->
+    {% if not data.recommendations.has_resume_link %}
+    <div class="fallback-resume-banner">
+        <div>
+            <h4 style="font-weight: 700; color: #fff; margin-bottom: 0.35rem;">{{ t('practice.unlock_title') }}</h4>
+            <p style="color: #FFFFFF; font-size: 0.9rem; margin: 0;">
+                {{ t('practice.unlock_desc') }}
+            </p>
+        </div>
+        <div style="display: flex; gap: 0.75rem;">
+            <a href="{{ url_for('index') }}#upload-card" class="btn btn-primary btn-sm">{{ t('practice.upload_resume') }}</a>
+            <a href="#exploreSection" class="btn btn-outline btn-sm">{{ t('practice.explore_all') }}</a>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Compact Daily Motivation (Section 36) -->
+    <div class="practice-motivation-card" style="background: linear-gradient(135deg, rgba(14, 37, 82, 0.9) 0%, rgba(7, 27, 58, 0.95) 100%); border: 1px solid rgba(255, 138, 0, 0.35); border-radius: 16px; padding: 1rem 1.4rem; margin-bottom: 2rem; display: flex; align-items: center; gap: 1rem; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.15);">
+        <div style="width: 38px; height: 38px; border-radius: 12px; background: linear-gradient(135deg, #FF8A00, #FFB000); color: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 1.15rem; box-shadow: 0 4px 12px rgba(255, 138, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.35);">
+            🎯
+        </div>
+        <div style="flex: 1;">
+            <span style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #FFB000; display: block; margin-bottom: 0.15rem;">{{ t('practice.todays_thought') }}</span>
+            <p style="font-size: 0.92rem; color: #FFFFFF; margin: 0; line-height: 1.4; font-style: italic;">
+                &ldquo;{{ t('practice.quote') }}&rdquo;
+            </p>
+        </div>
+    </div>
+
+    <!-- Momentum & Daily Tracking Grid -->
+    <section class="practice-stats-grid">
+        <div class="stat-widget">
+            <div class="stat-icon-wrap stat-icon-flame">🔥</div>
+            <div class="stat-meta-col">
+                <span class="stat-val">{{ data.streak_info.current_streak }} {{ t('common.days') if data.streak_info.current_streak != 1 else 'Day' }}</span>
+                <span class="stat-lbl">{{ t('practice.streak_lbl') }}</span>
+            </div>
+        </div>
+
+        <div class="stat-widget">
+            <div class="stat-icon-wrap stat-icon-clock">⏱️</div>
+            <div class="stat-meta-col">
+                <span class="stat-val">{{ data.daily_summary.practice_minutes }} {{ t('common.min') }}</span>
+                <span class="stat-lbl">{{ t('practice.practiced_today') }}</span>
+            </div>
+        </div>
+
+        <div class="stat-widget">
+            <div class="stat-icon-wrap stat-icon-target">🎯</div>
+            <div class="stat-meta-col">
+                <span class="stat-val">{{ data.daily_summary.exercises_completed or data.daily_summary.exercises_attempted }}</span>
+                <span class="stat-lbl">{{ t('practice.exercises_done') }}</span>
+            </div>
+        </div>
+
+        <div class="stat-widget">
+            <div class="stat-icon-wrap stat-icon-star">⭐</div>
+            <div class="stat-meta-col">
+                <span class="stat-val">{{ data.streak_info.total_xp }} {{ t('common.xp') }}</span>
+                <span class="stat-lbl">{{ t('practice.total_practice_xp') }}</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Daily Practice Goal Progress -->
+    <div class="daily-goal-banner">
+        <div class="goal-info">
+            <span style="font-size: 1.5rem;">🎯</span>
+            <div>
+                <div style="font-weight: 700; color: #fff; font-size: 0.95rem;">{{ t('practice.daily_practice_goal') }}</div>
+                <div style="font-size: 0.8rem; color: var(--prac-on-dark-muted);">
+                    {{ data.daily_summary.exercises_attempted }} / {{ data.daily_summary.daily_goal_target_exercises }} &bull;
+                    {{ data.daily_summary.practice_minutes }} / {{ data.daily_summary.daily_goal_target_minutes }} {{ t('common.min') }}
+                </div>
+            </div>
+        </div>
+        <div class="goal-progress-wrap">
+            {% set goal_pct = (data.daily_summary.exercises_attempted / data.daily_summary.daily_goal_target_exercises * 100)|round|int %}
+            {% if goal_pct > 100 %}{% set goal_pct = 100 %}{% endif %}
+            <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--prac-on-dark-muted);">
+                <span>{{ t('practice.goal_progress') }}</span>
+                <span style="font-weight: 700; color: var(--prac-on-dark);">
+                    {% if goal_pct >= 100 %}{{ t('practice.goal_completed') }}{% else %}{{ goal_pct }}%{% endif %}
+                </span>
+            </div>
+            <div class="goal-bar-bg">
+                <div class="goal-bar-fill" style="width: {{ goal_pct }}%;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Continue Practicing Section (In-Progress Topics) -->
+    {% if data.continue_topics %}
+    <section style="margin-bottom: 3rem;">
+        <div class="section-header">
+            <h2 class="section-title">
+                <span>🔄</span> {{ t('practice.continue_practicing') }}
+            </h2>
+        </div>
+        <div class="practice-grid">
+            {% for ct in data.continue_topics %}
+            <a href="{{ url_for('practice.practice_topic_view', topic_id_or_slug=ct.slug, id=data.submission_id if data.submission_id else '') }}" class="topic-card">
+                <div>
+                    <div class="topic-card-head">
+                        <span class="topic-domain-badge">{{ ct.domain }}</span>
+                        <span style="font-size: 0.8rem; font-weight: 700; color: var(--prac-primary-ink);">{{ ct.user_mastery }}% {{ t('practice.mastery') }}</span>
+                    </div>
+                    <h3 class="topic-title">{{ ct.title }}</h3>
+                    <p class="topic-desc">{{ ct.description }}</p>
+                </div>
+                <div>
+                    <div class="mastery-gauge-bg">
+                        <div class="mastery-gauge-fill" style="width: {{ ct.user_mastery }}%;"></div>
+                    </div>
+                    <div class="topic-card-foot">
+                        <span style="font-size: 0.8rem; color: var(--prac-text-muted);">{{ t('practice.resume_session') }}</span>
+                        <span class="btn-practice-topic">{{ t('practice.continue_btn') }} &rarr;</span>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- MASTER ROADMAP PRACTICE PATHWAY (EXACT ROADMAP ORDER) -->
+    <section class="practice-roadmap-pathway" aria-label="Required Career Roadmap Practice" style="margin-bottom: 3.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <span style="font-size: 0.75rem; font-weight: 800; color: #C2410C; text-transform: uppercase; letter-spacing: 0.08em; background: #FFF7ED; border: 1px solid #FED7AA; padding: 0.25rem 0.65rem; border-radius: 9999px;">
+                    {{ t('practice.pathway_tag') }}
+                </span>
+                <h2 style="font-size: 1.6rem; font-weight: 800; color: #102A43; margin: 0.5rem 0 0.25rem 0;">
+                    {{ t('practice.pathway_title') }}
+                </h2>
+                <p style="font-size: 0.92rem; color: #526B84; margin: 0;">
+                    {{ t('practice.pathway_desc', role=data.recommendations.target_role or 'Target Role') }}
+                </p>
+            </div>
+            <div style="font-size: 0.85rem; font-weight: 700; color: #526B84;">
+                <span>{{ (data.roadmap_sequence|length) if data.roadmap_sequence else 0 }} {{ t('practice.required_milestones') }}</span>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 1.5rem;">
+            {% for item in data.roadmap_sequence %}
+            <div class="roadmap-practice-card" style="background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 16px; padding: 1.65rem; box-shadow: 0 4px 14px rgba(35, 65, 100, 0.05); display: flex; flex-direction: column; justify-content: space-between; position: relative;">
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                        <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; font-weight: 800; color: #9A3412; background: #FFF7ED; border: 1px solid #FED7AA; padding: 0.2rem 0.55rem; border-radius: 6px;">
+                            {{ item.sequence_order }}
+                        </span>
+                        <span style="font-size: 0.72rem; font-weight: 700; color: #526B84; text-transform: uppercase;">
+                            {{ item.stage_title }}
+                        </span>
+                    </div>
+
+                    <h3 style="font-size: 1.25rem; font-weight: 800; color: #102A43; margin: 0 0 0.4rem 0;">
+                        {{ item.title }}
+                    </h3>
+
+                    <p style="font-size: 0.88rem; color: #294765; margin: 0 0 1rem 0; line-height: 1.5;">
+                        {{ item.why_it_matters }}
+                    </p>
+
+                    <div style="margin-bottom: 1.25rem;">
+                        <span style="font-size: 0.76rem; font-weight: 700; color: #075985; background: #E0F2FE; border: 1px solid #BAE6FD; padding: 0.25rem 0.6rem; border-radius: 6px; display: inline-flex; align-items: center; gap: 0.35rem;">
+                            🎯 {{ t('practice.practice_features') }}
+                        </span>
+                    </div>
+                </div>
+
+                <div style="border-top: 1px solid #E2E8F0; padding-top: 1rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                    <a href="{{ item.practice_url }}" class="btn btn-sm" style="background: linear-gradient(135deg, #FF8A00 0%, #FFB000 100%); color: #FFFFFF; font-weight: 800; border-radius: 8px; padding: 0.45rem 1rem; text-decoration: none; box-shadow: 0 2px 8px rgba(255, 138, 0, 0.3);">
+                        {{ t('practice.practice_now') }} &rarr;
+                    </a>
+                    <div style="display: flex; gap: 0.4rem;">
+                        <a href="{{ item.study_url }}" class="btn btn-sm" style="background: #FFFFFF; color: #102A43; border: 1px solid #D7E2EE; font-weight: 700; border-radius: 8px; padding: 0.45rem 0.75rem; text-decoration: none;">
+                            📖 {{ t('common.study') }}
+                        </a>
+                        <a href="{{ item.quiz_url }}" class="btn btn-sm" style="background: #FFFFFF; color: #102A43; border: 1px solid #D7E2EE; font-weight: 700; border-radius: 8px; padding: 0.45rem 0.75rem; text-decoration: none;">
+                            ⚡ {{ t('common.quiz') }}
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- Explore Catalog CTA: Universal Exploration Belongs in Explore -->
+    <section id="exploreSection" style="margin-bottom: 3.5rem;">
+        <div style="background: #FFFFFF; border: 1px solid #D7E2EE; border-left: 5px solid #7B4DFF; border-radius: 16px; padding: 1.6rem 2rem; box-shadow: 0 4px 16px rgba(35, 65, 100, 0.05); display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; flex-wrap: wrap;">
+            <div style="max-width: 680px;">
+                <div style="font-size: 0.76rem; font-weight: 800; color: #6B21A8; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.4rem;">
+                    {{ t('practice.catalog_tag') }}
+                </div>
+                <h3 style="font-size: 1.25rem; font-weight: 800; color: #102A43; margin: 0 0 0.4rem 0;">
+                    {{ t('practice.catalog_title') }}
+                </h3>
+                <p style="font-size: 0.92rem; color: #405B76; line-height: 1.55; margin: 0;">
+                    {{ t('practice.catalog_desc') }}
+                </p>
+            </div>
+            <a href="{{ url_for('explore.explore_view', id=data.submission_id if data.submission_id else '') }}" class="btn btn-primary" style="background: linear-gradient(135deg, #7B4DFF, #9333EA); color: #FFFFFF; font-weight: 700; padding: 0.65rem 1.4rem; border-radius: 10px; text-decoration: none; white-space: nowrap; box-shadow: 0 4px 12px rgba(123, 77, 255, 0.25);">
+                {{ t('practice.browse_catalog') }} &rarr;
+            </a>
+        </div>
+    </section>
+
+    <!-- Recent Practice Sessions History -->
+    {% if data.recent_sessions %}
+    <section>
+        <div class="section-header">
+            <h2 class="section-title">
+                <span>📋</span> {{ t('practice.recent_history') }}
+            </h2>
+        </div>
+        <div class="recent-sessions-box">
+            {% for s in data.recent_sessions %}
+            <div class="session-item">
+                <div class="session-item-col">
+                    <span class="session-item-title">{{ s.topic_title }}</span>
+                    <span class="session-item-sub">
+                        {{ s.correct_count }} / {{ s.total_questions }} &bull;
+                        {{ s.difficulty }} &bull;
+                        +{{ s.xp_earned }} {{ t('common.xp') }}
+                    </span>
+                </div>
+                <div>
+                    <span class="accuracy-badge {% if s.accuracy >= 80 %}acc-high{% elif s.accuracy >= 50 %}acc-mid{% else %}acc-low{% endif %}">
+                        {{ s.accuracy }}% {{ t('practice.accuracy') }}
+                    </span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+</div>
+{% endblock %}

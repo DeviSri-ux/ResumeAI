@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="{{ current_learning_language.code if current_learning_language else 'en' }}" dir="{{ current_learning_language.direction if current_learning_language else 'ltr' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ResumeAI - Turn Your Resume Into a Stronger Career Profile with structured AI-ready resume analysis.">
+    <title>{% block title %}ResumeAI - AI Resume Analyzer{% endblock %}</title>
+    
+    <!-- Modern Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Application Styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/design-system.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/search.css') }}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="ref-app-body dark-theme">
+{% block app_header %}
+    <!-- 1. DARK NAVY TOP HEADER (~75-80px high, #071B3A) -->
+    <header class="ref-top-header" id="appHeader">
+        <div class="ref-header-inner">
+            <!-- LEFT: ResumeAI logo + AI gradient + Tagline -->
+            <div class="ref-header-left">
+                <a href="{{ url_for('index') }}" class="ref-logo-link" id="logoLink">
+                    <div class="ref-logo-icon">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <path d="M16 13H8"></path>
+                            <path d="M16 17H8"></path>
+                            <path d="M10 9H8"></path>
+                        </svg>
+                    </div>
+                    <span class="ref-logo-text">Resume<span class="ref-logo-gradient">AI</span></span>
+                </a>
+                <span class="ref-header-tagline">{{ t('nav.tagline') }}</span>
+            </div>
+
+            <!-- CENTER: Title & Subtitle -->
+            <div class="ref-header-center">
+                <h1 class="ref-header-title">{{ t('nav.header_title') }}</h1>
+                <p class="ref-header-subtitle">{{ t('nav.header_subtitle') }}</p>
+            </div>
+
+            <!-- RIGHT: Career Growth Visual & Action Controls -->
+            <div class="ref-header-right">
+                <div class="ref-career-growth-visual" title="Level up your career path">
+                    <div class="growth-mountain-graphic" aria-hidden="true">
+                        <svg viewBox="0 0 44 24" width="36" height="18" fill="none">
+                            <polygon points="4,22 16,6 24,16 28,12 38,22" fill="url(#mountainGrad)" opacity="0.85"></polygon>
+                            <polyline points="8,19 18,7 28,15 36,9" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+                            <circle cx="36" cy="9" r="2.5" fill="#FBBF24"></circle>
+                            <defs>
+                                <linearGradient id="mountainGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#3B82F6"/>
+                                    <stop offset="100%" stop-color="#8B5CF6"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                    <div class="growth-text-group">
+                        <span class="growth-badge-title">{{ t('nav.career_growth') }}</span>
+                        <span class="growth-badge-sub">{{ t('nav.career_growth_sub') }}</span>
+                    </div>
+                </div>
+
+                <div class="ref-header-actions">
+                    <!-- Multilingual Learning Medium Trigger -->
+                    <button type="button" class="ref-header-lang-btn" id="btnOpenLearningMediumModal" title="Learning Medium: {{ current_learning_language.name if current_learning_language else 'English' }} (Click to switch)" aria-label="Select Learning Medium" onclick="openLearningMediumModal()">
+                        <span class="ref-lang-flag">{{ current_learning_language.flag if current_learning_language else '🇺🇸' }}</span>
+                        <span class="ref-lang-native">{{ current_learning_language.native_name if current_learning_language else 'English' }}</span>
+                        <span class="ref-lang-badge">Medium</span>
+                    </button>
+
+                    <button type="button" class="ref-header-search-btn" id="navGlobalSearchTrigger" title="Search learning catalog (Ctrl+K)" aria-label="Search learning catalog">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                        <span>Search...</span>
+                        <kbd>Ctrl K</kbd>
+                    </button>
+
+                    <a href="{{ url_for('career_dashboard_view', id=submission.id if submission and submission.id else '') }}#careerNotificationsSection" class="ref-header-notif-btn" id="navNotifications" title="Notifications" aria-label="Notifications">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                        <span class="ref-notif-dot" id="navNotifDot"></span>
+                    </a>
+
+                    <button type="button" class="ref-header-profile-btn" id="navProfile" title="Profile / Account" onclick="document.getElementById('authModal').style.display='flex'">
+                        <span class="profile-avatar-emoji">👑</span>
+                    </button>
+
+                    <a href="{{ url_for('index') }}#upload-card" class="ref-header-cta" id="headerAnalyzeBtn">
+                        <span>{{ t('nav.analyze') }} &rarr;</span>
+                    </a>
+
+                    <button class="ref-mobile-toggle" id="mobileMenuBtn" aria-label="Toggle Navigation">
+                        <span></span><span></span><span></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+{% endblock %}
+
+    {# 2. GLOBAL SHELL: DARK NAVY SIDEBAR + VERY LIGHT WORKSPACE
+       The public landing page is a standalone centered website composition, so the
+       authenticated sidebar is omitted there only. Every authenticated page
+       (It's Me, Roadmap, Study, Practice, Quiz, Explore, Notifications, Settings)
+       keeps the sidebar exactly as before. #}
+    <div class="ref-layout-shell{% if active_page == 'landing' %} ref-layout-shell--standalone{% endif %}" id="appShell">
+        {% if active_page != 'landing' %}
+        <!-- DARK NAVY SIDEBAR (~190px - 200px, #071B3A) -->
+        <aside class="ref-sidebar" id="globalSidebar">
+            <!-- User Profile Box -->
+            <div class="ref-sidebar-user-card">
+                <div class="ref-user-avatar">
+                    <span class="avatar-crown-icon">👑</span>
+                    <div class="avatar-circle">
+                        <span>{{ (user_name[0] if user_name else 'L')|upper }}</span>
+                    </div>
+                </div>
+                <div class="ref-user-meta">
+                    <div class="ref-user-name">{{ user_name or "Learner" }}</div>
+                    <div class="ref-user-title">{{ target_role or "Career Explorer" }}</div>
+                </div>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="ref-nav-menu" aria-label="Platform Navigation">
+                <ul class="ref-nav-list">
+                    <li class="ref-nav-item">
+                        <a href="{{ url_for('dashboard_view') }}" class="ref-nav-link {% if active_page == 'dashboard' %}active{% endif %}" id="navDashboard">
+                            <span class="ref-link-icon">👤</span>
+                            <span class="ref-link-text">{{ t('nav.dashboard') }}</span>
+                        </a>
+                    </li>
+                    <li class="ref-nav-item">
+                        <a href="{{ url_for('career_dashboard_view', id=submission.id if submission and submission.id else '') }}" class="ref-nav-link {% if active_page == 'career' %}active{% endif %}" id="navCareer">
+                            <span class="ref-link-icon">🎯</span>
+                            <span class="ref-link-text">{{ t('nav.career_intel') }}</span>
+                        </a>
+                    </li>
+                    <li class="ref-nav-item">
+                        <a href="{{ url_for('roadmap_view', id=submission.id if submission and submission.id else '') }}" class="ref-nav-link {% if active_page == 'roadmap' %}active{% endif %}" id="navRoadmap">
+                            <span class="ref-link-icon">🗺️</span>
+                            <span class="ref-link-text">{{ t('nav.roadmap') }}</span>
+                        </a>
+                    </li>
+                    <li class="ref-nav-item">
+                        <a href="{{ url_for('study.study_hub_view') }}" class="ref-nav-link {% if active_page == 'study' %}active{% endif %}" id="navStudy" title="Universal Adaptive Study Center">
+                            <span class="ref-link-icon">📚</span>
+                            <span class="ref-link-text">{{ t('nav.study_center') }}</span>
+                        </a>
+                    </li>
+                    <li class="ref-nav-item">
+                        <a href="{{ url_for('practice.practice_hub_view') }}" class="ref-nav-link nav-feature-trigger {% if active_page == 'practice' %}active{% endif %}" data-feature="practice" id="navPractice">
+                            <span class="ref-link-icon">🧪</span>
+                            <span class="ref-link-text">{{ t('nav.practice') }}</span>
+                        </a>
+                    </li>
+                    <li class="ref-nav-item">
+                        <a href="{{ url_for('quiz.quiz_hub_view') }}" class="ref-nav-link {% if active_page == 'quiz' %}active{% endif %}" id="navQuiz">
+                            <span class="ref-link-icon">📝</span>
+                            <span class="ref-link-text">{{ t('nav.quiz') }}</span>
+                        </a>
+                    </li>
+                    <li class="ref-nav-item">
+                        <a href="{{ url_for('explore.explore_view', id=submission.id if submission and submission.id else '') }}" class="ref-nav-link {% if active_page == 'explore' %}active{% endif %}" id="navExplore">
+                            <span class="ref-link-icon">🔎</span>
+                            <span class="ref-link-text">{{ t('nav.explore') }}</span>
+                        </a>
+                    </li>
+                    <li class="ref-nav-item">
+                        <a href="{{ url_for('improvements_view', id=submission.id if submission and submission.id else '') }}" class="ref-nav-link {% if active_page == 'improvements' %}active{% endif %}" id="navImprovements">
+                            <span class="ref-link-icon">⚡</span>
+                            <span class="ref-link-text">{{ t('nav.improvements') }}</span>
+                        </a>
+                    </li>
+                    <li class="ref-nav-item">
+                        <a href="{{ url_for('progress_view', id=submission.id if submission and submission.id else '') }}" class="ref-nav-link {% if active_page == 'progress' %}active{% endif %}" id="navProgress">
+                            <span class="ref-link-icon">📈</span>
+                            <span class="ref-link-text">{{ t('nav.progress') }}</span>
+                        </a>
+                    </li>
+                    <li class="ref-nav-item">
+                        <a href="{{ url_for('career_dashboard_view', id=submission.id if submission and submission.id else '') }}#careerNotificationsSection" class="ref-nav-link" id="navSidebarNotifs">
+                            <span class="ref-link-icon">🔔</span>
+                            <span class="ref-link-text">{{ t('nav.notifications') }}</span>
+                        </a>
+                    </li>
+                    <li class="ref-nav-item">
+                        <a href="{{ url_for('profile_view') }}" class="ref-nav-link {% if active_page == 'profile' %}active{% endif %}" id="navSettings">
+                            <span class="ref-link-icon">⚙️</span>
+                            <span class="ref-link-text">{{ t('nav.profile_settings') }}</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+        {% endif %}
+
+        <!-- 3. VERY LIGHT / WHITE WORKSPACE (#F5F8FC) -->
+        <div class="ref-workspace-wrapper" id="workspaceWrapper">
+            <!-- Global Toast Alert Container -->
+            <div id="toastContainer" class="toast-container" aria-live="polite">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="toast toast-{{ category }} animate-slide-in" role="alert">
+                                <div class="toast-icon">
+                                    {% if category == 'success' %}
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                                    {% elif category == 'error' or category == 'danger' %}
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+                                    {% else %}
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                                    {% endif %}
+                                </div>
+                                <div class="toast-content">
+                                    <p class="toast-message">{{ message }}</p>
+                                </div>
+                                <button class="toast-close" onclick="this.parentElement.remove()" aria-label="Close notification">&times;</button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+            </div>
+
+            <!-- Main Workspace Content Canvas -->
+            <main class="ref-workspace-main main-content" id="mainContent">
+                {% block content %}{% endblock %}
+            </main>
+
+{% block app_footer %}
+            <!-- Clean Professional Footer -->
+            <footer class="app-footer ref-app-footer" style="background: transparent; border-top: 1px solid #D7E2EE; margin-top: 2.5rem; padding: 1.5rem 0;">
+                <div class="footer-container" style="max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                    <div class="footer-brand" style="display: flex; align-items: center; gap: 0.75rem;">
+                        <span class="ref-logo-text" style="font-size: 1.05rem; font-weight: 800; color: #102A43;">Resume<span class="ref-logo-gradient">AI</span></span>
+                        <span style="font-size: 0.85rem; color: #526B84;">&bull; Analyze &bull; Learn &bull; Grow &bull; Build Your Future</span>
+                    </div>
+                    <div class="footer-meta" style="font-size: 0.85rem; color: #526B84; display: flex; align-items: center; gap: 1.25rem;">
+                        <span>&copy; 2026 ResumeAI</span>
+                        <a href="#" style="color: #405B76; text-decoration: none;">Privacy</a>
+                        <a href="#" style="color: #405B76; text-decoration: none;">Terms</a>
+                        <a href="#" style="color: #405B76; text-decoration: none;">Help</a>
+                    </div>
+                </div>
+            </footer>
+    {% endblock %}
+        </div><!-- /.ref-workspace-wrapper -->
+    </div><!-- /.ref-layout-shell -->
+
+    <!-- Universal Auth / Profile Modal -->
+    <div class="modal-backdrop" id="authModal" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+        <div class="modal-dialog">
+            <button type="button" class="modal-close-btn" id="authModalClose" aria-label="Close dialog">&times;</button>
+            <div class="modal-header">
+                <div class="modal-icon-wrap">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                </div>
+                <h3 class="modal-title" id="authModalTitle">{{ t('auth.title') }}</h3>
+                <p class="modal-subtitle">{{ t('auth.subtitle') }}</p>
+            </div>
+            <div class="modal-body">
+                <div class="session-status-card">
+                    <div class="session-status-badge">
+                        <span class="status-dot-inline green"></span>
+                        {{ t('auth.active_session') }}
+                    </div>
+                    <p class="session-status-note">
+                        {{ t('auth.session_note') }}
+                    </p>
+                </div>
+
+                <div class="auth-tabs-row">
+                    <button type="button" class="auth-tab-btn active" id="tabLoginBtn">{{ t('auth.tab_login') }}</button>
+                    <button type="button" class="auth-tab-btn" id="tabSignupBtn">{{ t('auth.tab_signup') }}</button>
+                </div>
+
+                <div id="authAlert" style="display: none; padding: 0.75rem 1rem; border-radius: 8px; font-size: 0.88rem; font-weight: 600; margin-bottom: 1rem; line-height: 1.4;"></div>
+
+                <form class="auth-form" id="realAuthForm" method="POST" action="/auth/login">
+                    <div class="form-group sm" id="authNameField" style="display: none;">
+                        <label class="form-label" for="authNameInput">{{ t('auth.name_label') }}</label>
+                        <input type="text" id="authNameInput" name="name" class="form-control form-control-sm" placeholder="e.g. Your Full Name">
+                    </div>
+                    <div class="form-group sm">
+                        <label class="form-label" for="authEmailInput">{{ t('auth.email_label') }}</label>
+                        <input type="email" id="authEmailInput" name="email" class="form-control form-control-sm" placeholder="you@domain.com" required>
+                    </div>
+                    <div class="form-group sm">
+                        <label class="form-label" for="authPassInput">{{ t('auth.password_label') }}</label>
+                        <input type="password" id="authPassInput" name="password" class="form-control form-control-sm" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block btn-sm" id="authSubmitBtn">
+                        {{ t('auth.btn_login') }}
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Multilingual Learning Medium Modal -->
+    <div class="learning-medium-modal" id="modalLearningMedium" role="dialog" aria-modal="true" aria-labelledby="learningMediumModalTitle" style="display: none;">
+        <div class="learning-medium-backdrop" onclick="closeLearningMediumModal()"></div>
+        <div class="learning-medium-dialog">
+            <div class="learning-medium-header">
+                <div>
+                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+                        <span style="font-size: 1.35rem;">🌐</span>
+                        <h3 class="learning-medium-title" id="learningMediumModalTitle">{{ t('learning.modal_title') }}</h3>
+                    </div>
+                    <p class="learning-medium-subtitle">
+                        {{ t('learning.modal_desc') }}
+                    </p>
+                </div>
+                <button type="button" class="learning-medium-close-btn" onclick="closeLearningMediumModal()" aria-label="Close dialog">&times;</button>
+            </div>
+
+            <div class="learning-medium-search-box">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" class="learning-medium-search-icon">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input 
+                    type="text" 
+                    id="learningMediumSearchInput" 
+                    class="learning-medium-search-input" 
+                    placeholder="{{ t('learning.search_placeholder') }}"
+                    oninput="filterLearningMediumLanguages(this.value)"
+                    autocomplete="off"
+                >
+            </div>
+
+            <div class="learning-medium-grid" id="learningMediumGrid">
+                {% if supported_learning_languages %}
+                    {% for lang in supported_learning_languages %}
+                    <div class="learning-medium-card {% if lang.code == active_learning_language_code %}active{% endif %}"
+                         data-lang-code="{{ lang.code }}"
+                         data-lang-name="{{ lang.name }}"
+                         data-lang-native="{{ lang.native_name }}"
+                         onclick="selectLearningMedium('{{ lang.code }}')"
+                         role="button"
+                         tabindex="0"
+                         title="Learn in {{ lang.name }} ({{ lang.native_name }})">
+                        <span class="learning-medium-card-flag">{{ lang.flag }}</span>
+                        <div class="learning-medium-card-content">
+                            <div class="learning-medium-card-native">{{ lang.native_name }}</div>
+                            <div class="learning-medium-card-name">{{ lang.name }} &bull; <code>{{ lang.code }}</code></div>
+                            <div style="font-size: 0.72rem; color: #526B84; margin-top: 0.2rem;">{{ lang.description }}</div>
+                        </div>
+                        <div class="learning-medium-card-indicator">
+                            {% if lang.code == active_learning_language_code %}
+                            <span class="active-pill">✓ {{ t('learning.active') }}</span>
+                            {% else %}
+                            <span class="select-pill">{{ t('learning.select') }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+
+            <div class="learning-medium-footer">
+                <div style="font-size: 0.8rem; color: #526B84; display: flex; align-items: center; gap: 0.4rem;">
+                    <span>🔒</span>
+                    <span>{{ t('learning.separation_note') }}</span>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="closeLearningMediumModal()" style="border-radius: 8px; font-weight: 700; padding: 0.45rem 1rem;">{{ t('learning.btn_done') }}</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Global Search Modal Backdrop & Overlay -->
+    <div class="search-modal-backdrop" id="globalSearchModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="globalSearchModalInput">
+        <div class="search-modal-window">
+            <div class="search-modal-input-wrap">
+                <svg class="search-modal-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:20px;height:20px;">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input 
+                    type="text" 
+                    id="globalSearchModalInput" 
+                    class="search-modal-input" 
+                    placeholder="Search courses, topics, practice, quizzes, skills... (e.g. Python, SQL)"
+                    autocomplete="off"
+                >
+                <button type="button" class="search-modal-close-btn" id="globalSearchModalClose" aria-label="Close search">&times;</button>
+            </div>
+            <div class="search-modal-results" id="globalSearchModalResults">
+                <div style="padding: 2rem 1.5rem; text-align: center; color: var(--search-text-muted);">
+                    <p style="margin: 0 0 0.5rem 0; font-weight: 500;">Type to search the universal catalog</p>
+                    <span style="font-size: 0.8rem; color: var(--search-text-subtle);">Search topics, practice question banks, diagnostic quizzes, and roadmap skills</span>
+                </div>
+            </div>
+            <div class="search-modal-footer">
+                <div class="search-footer-shortcuts">
+                    <span><kbd>&uarr;</kbd> <kbd>&darr;</kbd> to navigate</span>
+                    <span><kbd>Enter</kbd> to select</span>
+                    <span><kbd>Esc</kbd> to close</span>
+                </div>
+                <a href="{{ url_for('search.search_page') }}" style="color: var(--search-primary); text-decoration: none;">Full Search View &rarr;</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vanilla JavaScript Core -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <script>
+    // Universal Global Search Modal Controller
+    (function() {
+        const trigger = document.getElementById('navGlobalSearchTrigger');
+        const backdrop = document.getElementById('globalSearchModalBackdrop');
+        const closeBtn = document.getElementById('globalSearchModalClose');
+        const input = document.getElementById('globalSearchModalInput');
+        const resultsBox = document.getElementById('globalSearchModalResults');
+        let debounceTimer = null;
+        let activeIndex = -1;
+
+        function openSearch() {
+            if (backdrop) {
+                backdrop.classList.add('open');
+                setTimeout(() => input && input.focus(), 50);
+            }
+        }
+
+        function closeSearch() {
+            if (backdrop) backdrop.classList.remove('open');
+            if (input) input.value = '';
+            activeIndex = -1;
+        }
+
+        if (trigger) trigger.addEventListener('click', openSearch);
+        if (closeBtn) closeBtn.addEventListener('click', closeSearch);
+        if (backdrop) {
+            backdrop.addEventListener('click', function(e) {
+                if (e.target === backdrop) closeSearch();
+            });
+        }
+
+        // Hotkeys: Ctrl+K, Cmd+K, or / when not typing in form
+        document.addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                if (backdrop && backdrop.classList.contains('open')) {
+                    closeSearch();
+                } else {
+                    openSearch();
+                }
+            } else if (e.key === 'Escape' && backdrop && backdrop.classList.contains('open')) {
+                closeSearch();
+            } else if (e.key === '/' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+                e.preventDefault();
+                openSearch();
+            }
+        });
+
+        // Live Debounced Autocomplete
+        if (input && resultsBox) {
+            input.addEventListener('input', function() {
+                const query = this.value.trim();
+                clearTimeout(debounceTimer);
+                activeIndex = -1;
+
+                if (!query) {
+                    resultsBox.innerHTML = `
+                        <div style="padding: 2rem 1.5rem; text-align: center; color: var(--search-text-muted);">
+                            <p style="margin: 0 0 0.5rem 0; font-weight: 500;">Type to search the universal catalog</p>
+                            <span style="font-size: 0.8rem; color: var(--search-text-subtle);">Search topics, practice question banks, diagnostic quizzes, and roadmap skills</span>
+                        </div>
+                    `;
+                    return;
+                }
+
+                resultsBox.innerHTML = `
+                    <div style="padding: 2rem; text-align: center; color: var(--search-text-muted);">
+                        <i class="fas fa-spinner fa-spin" style="margin-right: 0.5rem;"></i> Searching...
+                    </div>
+                `;
+
+                debounceTimer = setTimeout(() => {
+                    fetch('/api/search?q=' + encodeURIComponent(query))
+                        .then(res => res.json())
+                        .then(data => {
+                            if (!data.results || data.results.length === 0) {
+                                resultsBox.innerHTML = `
+                                    <div style="padding: 2rem; text-align: center; color: var(--search-text-muted);">
+                                        <p style="margin: 0 0 0.5rem 0;">No learning resources found for "<strong>${escapeHtml(query)}</strong>"</p>
+                                        <span style="font-size: 0.8rem; color: var(--search-text-subtle);">Try searching for Python, SQL, Binary Trees, or React</span>
+                                    </div>
+                                `;
+                                return;
+                            }
+
+                            let html = '';
+                            data.results.forEach((item, idx) => {
+                                const badgeClass = 'badge-' + (item.type || 'topic');
+                                const typeName = (item.type || 'Resource').toUpperCase();
+                                html += `
+                                    <a href="${item.route}" class="search-modal-item" data-index="${idx}">
+                                        <div class="search-item-info">
+                                            <span class="search-item-title">${escapeHtml(item.title)}</span>
+                                            <span class="search-item-sub">${escapeHtml(item.parent_title || item.description || '')}</span>
+                                        </div>
+                                        <span class="result-badge ${badgeClass}">${typeName}</span>
+                                    </a>
+                                `;
+                            });
+                            resultsBox.innerHTML = html;
+                        })
+                        .catch(err => {
+                            resultsBox.innerHTML = `
+                                <div style="padding: 2rem; text-align: center; color: var(--search-danger);">
+                                    Search error: Unable to load results
+                                </div>
+                            `;
+                        });
+                }, 180);
+            });
+
+            // Keyboard navigation in search results
+            input.addEventListener('keydown', function(e) {
+                const items = resultsBox.querySelectorAll('.search-modal-item');
+                if (!items.length) return;
+
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    activeIndex = (activeIndex + 1) % items.length;
+                    updateHighlight(items);
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    activeIndex = (activeIndex - 1 + items.length) % items.length;
+                    updateHighlight(items);
+                } else if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (activeIndex >= 0 && items[activeIndex]) {
+                        items[activeIndex].click();
+                    } else if (input.value.trim()) {
+                        window.location.href = '/search?q=' + encodeURIComponent(input.value.trim());
+                    }
+                }
+            });
+        }
+
+        function updateHighlight(items) {
+            items.forEach((it, idx) => {
+                if (idx === activeIndex) {
+                    it.classList.add('highlighted');
+                    it.scrollIntoView({ block: 'nearest' });
+                } else {
+                    it.classList.remove('highlighted');
+                }
+            });
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>"']/g, function(m) {
+                return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
+            });
+        }
+    })();
+
+    // Universal Learning Medium Controller
+    function openLearningMediumModal() {
+        const modal = document.getElementById('modalLearningMedium');
+        if (modal) {
+            modal.style.display = 'flex';
+            const input = document.getElementById('learningMediumSearchInput');
+            if (input) {
+                input.value = '';
+                input.focus();
+                filterLearningMediumLanguages('');
+            }
+        }
+    }
+
+    function closeLearningMediumModal() {
+        const modal = document.getElementById('modalLearningMedium');
+        if (modal) modal.style.display = 'none';
+    }
+
+    function filterLearningMediumLanguages(val) {
+        const query = (val || '').toLowerCase().trim();
+        const cards = document.querySelectorAll('.learning-medium-card');
+        cards.forEach(card => {
+            const name = (card.getAttribute('data-lang-name') || '').toLowerCase();
+            const native = (card.getAttribute('data-lang-native') || '').toLowerCase();
+            const code = (card.getAttribute('data-lang-code') || '').toLowerCase();
+            if (!query || name.includes(query) || native.includes(query) || code.includes(query)) {
+                card.style.display = 'flex';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
+
+    async function selectLearningMedium(langCode) {
+        if (!langCode) return;
+        try {
+            const resp = await fetch('/api/settings/learning-language', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ language_code: langCode })
+            });
+            const data = await resp.json();
+            if (data.success) {
+                window.location.reload();
+            } else {
+                alert(data.error || 'Failed to update learning medium');
+            }
+        } catch (e) {
+            console.error('Failed to change learning medium:', e);
+            alert('Unable to update learning medium right now. Please try again.');
+        }
+    }
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeLearningMediumModal();
+        }
+    });
+    </script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

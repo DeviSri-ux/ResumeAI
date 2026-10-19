@@ -1,0 +1,430 @@
+{% extends "base.html" %}
+
+{% block title %}Practice Session: {{ state.topic.title }} - ResumeAI{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/practice.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="session-runner-layout">
+    <!-- Top Bar with Topic info and Exit -->
+    <div class="session-top-bar">
+        <div>
+            <a href="{{ url_for('practice.practice_topic_view', topic_id_or_slug=state.topic.slug) }}" style="color: var(--prac-text-muted); text-decoration: none; font-size: 0.85rem;">
+                &larr; Exit to Topic Overview
+            </a>
+            <div style="font-weight: 800; color: #102A43; font-size: 1.15rem; margin-top: 0.25rem;">
+                {{ state.topic.title }}
+            </div>
+        </div>
+        <div style="text-align: right;">
+            <span class="session-progress-text" id="progressText">
+                Question <span id="currentQNum">{{ state.current_index + 1 }}</span> of {{ state.session.total_questions }}
+            </span>
+            <div style="font-size: 0.75rem; color: var(--prac-primary-ink); font-weight: 600;">
+                {{ state.session.difficulty }} Level
+            </div>
+        </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="session-progress-bar">
+        {% set pct = ((state.current_index) / state.session.total_questions * 100)|round|int %}
+        <div class="session-progress-fill" id="sessionProgressBar" style="width: {{ pct }}%;"></div>
+    </div>
+
+    <!-- Question Container -->
+    <div class="question-card" id="questionCard">
+        {% if state.active_question %}
+        {% set q = state.active_question %}
+        <input type="hidden" id="currentQuestionId" value="{{ q.id }}">
+        <input type="hidden" id="currentPracticeType" value="{{ q.practice_type }}">
+
+        <div class="question-meta-row">
+            <span class="concept-badge">{{ q.concept_name }}</span>
+            <span class="type-pill-tiny" style="color: var(--prac-primary-ink);">{{ q.practice_type.replace('_', ' ')|capitalize }}</span>
+        </div>
+
+        <div class="question-prompt" id="questionPrompt">
+            {{ q.question_text }}
+        </div>
+
+        <!-- Code Snippet Display if Present -->
+        {% if q.code_snippet %}
+        <pre class="code-display-box" id="codeSnippetBox"><code>{{ q.code_snippet }}</code></pre>
+        {% endif %}
+
+        <!-- Answer Input Area (Dynamic based on Practice Type) -->
+        <div id="answerInputContainer">
+            {% if q.practice_type in ['multiple_choice', 'true_false', 'scenario', 'debugging'] and q.options %}
+            <div class="choices-stack">
+                {% for opt in q.options %}
+                <label class="choice-option-label" onclick="selectChoiceOption(this)">
+                    <input type="radio" name="practiceChoice" value="{{ loop.index0 }}" class="choice-radio">
+                    <span>{{ opt }}</span>
+                </label>
+                {% endfor %}
+            </div>
+
+            {% elif q.practice_type == 'multi_select' and q.options %}
+            <div class="choices-stack">
+                {% for opt in q.options %}
+                <label class="choice-option-label" onclick="toggleMultiSelect(this)">
+                    <input type="checkbox" name="practiceMulti" value="{{ loop.index0 }}" class="choice-checkbox">
+                    <span>{{ opt }}</span>
+                </label>
+                {% endfor %}
+            </div>
+
+            {% elif q.practice_type == 'query_writing' %}
+            <div>
+                <label style="font-size: 0.85rem; color: var(--prac-text-muted); display: block; margin-bottom: 0.5rem;">
+                    Compose your SQL query below:
+                </label>
+                <textarea id="textAnswerInput" class="practice-textarea" rows="4" placeholder="SELECT ... FROM ... JOIN ... ON ..."></textarea>
+            </div>
+
+            {% else %}
+            <div>
+                <label style="font-size: 0.85rem; color: var(--prac-text-muted); display: block; margin-bottom: 0.5rem;">
+                    Enter your answer:
+                </label>
+                <input type="text" id="textAnswerInput" class="practice-text-input" placeholder="Type answer here...">
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Actions Row -->
+        <div class="action-buttons-row" id="actionsRow">
+            <div style="display: flex; gap: 0.75rem;">
+                <button type="button" id="btnCheckAnswer" class="btn-check-answer" onclick="submitCurrentAnswer()">
+                    Check Answer
+                </button>
+                {% if q.total_hints > 0 %}
+                <button type="button" id="btnRevealHint" class="btn-hint" onclick="requestNextHint()">
+                    💡 Need a Hint? (<span id="hintCounter">1</span>/{{ q.total_hints }})
+                </button>
+                {% endif %}
+            </div>
+            <button type="button" id="btnSkip" class="btn-skip" onclick="skipCurrentQuestion()">
+                Skip &rarr;
+            </button>
+        </div>
+
+        <!-- Hint Drawer -->
+        <div class="hint-drawer" id="hintDrawer">
+            <div style="font-weight: 700; margin-bottom: 0.25rem;">Hint <span id="activeHintLevel">1</span>:</div>
+            <div id="hintText"></div>
+        </div>
+
+        <!-- Feedback Container (Educational & Constructive) -->
+        <div class="feedback-box" id="feedbackBox">
+            <div class="feedback-headline" id="feedbackHeadline"></div>
+            <div class="feedback-text" id="feedbackExplanation"></div>
+            <div class="encouragement-tagline" id="encouragementTagline"></div>
+            <button type="button" id="btnNextQuestion" class="btn-next-question" onclick="proceedToNextQuestion()">
+                Next Question &rarr;
+            </button>
+        </div>
+
+        {% else %}
+        <div style="text-align: center; padding: 2rem;">
+            <p>Session loaded or completed.</p>
+            <a href="{{ url_for('practice.practice_hub_view') }}" class="btn btn-primary">Return to Hub</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Session Completion Celebration Overlay Modal -->
+<div class="celebration-overlay" id="celebrationOverlay">
+    <div class="celebration-card">
+        <div class="celebration-emoji" id="celEmoji">🎉</div>
+        <h2 class="celebration-title" id="celTitle">Practice Complete!</h2>
+        <p class="celebration-message" id="celMessage">
+            You completed all exercises for this session.
+        </p>
+
+        <!-- Real Metrics Breakdown -->
+        <div class="celebration-metrics-row">
+            <div>
+                <div class="cel-metric-val" id="celAccuracy">--%</div>
+                <div class="cel-metric-lbl">Accuracy</div>
+            </div>
+            <div>
+                <div class="cel-metric-val" id="celCorrect">0 / 0</div>
+                <div class="cel-metric-lbl">Exercises Correct</div>
+            </div>
+            <div>
+                <div class="cel-metric-val" id="celXp">+0</div>
+                <div class="cel-metric-lbl">XP Earned</div>
+            </div>
+        </div>
+
+        <!-- Real Improvement Banner (if detected) -->
+        <div id="celImprovementBanner" style="display: none; background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.3); border-radius: 8px; padding: 0.85rem; margin-bottom: 1.5rem; color: #065F46; font-size: 0.9rem;">
+            📈 <span id="celImprovementText">You're improving!</span>
+        </div>
+
+        <div class="celebration-actions" style="display: flex; flex-direction: column; gap: 0.65rem;">
+            <!-- Next Adaptive Action -->
+            <div id="celAdaptiveActionBox" style="margin-bottom: 0.5rem; text-align: left; background: rgba(15, 23, 42, 0.6); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08);">
+                <div style="font-size: 0.75rem; font-weight: 700; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem;">
+                    🎯 Recommended Next Step:
+                </div>
+                <div id="celAdaptiveText" style="font-size: 0.85rem; color: #e2e8f0; line-height: 1.4;">
+                    Ready for the next step in your learning roadmap.
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <a href="{{ url_for('quiz.quiz_topic_view', topic_id_or_slug=(state.topic.slug if state.topic.slug else state.topic.id)) }}" class="btn-cel-primary" id="btnCelTakeQuiz" style="flex: 1; text-align: center;">
+                    🏆 Take Benchmark Quiz &rarr;
+                </a>
+                <a href="/study/topic/{{ state.topic.study_topic_id if state.topic.study_topic_id else state.topic.slug }}" class="btn-cel-secondary" id="btnCelReviewStudy" style="flex: 1; text-align: center;">
+                    📖 Review in Study Center
+                </a>
+            </div>
+
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <a href="{{ url_for('practice.practice_topic_view', topic_id_or_slug=state.topic.slug) }}" class="btn-cel-secondary" style="flex: 1; text-align: center;">
+                    🔄 Practice Again
+                </a>
+                <a href="{{ url_for('practice.practice_hub_view') }}" class="btn-cel-secondary" style="flex: 1; text-align: center;">
+                    🧭 Practice Hub
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let sessionId = "{{ state.session.id }}";
+let totalQuestions = {{ state.session.total_questions }};
+let currentHintLevel = 1;
+let hintsUsedCount = 0;
+let questionStartTime = Date.now();
+
+function selectChoiceOption(el) {
+    if (document.getElementById('feedbackBox').style.display === 'block') return;
+    document.querySelectorAll('.choice-option-label').forEach(lbl => lbl.classList.remove('selected'));
+    el.classList.add('selected');
+    const radio = el.querySelector('input[type="radio"]');
+    if (radio) radio.checked = true;
+}
+
+function toggleMultiSelect(el) {
+    if (document.getElementById('feedbackBox').style.display === 'block') return;
+    el.classList.toggle('selected');
+    const cb = el.querySelector('input[type="checkbox"]');
+    if (cb) cb.checked = !cb.checked;
+}
+
+async function requestNextHint() {
+    const qId = document.getElementById('currentQuestionId').value;
+    try {
+        const resp = await fetch(`/api/practice/session/${sessionId}/hint`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ question_id: qId, hint_level: currentHintLevel })
+        });
+        const data = await resp.json();
+        if (data.success) {
+            hintsUsedCount++;
+            document.getElementById('hintDrawer').style.display = 'block';
+            document.getElementById('activeHintLevel').textContent = data.hint_level;
+            document.getElementById('hintText').textContent = data.hint_text;
+
+            if (data.hint_level < data.total_hints) {
+                currentHintLevel = data.hint_level + 1;
+                document.getElementById('hintCounter').textContent = currentHintLevel;
+            } else {
+                const btnHint = document.getElementById('btnRevealHint');
+                if (btnHint) btnHint.style.display = 'none';
+            }
+        }
+    } catch (err) {
+        console.error('Hint error:', err);
+    }
+}
+
+async function submitCurrentAnswer() {
+    const qId = document.getElementById('currentQuestionId').value;
+    const pType = document.getElementById('currentPracticeType').value;
+
+    let userAnswer = null;
+
+    if (['multiple_choice', 'true_false', 'scenario', 'debugging'].includes(pType)) {
+        const checked = document.querySelector('input[name="practiceChoice"]:checked');
+        if (!checked) {
+            alert('Please select an option before checking.');
+            return;
+        }
+        userAnswer = checked.value;
+    } else if (pType === 'multi_select') {
+        const checkedBoxes = document.querySelectorAll('input[name="practiceMulti"]:checked');
+        if (checkedBoxes.length === 0) {
+            alert('Please select at least one option.');
+            return;
+        }
+        userAnswer = Array.from(checkedBoxes).map(cb => cb.value);
+    } else {
+        const textInput = document.getElementById('textAnswerInput');
+        if (!textInput || !textInput.value.trim()) {
+            alert('Please type your answer before checking.');
+            return;
+        }
+        userAnswer = textInput.value.trim();
+    }
+
+    const timeSpent = Math.max(Math.round((Date.now() - questionStartTime) / 1000), 2);
+    const btnCheck = document.getElementById('btnCheckAnswer');
+    btnCheck.disabled = true;
+
+    try {
+        const resp = await fetch(`/api/practice/session/${sessionId}/submit`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                question_id: qId,
+                user_answer: userAnswer,
+                time_spent: timeSpent,
+                hints_used: hintsUsedCount
+            })
+        });
+        const result = await resp.json();
+        if (result.success) {
+            displayAnswerFeedback(result);
+        } else {
+            alert(result.error || 'Evaluation failed.');
+            btnCheck.disabled = false;
+        }
+    } catch (err) {
+        alert('Network error submitting answer: ' + err.message);
+        btnCheck.disabled = false;
+    }
+}
+
+function displayAnswerFeedback(result) {
+    const fbBox = document.getElementById('feedbackBox');
+    const fbHead = document.getElementById('feedbackHeadline');
+    const fbText = document.getElementById('feedbackExplanation');
+    const encTag = document.getElementById('encouragementTagline');
+    const nextBtn = document.getElementById('btnNextQuestion');
+
+    fbBox.className = 'feedback-box ' + (result.is_correct ? 'feedback-correct' : 'feedback-incorrect');
+    fbHead.textContent = result.is_correct ? '✓ That is correct!' : '💡 Educational Breakdown:';
+    
+    if (result.wrong_answer_analysis) {
+        const wa = result.wrong_answer_analysis;
+        fbText.innerHTML = `
+            <div style="background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 12px; padding: 1.25rem; margin-top: 0.5rem; text-align: left;">
+                <div style="font-weight: 800; color: #B45309; font-size: 0.95rem; margin-bottom: 0.75rem;">
+                    🌟 ${wa.supportive_motivation}
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; margin-bottom: 1rem;">
+                    <div style="background: #FEF2F2; border: 1px solid #FECACA; border-radius: 8px; padding: 0.6rem 0.85rem;">
+                        <span style="font-size: 0.75rem; font-weight: 800; color: #991B1B; text-transform: uppercase;">Your Answer:</span>
+                        <div style="font-size: 0.9rem; font-weight: 700; color: #102A43; margin-top: 0.2rem;">${wa.user_answer}</div>
+                    </div>
+                    <div style="background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 8px; padding: 0.6rem 0.85rem;">
+                        <span style="font-size: 0.75rem; font-weight: 800; color: #166534; text-transform: uppercase;">Correct Answer:</span>
+                        <div style="font-size: 0.9rem; font-weight: 700; color: #102A43; margin-top: 0.2rem;">${wa.correct_answer}</div>
+                    </div>
+                </div>
+                <div style="margin-bottom: 0.75rem;">
+                    <strong style="color: #102A43; font-size: 0.88rem; display: block; margin-bottom: 0.2rem;">🔍 Why your answer is incorrect:</strong>
+                    <span style="color: #294765; font-size: 0.88rem; line-height: 1.5;">${wa.why_user_answer_is_wrong}</span>
+                </div>
+                <div style="margin-bottom: 0.75rem;">
+                    <strong style="color: #102A43; font-size: 0.88rem; display: block; margin-bottom: 0.2rem;">📌 The concept to remember:</strong>
+                    <span style="color: #294765; font-size: 0.88rem; line-height: 1.5;">${wa.concept_to_remember}</span>
+                </div>
+                <div style="margin-bottom: 0.75rem;">
+                    <strong style="color: #102A43; font-size: 0.88rem; display: block; margin-bottom: 0.2rem;">🛡️ How to avoid this mistake:</strong>
+                    <span style="color: #294765; font-size: 0.88rem; line-height: 1.5;">${wa.how_to_avoid}</span>
+                </div>
+                <div style="background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 8px; padding: 0.6rem 0.85rem; margin-top: 0.5rem;">
+                    <strong style="color: #1E40AF; font-size: 0.82rem; display: block; margin-bottom: 0.2rem;">🎯 Targeted Follow-Up Check:</strong>
+                    <span style="color: #1E3A8A; font-size: 0.85rem;">${wa.follow_up_drill}</span>
+                </div>
+            </div>
+        `;
+    } else {
+        fbText.textContent = result.feedback;
+    }
+    encTag.textContent = result.encouragement || '';
+
+    if (result.is_last_question) {
+        nextBtn.textContent = 'Finish Practice Session 🏁';
+    } else {
+        nextBtn.textContent = 'Next Question →';
+    }
+
+    fbBox.style.display = 'block';
+    document.getElementById('btnCheckAnswer').style.display = 'none';
+    const hintBtn = document.getElementById('btnRevealHint');
+    if (hintBtn) hintBtn.style.display = 'none';
+    const skipBtn = document.getElementById('btnSkip');
+    if (skipBtn) skipBtn.style.display = 'none';
+}
+
+function skipCurrentQuestion() {
+    proceedToNextQuestion();
+}
+
+async function proceedToNextQuestion() {
+    // Check if session is complete by getting session state
+    const resp = await fetch(`/api/practice/session/${sessionId}`);
+    const data = await resp.json();
+    if (data.success) {
+        if (data.state.is_completed || data.state.current_index >= totalQuestions) {
+            finishSessionCelebration();
+        } else {
+            // Reload page to display next question
+            window.location.reload();
+        }
+    }
+}
+
+async function finishSessionCelebration() {
+    try {
+        const resp = await fetch(`/api/practice/session/${sessionId}/complete`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+        });
+        const data = await resp.json();
+        if (data.success) {
+            document.getElementById('celebrationOverlay').style.display = 'flex';
+            document.getElementById('celAccuracy').textContent = data.accuracy + '%';
+            document.getElementById('celCorrect').textContent = `${data.correct_count} / ${data.total_questions}`;
+            document.getElementById('celXp').textContent = '+' + data.xp_earned + ' XP';
+            document.getElementById('celTitle').textContent = data.celebration.headline;
+            document.getElementById('celMessage').textContent = data.celebration.message;
+
+            if (data.has_improved) {
+                const impBanner = document.getElementById('celImprovementBanner');
+                impBanner.style.display = 'block';
+                document.getElementById('celImprovementText').textContent = data.improvement_description;
+            }
+
+            const adaptiveEl = document.getElementById('celAdaptiveText');
+            if (adaptiveEl) {
+                if (data.accuracy < 60) {
+                    adaptiveEl.textContent = "Your accuracy was below 60%. We recommend reviewing the foundational theory in Study Center before continuing.";
+                } else if (data.accuracy >= 80) {
+                    adaptiveEl.textContent = "Outstanding mastery (>=80%)! You have demonstrated high accuracy and are ready to take the Benchmark Quiz.";
+                } else {
+                    adaptiveEl.textContent = "Solid progress! Practice another round to push your accuracy above 80% or benchmark your skills now.";
+                }
+            }
+        } else {
+            window.location.href = "{{ url_for('practice.practice_hub_view') }}";
+        }
+    } catch (err) {
+        window.location.href = "{{ url_for('practice.practice_hub_view') }}";
+    }
+}
+</script>
+{% endblock %}

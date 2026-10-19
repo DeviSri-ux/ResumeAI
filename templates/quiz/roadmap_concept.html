@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz: {{ unit.concept_name }} - ResumeAI{% endblock %}
+
+{% block content %}
+<div style="max-width: 1000px; margin: 0 auto;">
+
+    <a href="{{ url_for('roadmap_learning.roadmap_quiz_view', roadmap_id=roadmap_id) }}"
+       style="text-decoration: none; font-size: 0.92rem; font-weight: 700;">
+        &larr; Back to roadmap quiz
+    </a>
+
+    <div style="background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 12px; padding: 1.75rem; margin: 1rem 0;">
+        <div style="font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #627D98; margin-bottom: 0.4rem;">
+            Stage {{ unit.stage_number }} &middot; {{ unit.stage_title }}
+        </div>
+        <h1 style="font-size: 2rem; font-weight: 800; color: #102A43; margin-bottom: 0.5rem;">
+            {{ unit.concept_name }}
+        </h1>
+        <p style="color: #334E68; font-size: 0.95rem;">
+            {{ quiz.total_questions }} graded questions across five levels.
+            Your best score so far is {{ progress.quiz_accuracy }}%.
+        </p>
+    </div>
+
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem;">
+        {% for lvl in quiz.levels %}
+        <button type="button" class="level-tab" data-level="{{ lvl.level }}"
+                style="padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid #D7E2EE; background: {% if lvl.level == selected_level %}#6D28D9{% else %}#FFFFFF{% endif %}; color: {% if lvl.level == selected_level %}#FFFFFF{% else %}#102A43{% endif %}; font-weight: 700; cursor: pointer;">
+            {{ lvl.level }} <span style="opacity: 0.75;">({{ lvl.questions|length }})</span>
+        </button>
+        {% endfor %}
+    </div>
+
+    <div id="questionArea">
+        {% for lvl in quiz.levels %}
+        <div class="level-panel" data-level="{{ lvl.level }}"
+             style="{% if lvl.level != selected_level %}display:none;{% endif %}background:#FFFFFF;border:1px solid #D7E2EE;border-radius:12px;padding:1.75rem;">
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+                <div style="font-size: 1.1rem; font-weight: 800; color: #102A43;">{{ lvl.level }}</div>
+                <div style="font-size: 0.85rem; color: #627D98;">{{ lvl.intent }}</div>
+            </div>
+
+            <ol style="margin: 0; padding-left: 1.4rem;">
+                {% for q in lvl.questions %}
+                <li style="margin-bottom: 1.5rem;">
+                    <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.4rem; flex-wrap: wrap;">
+                        {% if q.objective_name %}
+                        <span style="font-size: 0.72rem; font-weight: 700; color: #6D28D9; background: #F3E8FF; border: 1px solid #E9D5FF; padding: 0.15rem 0.5rem; border-radius: 4px;">
+                            🎯 {{ q.objective_name }}
+                        </span>
+                        {% endif %}
+                        <span style="font-size: 0.72rem; color: #64748B; background: #F1F5F9; padding: 0.15rem 0.5rem; border-radius: 4px;">
+                            {{ q.question_type.replace('_', ' ') }}
+                        </span>
+                    </div>
+                    <div style="font-weight: 700; color: #102A43; line-height: 1.6; margin-bottom: 0.6rem;">
+                        {{ q.prompt }}
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 0.4rem;">
+                        {% for option in q.options %}
+                        <label style="display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.65rem 0.85rem; border: 1px solid #E4EAF2; border-radius: 8px; cursor: pointer; line-height: 1.55;">
+                            <input type="radio" name="q-{{ q.question_id }}" value="{{ loop.index0 }}">
+                            <span style="color: #334E68; font-size: 0.93rem;">{{ option }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                    <div class="q-feedback" data-qid="{{ q.question_id }}" style="margin-top: 0.55rem; font-size: 0.9rem;"></div>
+                </li>
+                {% endfor %}
+            </ol>
+
+            <button type="button" class="btn-submit-level" data-level="{{ lvl.level }}"
+                    style="background: #6D28D9; color: #FFFFFF; border: none; padding: 0.7rem 1.4rem; border-radius: 8px; font-weight: 700; cursor: pointer;">
+                Submit {{ lvl.level }} answers
+            </button>
+            <div class="level-result" data-level="{{ lvl.level }}" style="margin-top: 0.8rem; font-weight: 700;"></div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div style="margin-bottom: 2.5rem;"></div>
+
+</div>
+
+<script>
+const QUIZ_DATA = {{ quiz.levels | tojson }};
+
+document.querySelectorAll('.level-tab').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+        const level = tab.dataset.level;
+        document.querySelectorAll('.level-panel').forEach(function (panel) {
+            panel.style.display = panel.dataset.level === level ? '' : 'none';
+        });
+        document.querySelectorAll('.level-tab').forEach(function (other) {
+            const active = other.dataset.level === level;
+            other.style.background = active ? '#6D28D9' : '#FFFFFF';
+            other.style.color = active ? '#FFFFFF' : '#102A43';
+        });
+    });
+});
+
+document.querySelectorAll('.btn-submit-level').forEach(function (btn) {
+    btn.addEventListener('click', async function () {
+        const levelName = btn.dataset.level;
+        const panel = document.querySelector('.level-panel[data-level="' + levelName + '"]');
+        const level = QUIZ_DATA.find(function (l) { return l.level === levelName; });
+        const out = document.querySelector('.level-result[data-level="' + levelName + '"]');
+
+        let attempted = 0;
+        let correct = 0;
+
+        level.questions.forEach(function (q) {
+            const chosen = document.querySelector('input[name="q-' + q.question_id + '"]:checked');
+            const box = document.querySelector('.q-feedback[data-qid="' + q.question_id + '"]');
+            if (!chosen) { box.innerHTML = ''; return; }
+
+            attempted += 1;
+            const isCorrect = Number(chosen.value) === Number(q.correct_index);
+            if (isCorrect) { correct += 1; }
+
+            box.innerHTML = isCorrect
+                ? '<div style="background:#ECFDF5;border:1px solid #A7F3D0;border-radius:8px;padding:0.7rem;color:#065F46;"><strong>Correct.</strong> ' + q.explanation + '</div>'
+                : '<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;padding:0.8rem;color:#78350F;">'
+                    + '<div style="font-weight:700;margin-bottom:0.3rem;">Not quite.</div>'
+                    + '<div style="margin-bottom:0.4rem;">' + q.explanation + '</div>'
+                    + (q.objective_name ? '<div style="font-size:0.85rem;color:#92400E;"><strong>Target Objective:</strong> ' + q.objective_name + ' &middot; Review this in the Study lesson.</div>' : '')
+                    + '</div>';
+        });
+
+        if (!attempted) {
+            out.style.color = '#B91C1C';
+            out.textContent = 'Answer at least one question before submitting.';
+            return;
+        }
+
+        const accuracy = Math.round(1000 * correct / attempted) / 10;
+
+        try {
+            const resp = await fetch('/api/roadmap-learning/quiz/submit', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    roadmap_id: '{{ roadmap_id }}',
+                    stage: {{ unit.stage_number }},
+                    concept: '{{ unit.concept_id }}',
+                    accuracy: accuracy,
+                    level: levelName
+                })
+            });
+            const res = await resp.json();
+            out.style.color = accuracy >= 70 ? '#047857' : '#B45309';
+            out.textContent = res.success
+                ? correct + '/' + attempted + ' correct (' + accuracy + '%). '
+                  + 'State: ' + res.progress.state + '. Next: ' + res.next_step + '.'
+                : (res.error || 'Could not record your result.');
+        } catch (err) {
+            out.style.color = '#B91C1C';
+            out.textContent = 'Network error: ' + err.message;
+        }
+    });
+});
+</script>
+{% endblock %}

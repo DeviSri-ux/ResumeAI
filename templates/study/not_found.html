@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}Item Not Found - ResumeAI Study Center{% endblock %}
+
+{% block content %}
+<div class="study-container" style="max-width: 640px; margin: 5rem auto; text-align: center; padding: 1.5rem;">
+    <div class="study-card" style="background: linear-gradient(135deg, rgba(14, 37, 82, 0.88), rgba(7, 27, 58, 0.94)); border: 1px solid rgba(123, 77, 255, 0.35); border-radius: 24px; padding: 3.5rem 2rem; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.2); backdrop-filter: blur(12px);">
+        <div style="width: 72px; height: 72px; border-radius: 20px; background: linear-gradient(135deg, #7B4DFF, #A855F7); display: inline-flex; align-items: center; justify-content: center; font-size: 2.2rem; margin-bottom: 1.5rem; box-shadow: 0 8px 24px rgba(123, 77, 255, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.4);">
+            📚
+        </div>
+        <h1 style="color: #FFFFFF; font-size: 1.85rem; font-weight: 800; margin-bottom: 1rem; letter-spacing: -0.02em;">{{ item_type }} Not Found</h1>
+        <p style="color: #DCE7FF; font-size: 1rem; line-height: 1.6; margin-bottom: 2.2rem; opacity: 0.9;">
+            The {{ item_type|lower }} with identifier <code style="background: rgba(123, 77, 255, 0.2); border: 1px solid rgba(123, 77, 255, 0.4); padding: 0.2rem 0.5rem; border-radius: 6px; color: #6B21A8; font-weight: 700;">{{ item_id }}</code> could not be located in the curriculum catalog.
+        </p>
+        <a href="{{ url_for('study.study_hub_view') }}" class="study-btn-primary" style="padding: 0.85rem 1.8rem; border-radius: 12px; background: linear-gradient(135deg, #7B4DFF, #A855F7); color: #FFFFFF; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 0.6rem; box-shadow: 0 8px 20px rgba(123, 77, 255, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.35);">
+            &larr; Return to Study Center
+        </a>
+    </div>
+</div>
+{% endblock %}

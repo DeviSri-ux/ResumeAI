@@ -1,0 +1,496 @@
+{% extends "base.html" %}
+
+{% block title %}ResumeAI - Turn Your Resume Into a Career Growth Plan{% endblock %}
+
+{# #################################################################### #}
+{#  PUBLIC LANDING PAGE                                               #}
+{#  Standalone centered website composition:                           #}
+{#  white top navigation -> blue hero -> white content ->             #}
+{#  text + rounded visual -> learning flow -> personalization -> CTA #}
+{#  No application sidebar, no personal data, no dashboard content.    #}
+{# #################################################################### #}
+
+{% block app_header %}
+    <!-- WHITE HORIZONTAL TOP NAVIGATION -->
+    <header class="lp-nav" id="lpNav">
+        <div class="lp-nav-inner">
+
+            <a class="lp-brand" href="{{ url_for('index') }}" id="lpBrand">
+                <span class="lp-brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="8" y1="13" x2="15" y2="13"></line>
+                        <line x1="8" y1="17" x2="13" y2="17"></line>
+                    </svg>
+                </span>
+                <span class="lp-brand-text">Resume<em>AI</em></span>
+            </a>
+
+            <nav class="lp-nav-links" aria-label="Landing navigation">
+                <a href="#how-it-works" id="lpNavHowItWorks">{{ t('nav.how_it_works') }}</a>
+                <a href="#career-growth" id="lpNavCareerGrowth">{{ t('nav.career_growth') }}</a>
+                <a href="#features" id="lpNavFeatures">{{ t('nav.features') }}</a>
+            </nav>
+
+            <div class="lp-nav-actions">
+                <!-- Compact Flashcard-Style Language Selector Popover Beside Login -->
+                <span class="lp-lang-picker" id="lpLangPicker">
+                    <button type="button" class="lp-lang-btn" id="lpLangBtn" aria-expanded="false" aria-haspopup="true" aria-label="{{ t('nav.choose_language') }}: {{ current_learning_language.name if current_learning_language else 'English' }}">
+                        <span class="lp-lang-globe">🌐</span>
+                        <span class="lp-lang-flag">{{ current_learning_language.flag if current_learning_language else '🇬🇧' }}</span>
+                        <span class="lp-lang-name">{{ current_learning_language.native_name if current_learning_language else 'English' }}</span>
+                        <svg class="lp-lang-arrow" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                    
+                    <span class="lp-lang-popover" id="lpLangPopover" role="menu" aria-label="{{ t('nav.choose_language') }}">
+                        <span class="lp-lang-popover-header">
+                            <span class="lp-lang-popover-title">{{ t('learning.choose_medium') }}</span>
+                            <span class="lp-lang-popover-sub">{{ t('learning.learn_in_language') }}</span>
+                        </span>
+                        <span class="lp-lang-cards-grid">
+                            {% for lang in supported_learning_languages %}
+                            <button type="button" 
+                                    class="lp-lang-card {% if lang.code == active_learning_language_code %}is-active{% endif %}"
+                                    data-lang="{{ lang.code }}"
+                                    onclick="switchLandingLanguage('{{ lang.code }}')"
+                                    role="menuitem"
+                                    aria-current="{% if lang.code == active_learning_language_code %}true{% else %}false{% endif %}">
+                                <span class="lp-card-flag">{{ lang.flag }}</span>
+                                <span class="lp-card-text">
+                                    <span class="lp-card-native">{{ lang.native_name }}</span>
+                                    <span class="lp-card-en">{{ lang.name }}</span>
+                                </span>
+                                {% if lang.code == active_learning_language_code %}
+                                <span class="lp-card-check">✓</span>
+                                {% endif %}
+                            </button>
+                            {% endfor %}
+                        </span>
+                    </span>
+                </span>
+
+                {% if is_authenticated %}
+                    <button type="button" class="lp-btn lp-btn-ghost" id="lpNavSignIn" data-open-auth="login">{{ t('nav.sign_in') }}</button>
+                    <a class="lp-btn lp-btn-primary" href="{{ url_for('analyzer_view') }}" id="lpNavAnalyze">{{ t('nav.analyze') }}</a>
+                {% else %}
+                    <button type="button" class="lp-btn lp-btn-ghost" id="lpLoginBtn" data-open-auth="login">{{ t('nav.login') }}</button>
+                    <button type="button" class="lp-btn lp-btn-primary" id="lpGetStartedBtn" data-open-auth="signup">{{ t('nav.get_started') }}</button>
+                {% endif %}
+            </div>
+
+            <button type="button" class="lp-nav-toggle" id="lpNavToggle" aria-label="Toggle navigation" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </header>
+{% endblock %}
+
+{% block content %}
+<div class="lp" id="lpRoot">
+
+    <!-- ============================ HERO ============================ -->
+    <section class="lp-hero" id="lpHero">
+        <div class="lp-hero-inner">
+            <div class="lp-hero-copy">
+                <span class="lp-eyebrow" id="lpHeroEyebrow">{{ t('landing.eyebrow') }}</span>
+
+                <h1 class="lp-hero-title" id="lpHeroTitle">
+                    {{ t('landing.title')|safe }}
+                </h1>
+
+                <p class="lp-hero-text" id="lpHeroText">
+                    {{ t('landing.subtitle') }}
+                </p>
+
+                <div class="lp-hero-actions">
+                    <a class="lp-btn lp-btn-light" href="{{ url_for('analyzer_view') }}" id="lpHeroPrimaryCta">
+                        {{ t('landing.cta_primary') }}
+                    </a>
+                    <a class="lp-btn lp-btn-outline-light" href="#how-it-works" id="lpHeroSecondaryCta">
+                        {{ t('landing.cta_secondary') }}
+                    </a>
+                </div>
+
+                <ul class="lp-hero-points">
+                    <li>{{ t('landing.point_1') }}</li>
+                    <li>{{ t('landing.point_2') }}</li>
+                    <li>{{ t('landing.point_3') }}</li>
+                </ul>
+            </div>
+
+            <!-- HERO VISUAL: Resume -> Career Analysis -> Skill Gaps -> Roadmap -->
+            <div class="lp-hero-visual" id="lpHeroVisual">
+                <div class="lp-visual-card lp-visual-doc">
+                    <div class="lp-visual-doc-head">
+                        <span class="lp-visual-dot"></span>
+                        <span class="lp-visual-dot"></span>
+                        <span class="lp-visual-dot"></span>
+                        <span class="lp-visual-doc-title">{{ t('landing.your_resume') }}</span>
+                    </div>
+                    <div class="lp-visual-line w-70"></div>
+                    <div class="lp-visual-line w-90"></div>
+                    <div class="lp-visual-line w-50"></div>
+                    <div class="lp-visual-skill-row">
+                        <span class="lp-visual-skill is-have">Python</span>
+                        <span class="lp-visual-skill is-have">SQL</span>
+                        <span class="lp-visual-skill is-have">APIs</span>
+                    </div>
+                    <div class="lp-visual-line w-80"></div>
+                    <div class="lp-visual-line w-60"></div>
+                </div>
+
+                <div class="lp-visual-connector" aria-hidden="true"></div>
+
+                <div class="lp-visual-card lp-visual-analysis">
+                    <div class="lp-visual-analysis-title">{{ t('landing.career_analysis') }}</div>
+
+                    <div class="lp-visual-block">
+                        <div class="lp-visual-block-label">{{ t('landing.what_i_have') }}</div>
+                        <div class="lp-visual-bar"><span style="width: 72%;"></span></div>
+                    </div>
+                    <div class="lp-visual-block">
+                        <div class="lp-visual-block-label">{{ t('landing.what_missing') }}</div>
+                        <div class="lp-visual-bar is-gap"><span style="width: 48%;"></span></div>
+                    </div>
+                    <div class="lp-visual-block">
+                        <div class="lp-visual-block-label">{{ t('landing.what_lagging') }}</div>
+                        <ul class="lp-visual-gaps">
+                            <li>SQL Joins</li>
+                            <li>Statistical Modeling</li>
+                            <li>Supervised ML</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="lp-visual-connector" aria-hidden="true"></div>
+
+                <div class="lp-visual-card lp-visual-roadmap">
+                    <div class="lp-visual-analysis-title">{{ t('landing.your_roadmap') }}</div>
+                    <ol class="lp-visual-stages">
+                        <li class="is-done"><span>1</span> {{ t('landing.stage_1') }}</li>
+                        <li class="is-active"><span>2</span> {{ t('landing.stage_2') }}</li>
+                        <li><span>3</span> {{ t('landing.stage_3') }}</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================== SECTION: STARTS WITH RESUME ================== -->
+    <section class="lp-section" id="features">
+        <div class="lp-container">
+            <h2 class="lp-section-title" id="lpFeaturesTitle">
+                {{ t('landing.features_title_resume') }}
+            </h2>
+            <p class="lp-section-lede" id="lpFeaturesLede">
+                {{ t('landing.features_lede_resume') }}
+            </p>
+
+            <div class="lp-feature-row">
+                <article class="lp-feature">
+                    <span class="lp-feature-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="8" y1="13" x2="15" y2="13"></line>
+                            <line x1="8" y1="17" x2="13" y2="17"></line>
+                        </svg>
+                    </span>
+                    <h3 class="lp-feature-title">{{ t('landing.feat_resume_analysis') }}</h3>
+                    <p class="lp-feature-text">
+                        {{ t('landing.feat_resume_analysis_desc') }}
+                    </p>
+                </article>
+
+                <article class="lp-feature">
+                    <span class="lp-feature-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="8" x2="12" y2="12"></line>
+                            <line x1="12" y1="16" x2="12" y2="16"></line>
+                            <line x1="8" y1="8" x2="8" y2="8.01"></line>
+                            <line x1="16" y1="16" x2="16" y2="16.01"></line>
+                        </svg>
+                    </span>
+                    <h3 class="lp-feature-title">{{ t('landing.feat_career_gap') }}</h3>
+                    <p class="lp-feature-text">
+                        {{ t('landing.feat_career_gap_desc') }}
+                    </p>
+                </article>
+
+                <article class="lp-feature">
+                    <span class="lp-feature-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="6" cy="19" r="3"></circle>
+                            <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"></path>
+                            <circle cx="18" cy="5" r="3"></circle>
+                        </svg>
+                    </span>
+                    <h3 class="lp-feature-title">{{ t('landing.feat_personalized_roadmap') }}</h3>
+                    <p class="lp-feature-text">
+                        {{ t('landing.feat_personalized_roadmap_desc') }}
+                    </p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= SECTION: HAVE / MISSING / NEXT ================= -->
+    <section class="lp-section lp-section-tint" id="career-growth">
+        <div class="lp-container lp-split">
+            <div class="lp-split-copy">
+                <h2 class="lp-section-title lp-section-title-sm" id="lpKnowTitle">
+                    {{ t('landing.know_title')|safe }}
+                </h2>
+                <p class="lp-section-lede" id="lpKnowLede">
+                    {{ t('landing.know_lede') }}
+                </p>
+
+                <ol class="lp-chain" id="lpChain">
+                    <li><span class="lp-chain-name">{{ t('landing.chain_resume') }}</span></li>
+                    <li><span class="lp-chain-name">{{ t('landing.chain_target_job') }}</span></li>
+                    <li><span class="lp-chain-name">{{ t('landing.chain_verified_skills') }}</span></li>
+                    <li><span class="lp-chain-name">{{ t('landing.chain_skill_gaps') }}</span></li>
+                    <li><span class="lp-chain-name">{{ t('landing.chain_roadmap') }}</span></li>
+                    <li><span class="lp-chain-name">{{ t('landing.chain_learning') }}</span></li>
+                </ol>
+            </div>
+
+            <!-- ROUNDED VISUAL BLOCK -->
+            <div class="lp-split-visual">
+                <div class="lp-rounded-visual" id="lpRoundedVisual">
+                    <div class="lp-rv-head">
+                        <span class="lp-rv-dot is-good"></span>
+                        <span class="lp-rv-dot is-warn"></span>
+                        <span class="lp-rv-dot is-gap"></span>
+                    </div>
+
+                    <div class="lp-rv-row">
+                        <span class="lp-rv-label">{{ t('landing.rv_have') }}</span>
+                        <span class="lp-rv-value is-good">{{ t('landing.rv_have_desc') }}</span>
+                    </div>
+                    <div class="lp-rv-row">
+                        <span class="lp-rv-label">{{ t('landing.rv_missing') }}</span>
+                        <span class="lp-rv-value is-warn">{{ t('landing.rv_missing_desc') }}</span>
+                    </div>
+                    <div class="lp-rv-row">
+                        <span class="lp-rv-label">{{ t('landing.rv_lagging') }}</span>
+                        <span class="lp-rv-value is-gap">{{ t('landing.rv_lagging_desc') }}</span>
+                    </div>
+
+                    <div class="lp-rv-meter"><span style="width: 64%;"></span></div>
+                    <div class="lp-rv-caption">{{ t('landing.rv_progress') }}</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== SECTION: LEARNING FLOW ==================== -->
+    <section class="lp-section" id="how-it-works">
+        <div class="lp-container">
+            <h2 class="lp-section-title" id="lpLearnTitle">{{ t('landing.flow_title') }}</h2>
+            <p class="lp-section-lede" id="lpLearnLede">
+                {{ t('landing.flow_lede') }}
+            </p>
+
+            <ol class="lp-flow" id="lpFlow">
+                <li class="lp-flow-step">
+                    <span class="lp-flow-num">1</span>
+                    <h3 class="lp-flow-title">{{ t('landing.flow_step_1') }}</h3>
+                    <p class="lp-flow-text">{{ t('landing.flow_step_1_desc') }}</p>
+                </li>
+                <li class="lp-flow-step">
+                    <span class="lp-flow-num">2</span>
+                    <h3 class="lp-flow-title">{{ t('landing.flow_step_2') }}</h3>
+                    <p class="lp-flow-text">{{ t('landing.flow_step_2_desc') }}</p>
+                </li>
+                <li class="lp-flow-step">
+                    <span class="lp-flow-num">3</span>
+                    <h3 class="lp-flow-title">{{ t('landing.flow_step_3') }}</h3>
+                    <p class="lp-flow-text">{{ t('landing.flow_step_3_desc') }}</p>
+                </li>
+                <li class="lp-flow-step">
+                    <span class="lp-flow-num">4</span>
+                    <h3 class="lp-flow-title">{{ t('landing.flow_step_4') }}</h3>
+                    <p class="lp-flow-text">{{ t('landing.flow_step_4_desc') }}</p>
+                </li>
+                <li class="lp-flow-step">
+                    <span class="lp-flow-num">5</span>
+                    <h3 class="lp-flow-title">{{ t('landing.flow_step_5') }}</h3>
+                    <p class="lp-flow-text">{{ t('landing.flow_step_5_desc') }}</p>
+                </li>
+            </ol>
+        </div>
+    </section>
+
+    <!-- ============== SECTION: YOUR RESUME COMES FIRST ============== -->
+    <section class="lp-section lp-section-tint" id="lpResumeFirst">
+        <div class="lp-container">
+            <h2 class="lp-section-title" id="lpResumeFirstTitle">{{ t('landing.first_title') }}</h2>
+            <p class="lp-section-lede" id="lpResumeFirstLede">
+                {{ t('landing.first_lede') }}
+            </p>
+
+            <ol class="lp-steps" id="lpSteps">
+                <li class="lp-step">{{ t('landing.first_step_1') }}</li>
+                <li class="lp-step">{{ t('landing.first_step_2') }}</li>
+                <li class="lp-step">{{ t('landing.first_step_3') }}</li>
+                <li class="lp-step">{{ t('landing.first_step_4') }}</li>
+                <li class="lp-step">{{ t('landing.first_step_5')|safe }}</li>
+                <li class="lp-step">{{ t('landing.first_step_6') }}</li>
+                <li class="lp-step is-final">{{ t('landing.first_step_7')|safe }}</li>
+            </ol>
+        </div>
+    </section>
+
+    <!-- ======================= FINAL CTA ======================= -->
+    <section class="lp-cta" id="lpCta">
+        <div class="lp-container lp-cta-inner">
+            <h2 class="lp-cta-title" id="lpCtaTitle">{{ t('landing.cta_final_title') }}</h2>
+            <p class="lp-cta-text" id="lpCtaText">
+                {{ t('landing.cta_final_text') }}
+            </p>
+            <div class="lp-cta-actions">
+                <a class="lp-btn lp-btn-light" href="{{ url_for('analyzer_view') }}" id="lpCtaPrimary">
+                    {{ t('landing.cta_primary') }}
+                </a>
+                {% if is_authenticated %}
+                    <a class="lp-btn lp-btn-outline-light" href="{{ url_for('dashboard_view') }}" id="lpCtaSecondary">
+                        {{ t('landing.cta_final_workspace') }}
+                    </a>
+                {% else %}
+                    <button type="button" class="lp-btn lp-btn-outline-light" id="lpCtaSecondary" data-open-auth="signup">
+                        {{ t('landing.cta_final_signup') }}
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+</div>
+{% endblock %}
+
+{% block app_footer %}
+    <footer class="lp-footer" id="lpFooter">
+        <div class="lp-container lp-footer-inner">
+            <div class="lp-footer-brand">
+                <span class="lp-brand-text">Resume<em>AI</em></span>
+                <p class="lp-footer-tagline">
+                    Understand your resume. Discover your gaps. Build your future.
+                </p>
+            </div>
+            <nav class="lp-footer-links" aria-label="Footer navigation">
+                <a href="#how-it-works">How It Works</a>
+                {% if is_authenticated %}
+                    <a href="{{ url_for('dashboard_view') }}">My Workspace</a>
+                {% else %}
+                    <button type="button" data-open-auth="login" class="lp-footer-btn">Login</button>
+                    <button type="button" data-open-auth="signup" class="lp-footer-btn">Get Started</button>
+                {% endif %}
+                <a href="#">Privacy</a>
+                <a href="#">Terms</a>
+            </nav>
+        </div>
+    </footer>
+{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+    // Mobile navigation
+    var toggle = document.getElementById('lpNavToggle');
+    var nav = document.getElementById('lpNav');
+    if (toggle && nav) {
+        toggle.addEventListener('click', function () {
+            var open = nav.classList.toggle('is-open');
+            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+    }
+
+    // "Login" / "Get Started" open the existing account modal.
+    // The authenticated sign-in form already posts to /auth/login, so no
+    // fake routes are introduced.
+    document.querySelectorAll('[data-open-auth]').forEach(function (el) {
+        el.addEventListener('click', function () {
+            var modal = document.getElementById('authModal');
+            if (!modal) { return; }
+            var mode = el.getAttribute('data-open-auth');
+            if (mode === 'signup') {
+                var signupTab = document.getElementById('tabSignupBtn');
+                var nameField = document.getElementById('authNameField');
+                if (signupTab) { signupTab.click(); }
+                if (nameField) { nameField.style.display = 'block'; }
+            } else {
+                var loginTab = document.getElementById('tabLoginBtn');
+                if (loginTab) { loginTab.click(); }
+            }
+            modal.style.display = 'flex';
+        });
+    });
+
+    // Smooth in-page navigation for the landing anchors.
+    document.querySelectorAll('a[href^="#"]').forEach(function (link) {
+        link.addEventListener('click', function (ev) {
+            var target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                ev.preventDefault();
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+    });
+
+    // Landing Page Language Selector Popover Controller
+    var langPicker = document.getElementById('lpLangPicker');
+    var langBtn = document.getElementById('lpLangBtn');
+    if (langPicker && langBtn) {
+        langBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var isOpen = langPicker.classList.toggle('is-open');
+            langBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+
+        // Close on click outside
+        document.addEventListener('click', function (e) {
+            if (!langPicker.contains(e.target)) {
+                langPicker.classList.remove('is-open');
+                langBtn.setAttribute('aria-expanded', 'false');
+            }
+        });
+
+        // Close on Escape
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && langPicker.classList.contains('is-open')) {
+                langPicker.classList.remove('is-open');
+                langBtn.setAttribute('aria-expanded', 'false');
+                langBtn.focus();
+            }
+        });
+    }
+})();
+
+async function switchLandingLanguage(langCode) {
+    if (!langCode) return;
+    try {
+        var resp = await fetch('/api/settings/learning-language', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ language_code: langCode })
+        });
+        var data = await resp.json();
+        if (data.success) {
+            window.location.reload();
+        } else {
+            alert(data.error || 'Failed to update language');
+        }
+    } catch (e) {
+        console.error('Error switching language:', e);
+        window.location.reload();
+    }
+}
+</script>
+{% endblock %}

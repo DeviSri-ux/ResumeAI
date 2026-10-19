@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}Evidence Improvements &amp; Growth Delta - ResumeAI{% endblock %}
+
+{% block content %}
+<div class="improvements-page-container" style="max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem 4rem 1.5rem;">
+
+    <!-- Top Navigation / Breadcrumb -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+        <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <a href="{{ url_for('dashboard_view') }}" style="display: inline-flex; align-items: center; gap: 0.5rem; color: #168CFF; text-decoration: none; font-weight: 700; font-size: 0.92rem;">
+                &larr; Back to Dashboard
+            </a>
+            <span style="color: #CBD5E1;">&bull;</span>
+            <span style="font-size: 0.82rem; font-weight: 700; color: #526B84; background: #F1F5F9; padding: 0.3rem 0.75rem; border-radius: 9999px;">
+                Evidence Delta &amp; Growth Analysis
+            </span>
+        </div>
+        <div style="display: flex; gap: 0.6rem;">
+            <a href="{{ url_for('analyze_view', id=submission.id if submission and submission.id else '') }}" class="btn btn-outline btn-sm" style="font-weight: 700;">
+                📄 View Detailed Resume Report
+            </a>
+            <a href="{{ url_for('roadmap_view', id=submission.id if submission and submission.id else '') }}" class="btn btn-primary btn-sm" style="background: linear-gradient(135deg, #168CFF, #315CF5); color: #FFFFFF; font-weight: 700; text-decoration: none; padding: 0.45rem 1rem; border-radius: 8px;">
+                🗺️ Career Roadmap &rarr;
+            </a>
+        </div>
+    </div>
+
+    <!-- Page Header Banner -->
+    <div style="background: #FFFFFF; border: 1px solid #D7E2EE; border-left: 5px solid #FF8A00; border-radius: 18px; padding: 1.75rem 2rem; box-shadow: 0 4px 16px rgba(35, 65, 100, 0.05); margin-bottom: 2.25rem;">
+        <div style="font-size: 0.76rem; font-weight: 800; color: #C2410C; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.35rem;">
+            ⚡ Verified Improvements &bull; Longitudinal Growth
+        </div>
+        <h1 style="font-size: 1.85rem; font-weight: 800; color: #102A43; margin: 0 0 0.5rem 0; letter-spacing: -0.01em;">
+            What Has Improved &amp; What to Improve Next
+        </h1>
+        <p style="font-size: 0.95rem; color: #405B76; line-height: 1.6; margin: 0; max-width: 820px;">
+            Answers: <em>&ldquo;What new evidence has appeared since my baseline assessment, and what should I improve next?&rdquo;</em>
+            All insights here reflect empirical deltas between your earliest and most recent study, practice, and quiz activity.
+        </p>
+    </div>
+
+    <!-- 1. KEY IMPROVEMENT METRICS -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; margin-bottom: 2.5rem;">
+        <div style="background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 16px; padding: 1.35rem; box-shadow: 0 4px 14px rgba(35, 65, 100, 0.04);">
+            <div style="font-size: 0.75rem; font-weight: 800; color: #526B84; text-transform: uppercase; margin-bottom: 0.4rem;">Skills With Evidence</div>
+            <div style="font-size: 1.85rem; font-weight: 800; color: #16B878;">{{ verified_skills_count }}</div>
+            <div style="font-size: 0.8rem; color: #526B84; margin-top: 0.2rem;">Demonstrated in resume or verified mastery</div>
+        </div>
+
+        <div style="background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 16px; padding: 1.35rem; box-shadow: 0 4px 14px rgba(35, 65, 100, 0.04);">
+            <div style="font-size: 0.75rem; font-weight: 800; color: #526B84; text-transform: uppercase; margin-bottom: 0.4rem;">Addressed Priority Gaps</div>
+            <div style="font-size: 1.85rem; font-weight: 800; color: #168CFF;">{{ addressed_gaps_count }}</div>
+            <div style="font-size: 0.8rem; color: #526B84; margin-top: 0.2rem;">Gaps with qualifying practice or study</div>
+        </div>
+
+        <div style="background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 16px; padding: 1.35rem; box-shadow: 0 4px 14px rgba(35, 65, 100, 0.04);">
+            <div style="font-size: 0.75rem; font-weight: 800; color: #526B84; text-transform: uppercase; margin-bottom: 0.4rem;">Completed Milestones</div>
+            <div style="font-size: 1.85rem; font-weight: 800; color: #7B4DFF;">{{ completed_milestones_count }}</div>
+            <div style="font-size: 0.8rem; color: #526B84; margin-top: 0.2rem;">Fully completed roadmap stages</div>
+        </div>
+
+        <div style="background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 16px; padding: 1.35rem; box-shadow: 0 4px 14px rgba(35, 65, 100, 0.04);">
+            <div style="font-size: 0.75rem; font-weight: 800; color: #526B84; text-transform: uppercase; margin-bottom: 0.4rem;">Diagnostic Accuracy Delta</div>
+            <div style="font-size: 1.85rem; font-weight: 800; color: #102A43;">
+                {% if accuracy_delta is not none %}
+                    {% if accuracy_delta > 0 %}<span style="color: #16B878;">+{{ accuracy_delta }}%</span>
+                    {% elif accuracy_delta < 0 %}<span style="color: #EF4444;">{{ accuracy_delta }}%</span>
+                    {% else %}<span style="color: #64748B;">0%</span>{% endif %}
+                {% else %}
+                    <span style="font-size: 1.1rem; color: #64748B; font-weight: 700;">Baseline Set</span>
+                {% endif %}
+            </div>
+            <div style="font-size: 0.8rem; color: #526B84; margin-top: 0.2rem;">Comparing initial vs recent test sessions</div>
+        </div>
+    </div>
+
+    <!-- 2. MAIN TWO-COLUMN CONTENT -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 1.75rem; margin-bottom: 2.5rem;">
+
+        <!-- Left: Newly Demonstrated Competencies & Mastery Deltas -->
+        <div style="background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 18px; padding: 1.75rem; box-shadow: 0 4px 16px rgba(35, 65, 100, 0.05);">
+            <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1.25rem;">
+                <span style="font-size: 1.25rem;">📈</span>
+                <h2 style="font-size: 1.25rem; font-weight: 800; color: #102A43; margin: 0;">Competency &amp; Mastery Progressions</h2>
+            </div>
+
+            {% if improvements_list %}
+            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                {% for imp in improvements_list %}
+                <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 1.15rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+                        <h4 style="font-size: 0.98rem; font-weight: 800; color: #102A43; margin: 0;">{{ imp.title }}</h4>
+                        <span style="font-size: 0.75rem; font-weight: 700; color: #16B878; background: #DCFCE7; padding: 0.2rem 0.55rem; border-radius: 9999px;">
+                            {{ imp.delta_label }}
+                        </span>
+                    </div>
+                    <p style="font-size: 0.85rem; color: #405B76; line-height: 1.5; margin: 0 0 0.5rem 0;">
+                        {{ imp.description }}
+                    </p>
+                    <div style="font-size: 0.78rem; color: #64748B;">
+                        <strong>Evidence:</strong> {{ imp.evidence_source }} &bull; {{ imp.timestamp or 'Recent' }}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div style="text-align: center; padding: 2.5rem 1rem; background: #F8FAFC; border-radius: 12px; border: 1px dashed #CBD5E1;">
+                <span style="font-size: 2rem;">🌱</span>
+                <h4 style="font-size: 1rem; font-weight: 700; color: #102A43; margin: 0.5rem 0 0.25rem 0;">Baseline Established</h4>
+                <p style="font-size: 0.85rem; color: #526B84; margin: 0; line-height: 1.5;">
+                    Your baseline skills are recorded. Complete follow-up study sessions, interactive coding exercises, or benchmark quizzes to record verified score improvements.
+                </p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Right: What to Improve Next (Evidence-Backed Recommendations) -->
+        <div style="background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 18px; padding: 1.75rem; box-shadow: 0 4px 16px rgba(35, 65, 100, 0.05);">
+            <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1.25rem;">
+                <span style="font-size: 1.25rem;">🎯</span>
+                <h2 style="font-size: 1.25rem; font-weight: 800; color: #102A43; margin: 0;">Recommended Next Improvements</h2>
+            </div>
+
+            {% if next_recommendations %}
+            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                {% for rec in next_recommendations %}
+                <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-left: 4px solid #168CFF; border-radius: 12px; padding: 1.15rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+                    <div style="flex: 1; min-width: 240px;">
+                        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+                            <span style="font-size: 0.72rem; font-weight: 800; color: #1E40AF; background: #DBEAFE; padding: 0.15rem 0.5rem; border-radius: 9999px;">
+                                {{ rec.category or 'NEXT STEP' }}
+                            </span>
+                            <h4 style="font-size: 0.98rem; font-weight: 800; color: #102A43; margin: 0;">{{ rec.title }}</h4>
+                        </div>
+                        <p style="font-size: 0.85rem; color: #405B76; line-height: 1.5; margin: 0;">
+                            {{ rec.reason }}
+                        </p>
+                    </div>
+                    <a href="{{ rec.url }}" class="btn btn-sm" style="background: #168CFF; color: #FFFFFF; font-weight: 700; border-radius: 8px; padding: 0.45rem 0.95rem; text-decoration: none; white-space: nowrap;">
+                        {{ rec.button_label or 'Improve Now →' }}
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div style="text-align: center; padding: 2.5rem 1rem; background: #F8FAFC; border-radius: 12px; border: 1px dashed #CBD5E1;">
+                <span style="font-size: 2rem;">🏆</span>
+                <h4 style="font-size: 1rem; font-weight: 700; color: #102A43; margin: 0.5rem 0 0.25rem 0;">All Targeted Gaps Addressed</h4>
+                <p style="font-size: 0.85rem; color: #526B84; margin: 0; line-height: 1.5;">
+                    You are in excellent standing for your active roadmap milestones. Explore optional courses to expand your breadth.
+                </p>
+            </div>
+            {% endif %}
+        </div>
+
+    </div>
+
+    <!-- 3. COMPARISON METHODOLOGY TRANSPARENCY NOTICE -->
+    <div style="background: #F1F5F9; border-radius: 12px; padding: 1.25rem 1.5rem; border: 1px solid #E2E8F0; font-size: 0.85rem; color: #526B84; line-height: 1.6;">
+        <strong style="color: #102A43;">Methodology Integrity Invariant:</strong>
+        ResumeAI never invents artificial progress deltas. Improvements are calculated strictly by comparing sequential dated submission attempts, practice exercise trials, and diagnostic assessments stored in your account history.
+    </div>
+
+</div>
+{% endblock %}

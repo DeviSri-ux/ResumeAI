@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block title %}{{ topic.title }} - ResumeAI Practice Center{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/practice.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="topic-detail-layout">
+    <!-- TOP CONTEXTUAL NAV (BACK + SEARCH) -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.75rem;">
+        <a href="{{ url_for('practice.practice_hub_view', id=submission_id if submission_id else '') }}" style="color: var(--prac-primary-ink); text-decoration: none; font-size: 0.92rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.4rem;">
+            &larr; Back to Practice Center
+        </a>
+        <button type="button" onclick="document.getElementById('navGlobalSearchTrigger')?.click()" class="btn-card-action" style="padding: 0.4rem 0.85rem; font-size: 0.85rem; font-weight: 700; background: #FFFFFF; color: #102A43; border: 1px solid #D7E2EE; border-radius: 8px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.04);">
+            🔍 Search Topics (Ctrl+K)
+        </button>
+    </div>
+
+    <!-- Topic Header & Mastery Card -->
+    <div class="topic-header-card">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem;">
+            <span class="topic-domain-badge">{{ topic.domain }}</span>
+            <span style="font-weight: 700; color: var(--prac-primary-ink); font-size: 0.95rem;">
+                {{ topic.user_mastery }}% Evidence-Based Mastery
+            </span>
+        </div>
+        <h1 style="font-size: 2rem; font-weight: 800; color: #102A43; margin-bottom: 0.75rem;">{{ topic.title }}</h1>
+        <p style="color: var(--prac-text-muted); font-size: 1.05rem; line-height: 1.5; margin-bottom: 1.5rem;">
+            {{ topic.description }}
+        </p>
+
+        <!-- Mastery Bar -->
+        <div class="mastery-gauge-bg" style="height: 8px;">
+            <div class="mastery-gauge-fill" style="width: {{ topic.user_mastery }}%;"></div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--prac-text-subtle);">
+            <span>{{ topic.total_attempted }} exercises completed</span>
+            <span>Recent accuracy: {{ topic.user_accuracy }}%</span>
+        </div>
+    </div>
+
+    <!-- Quick Revision Refresher Card -->
+    {% if topic.revision_summary %}
+    <div class="revision-card">
+        <span class="revision-badge">Quick Refresher Before You Practice</span>
+        <h3 style="font-size: 1.35rem; font-weight: 800; color: #102A43; margin-bottom: 0.75rem;">Key Concept Summary</h3>
+        <p class="revision-concept">
+            {{ topic.revision_summary.concept }}
+        </p>
+
+        {% if topic.revision_summary.key_rules %}
+        <div style="font-weight: 700; color: var(--prac-primary); font-size: 0.95rem; margin-bottom: 0.5rem;">Core Rules & Fundamentals:</div>
+        <ul class="revision-list">
+            {% for rule in topic.revision_summary.key_rules %}
+            <li>{{ rule }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        {% if topic.revision_summary.common_mistakes %}
+        <div class="revision-mistakes-box">
+            <div class="revision-mistakes-title">⚠️ Common Pitfalls to Watch For:</div>
+            <ul style="margin: 0 0 0 1rem; color: #fde68a; font-size: 0.9rem; line-height: 1.45;">
+                {% for mistake in topic.revision_summary.common_mistakes %}
+                <li>{{ mistake }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Practice Session Launcher Options -->
+    <div style="background: var(--prac-card-bg); border: 1px solid var(--prac-border); border-radius: var(--prac-radius); padding: 2rem;">
+        <h3 style="font-size: 1.35rem; font-weight: 700; color: #102A43; margin-bottom: 0.5rem;">Choose Practice Difficulty</h3>
+        <p style="color: var(--prac-text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">
+            Select a difficulty tier. Problems scale in complexity to challenge your understanding.
+        </p>
+
+        <form id="startPracticeForm">
+            <input type="hidden" name="topic_id" value="{{ topic.id }}">
+            <div class="difficulty-picker">
+                <label class="diff-radio-label active" onclick="selectDifficulty(this, 'Beginner')">
+                    <input type="radio" name="difficulty" value="Beginner" checked>
+                    <span class="diff-name">Beginner</span>
+                    <span class="diff-desc">Build the basics</span>
+                </label>
+                <label class="diff-radio-label" onclick="selectDifficulty(this, 'Intermediate')">
+                    <input type="radio" name="difficulty" value="Intermediate">
+                    <span class="diff-name">Intermediate</span>
+                    <span class="diff-desc">Apply what you know</span>
+                </label>
+                <label class="diff-radio-label" onclick="selectDifficulty(this, 'Advanced')">
+                    <input type="radio" name="difficulty" value="Advanced">
+                    <span class="diff-name">Advanced</span>
+                    <span class="diff-desc">Solve complex challenges</span>
+                </label>
+            </div>
+
+            <!-- Supported Practice Types -->
+            <div style="margin-bottom: 2rem;">
+                <label style="font-weight: 700; color: #102A43; font-size: 0.95rem; display: block; margin-bottom: 0.5rem;">
+                    Supported Practice Formats for this Topic:
+                </label>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                    {% for p_type in topic.supported_types %}
+                    <span style="background: rgba(255, 255, 255, 0.06); padding: 0.35rem 0.75rem; border-radius: 6px; font-size: 0.85rem; color: var(--prac-primary-ink);">
+                        ✓ {{ p_type.replace('_', ' ')|capitalize }}
+                    </span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Start Practice Button -->
+            <button type="button" id="btnLaunchPractice" class="btn btn-primary btn-block" style="padding: 1rem; font-size: 1.05rem; font-weight: 700; border-radius: 8px;">
+                Start Practice Session (5 Exercises) &rarr;
+            </button>
+
+            <!-- Practice to Quiz Bridge -->
+            <div style="margin-top: 1rem; text-align: center;">
+                <a href="{{ url_for('quiz.quiz_hub_view') }}#topicSection" style="color: #6D28D9; font-size: 0.88rem; text-decoration: none; font-weight: 600;">
+                    <i class="fas fa-brain"></i> Ready to benchmark? Take a Topic Quiz &rarr;
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function selectDifficulty(el, diff) {
+    document.querySelectorAll('.diff-radio-label').forEach(label => label.classList.remove('active'));
+    el.classList.add('active');
+    const radio = el.querySelector('input');
+    if (radio) radio.checked = true;
+}
+
+document.getElementById('btnLaunchPractice').addEventListener('click', async () => {
+    const btn = document.getElementById('btnLaunchPractice');
+    btn.disabled = true;
+    btn.textContent = 'Initializing Session...';
+
+    const form = document.getElementById('startPracticeForm');
+    const selectedDiff = form.querySelector('input[name="difficulty"]:checked')?.value || 'Beginner';
+    const topicId = '{{ topic.id }}';
+
+    try {
+        const resp = await fetch('/api/practice/session/start', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                topic_id: topicId,
+                difficulty: selectedDiff,
+                question_count: 5
+            })
+        });
+        const res = await resp.json();
+        if (res.success && res.session && res.session.session_id) {
+            window.location.href = '/practice/session/' + res.session.session_id;
+        } else {
+            alert(res.error || 'Could not start practice session. Please try again.');
+            btn.disabled = false;
+            btn.textContent = 'Start Practice Session &rarr;';
+        }
+    } catch (err) {
+        alert('Network error while starting session: ' + err.message);
+        btn.disabled = false;
+        btn.textContent = 'Start Practice Session &rarr;';
+    }
+});
+</script>
+{% endblock %}

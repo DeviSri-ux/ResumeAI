@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}{{ course.title }} - ResumeAI Study Center{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/study.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="study-hub-layout">
+
+    <!-- TOP CONTEXTUAL NAV (BACK + SEARCH) -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.75rem;">
+        <a href="{{ url_for('study.study_hub_view') }}" class="back-link" style="display: inline-flex; align-items: center; gap: 0.5rem; color: #0369A1; text-decoration: none; font-size: 0.92rem; font-weight: 700;">
+            <i class="fas fa-arrow-left"></i> &larr; Back to Study Center
+        </a>
+        <button type="button" onclick="document.getElementById('navGlobalSearchTrigger')?.click()" class="btn-card-action" style="padding: 0.4rem 0.85rem; font-size: 0.85rem; font-weight: 700; background: #FFFFFF; color: #102A43; border: 1px solid #D7E2EE; border-radius: 8px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.04);">
+            🔍 Search Catalog (Ctrl+K)
+        </button>
+    </div>
+
+    <!-- Breadcrumb -->
+    <nav class="study-breadcrumb" aria-label="Breadcrumb">
+        <a href="{{ url_for('study.study_hub_view') }}"><i class="fas fa-home"></i> Study Center</a>
+        <span>&rsaquo;</span>
+        <span style="color: #526B84; font-weight: 500;">{{ course.category }}</span>
+        <span>&rsaquo;</span>
+        <span style="color: #102A43; font-weight: 700;">{{ course.title }}</span>
+    </nav>
+
+    <!-- Course Header Banner -->
+    <header class="study-hero-banner" style="margin-bottom: 2.5rem;">
+        <div class="study-course-badge-row" style="margin-bottom: 0.85rem;">
+            <span class="study-category-badge">{{ course.category }}</span>
+            <span class="study-level-badge" style="color: #526B84; font-size: 0.85rem;">
+                <i class="fas fa-layer-group"></i> {{ course.level }}
+            </span>
+        </div>
+
+        <div style="display: flex; align-items: flex-start; gap: 1.5rem; flex-wrap: wrap;">
+            <div class="study-course-icon-wrap" style="width: 58px; height: 58px; font-size: 1.6rem; flex-shrink: 0;">
+                <i class="{{ course.icon }}"></i>
+            </div>
+            <div style="flex-grow: 1; max-width: 850px;">
+                <h1 class="study-hero-title" style="font-size: 2rem;">{{ course.title }}</h1>
+                <p class="study-hero-subtitle" style="font-size: 1.05rem;">{{ course.description }}</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Subjects & Modules Breakdown -->
+    <section aria-label="Subjects and Modules">
+        <h2 style="font-size: 1.35rem; font-weight: 800; color: #102A43; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.65rem;">
+            <i class="fas fa-sitemap" style="color: #0284c7;"></i> Curriculum Breakdown
+        </h2>
+
+        {% if course.subjects %}
+            {% for subj in course.subjects %}
+            <div class="study-section-card" style="margin-bottom: 2rem;" id="subject-card-{{ subj.id }}">
+                <!-- Subject Header -->
+                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--study-border);">
+                    <div style="width: 42px; height: 42px; border-radius: 8px; background: rgba(56, 189, 248, 0.12); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; color: #075985;">
+                        <i class="{{ subj.icon }}"></i>
+                    </div>
+                    <div>
+                        <h3 style="font-size: 1.25rem; font-weight: 700; color: #102A43; margin: 0 0 0.25rem;">
+                            {{ subj.title }}
+                        </h3>
+                        <p style="font-size: 0.88rem; color: #526B84; margin: 0;">
+                            {{ subj.description }}
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Modules within Subject -->
+                {% if subj.modules %}
+                    {% for mod in subj.modules %}
+                    <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid var(--study-border); border-radius: 8px; padding: 1.25rem; margin-bottom: 1.25rem;">
+                        <div style="font-size: 0.8rem; font-weight: 700; color: #3730A3; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem;">
+                            Module {{ loop.index }}: {{ mod.title }}
+                        </div>
+                        {% if mod.description %}
+                        <p style="font-size: 0.85rem; color: #526B84; margin: 0 0 1rem;">
+                            {{ mod.description }}
+                        </p>
+                        {% endif %}
+
+                        <!-- Topics Grid -->
+                        {% if mod.topics %}
+                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.15rem;">
+                            {% for topic in mod.topics %}
+                            <div class="study-rec-card" style="background: linear-gradient(135deg, rgba(14, 37, 82, 0.9) 0%, rgba(7, 27, 58, 0.95) 100%); border: 1px solid rgba(123, 77, 255, 0.28); border-radius: 16px; padding: 1.25rem; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.15); display: flex; flex-direction: column; justify-content: space-between;">
+                                <div>
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem;">
+                                        <span style="font-size: 0.78rem; color: #0E7490; font-weight: 700;">
+                                            <i class="fas fa-clock"></i> {{ topic.est_minutes }} min
+                                        </span>
+                                        <span class="study-category-badge" style="font-size: 0.7rem; font-weight: 700;">
+                                            {{ topic.difficulty }}
+                                        </span>
+                                    </div>
+                                    <h4 style="font-size: 1.1rem; font-weight: 800; color: #FFFFFF; margin: 0 0 0.5rem; letter-spacing: -0.01em;">
+                                        {{ topic.title }}
+                                    </h4>
+                                    <p style="font-size: 0.88rem; color: #DCE7FF; line-height: 1.5; margin: 0 0 1rem; opacity: 0.9;">
+                                        {{ topic.summary }}
+                                    </p>
+                                </div>
+                                <div style="display: flex; justify-content: flex-end; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 0.85rem;">
+                                    <a href="{{ url_for('study.topic_learning_view', identifier=topic.id) }}" 
+                                       class="study-btn study-btn-sm study-btn-primary"
+                                       id="btn-study-{{ topic.id }}"
+                                       style="padding: 0.5rem 1rem; border-radius: 10px; font-weight: 700; box-shadow: 0 4px 12px rgba(123, 77, 255, 0.35);">
+                                        Study Topic &rarr;
+                                    </a>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="study-empty-state" style="padding: 1.5rem;">
+                            <p style="margin: 0; font-size: 0.88rem; color: #526B84;">Topics for this module are being organized.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                {% else %}
+                <div class="study-empty-state" style="padding: 1.5rem;">
+                    <p style="margin: 0; font-size: 0.88rem; color: #526B84;">No modules available in this subject yet.</p>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        {% else %}
+        <div class="study-empty-state">
+            <div class="study-empty-icon"><i class="fas fa-book-open"></i></div>
+            <div class="study-empty-title">Curriculum in preparation</div>
+            <p class="study-empty-desc">Subjects for this course will appear here shortly.</p>
+            <a href="{{ url_for('study.study_hub_view') }}" class="study-btn study-btn-secondary">
+                &larr; Return to Study Center
+            </a>
+        </div>
+        {% endif %}
+    </section>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/study.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,381 @@
+{% extends "base.html" %}
+
+{% block title %}Resume Analyzer - ResumeAI{% endblock %}
+
+{% block content %}
+<div class="analyzer-page-wrapper">
+    <!-- Top Breadcrumb & Action Bar -->
+    <div class="analyzer-breadcrumb-bar" style="max-width: 1040px; margin: 1.5rem auto 0; padding: 0 1.25rem; display: flex; align-items: center; justify-content: space-between;">
+        <a href="{{ url_for('dashboard_view') }}" class="btn-return-dashboard" id="navReturnToDashboard">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            Return to Dashboard
+        </a>
+        <a href="{{ url_for('career_dashboard_view', id=submission.id if submission else '') }}" class="nav-chip-link">
+            <span>🧠 Career Intelligence &rarr;</span>
+        </a>
+    </div>
+
+    <!-- Main Analyzer Container -->
+    <main class="analyzer-main-container">
+        <!-- Page Header -->
+        <div class="analyzer-page-header">
+            <div class="analyzer-step-badge">
+                <span class="badge-dot pulse"></span>
+                <span>STEP 1 OF 10 &bull; PRIMARY PROCESS</span>
+            </div>
+            <h1 class="analyzer-main-title">
+                📄 Resume Analyzer
+            </h1>
+            <p class="analyzer-main-subtitle">
+                Turn your resume into a personalized career plan.
+            </p>
+            <p class="analyzer-subtext-guidance">
+                Our evidence-grounded multi-agent system extracts verified skills, diagnoses ATS readiness, and feeds approved data directly into your Career Roadmap.
+            </p>
+        </div>
+
+        <!-- Analyzer Upload Hero Card -->
+        <div class="analyzer-upload-card" id="analyzerUploadCard">
+            <form id="resumeUploadForm" action="{{ url_for('analyze_submit') }}" method="POST" enctype="multipart/form-data" novalidate>
+                
+                <!-- 1. Large Drag & Drop Upload Zone -->
+                <div class="form-group mb-4">
+                    <div class="upload-label-row">
+                        <label class="form-label" for="resumeFileInput">
+                            📄 Upload Your Resume <span class="required-star">*</span>
+                        </label>
+                        <span class="format-spec-tag">PDF • DOCX &bull; Max 10 MB</span>
+                    </div>
+
+                    <div class="analyzer-drop-zone" id="dropZone" tabindex="0" role="button" aria-label="Upload resume file dropzone">
+                        <input type="file" id="resumeFileInput" name="resume_file" class="file-input-hidden" accept=".pdf,.docx">
+                        
+                        <!-- Empty Dropzone State -->
+                        <div class="drop-zone-empty" id="dropZoneEmpty">
+                            <div class="analyzer-upload-icon-circle">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                    <polyline points="14 2 14 8 20 8"></polyline>
+                                    <line x1="12" y1="18" x2="12" y2="12"></line>
+                                    <polyline points="9 15 12 12 15 15"></polyline>
+                                </svg>
+                            </div>
+                            <div class="drop-prompt">
+                                <span class="drop-primary-headline">Drop your PDF or DOCX here</span>
+                                <span class="drop-secondary-prompt">or click to browse from your device</span>
+                                <div class="drop-action-btn-wrap">
+                                    <button type="button" class="btn btn-secondary btn-sm" id="chooseResumeBtn">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 15px; height: 15px;">
+                                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                            <polyline points="17 8 12 3 7 8"></polyline>
+                                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                                        </svg>
+                                        Choose Resume
+                                    </button>
+                                </div>
+                                <div class="format-chips-row">
+                                    <span class="format-pill">PDF</span>
+                                    <span class="format-pill-dot">&bull;</span>
+                                    <span class="format-pill">DOCX</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Selected File Preview State -->
+                        <div class="file-preview-card" id="filePreviewCard" style="display: none;">
+                            <div class="preview-left">
+                                <div class="file-type-badge" id="previewTypeBadge">PDF</div>
+                                <div class="file-meta">
+                                    <span class="file-name" id="previewFileName">resume_sample.pdf</span>
+                                    <span class="file-size" id="previewFileSize">1.2 MB</span>
+                                </div>
+                            </div>
+                            <button type="button" class="btn-remove-file" id="removeFileBtn" title="Remove selected file" aria-label="Remove file">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="field-error" id="fileError" style="display: none;"></div>
+                </div>
+
+                <!-- 2. Target Job Role Section -->
+                <div class="form-group mb-4">
+                    <div class="label-row">
+                        <label class="form-label" for="targetRoleInput">
+                            🎯 Target Job Role <span class="required-star">*</span>
+                        </label>
+                        <span class="label-hint">Determines your roadmap benchmark</span>
+                    </div>
+
+                    <div class="input-with-icon">
+                        <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                        </svg>
+                        <input 
+                            type="text" 
+                            id="targetRoleInput" 
+                            name="target_role" 
+                            class="form-control" 
+                            placeholder="e.g. Python Developer, Full Stack Engineer, Cloud Architect" 
+                            value="{{ submission.target_role if submission else '' }}"
+                            autocomplete="off"
+                            required
+                        >
+                    </div>
+                    <div class="field-error" id="roleError" style="display: none;"></div>
+
+                    <!-- Quick Role Selection Pills -->
+                    <div class="role-quick-pills">
+                        <span class="pills-label">Popular Targets:</span>
+                        <button type="button" class="role-pill" onclick="document.getElementById('targetRoleInput').value='Python Developer'">Python Developer</button>
+                        <button type="button" class="role-pill" onclick="document.getElementById('targetRoleInput').value='Full Stack Developer'">Full Stack Developer</button>
+                        <button type="button" class="role-pill" onclick="document.getElementById('targetRoleInput').value='Backend Engineer'">Backend Engineer</button>
+                        <button type="button" class="role-pill" onclick="document.getElementById('targetRoleInput').value='AI / ML Engineer'">AI / ML Engineer</button>
+                        <button type="button" class="role-pill" onclick="document.getElementById('targetRoleInput').value='DevOps / Cloud Engineer'">DevOps Engineer</button>
+                    </div>
+                </div>
+
+                <!-- 3. Optional Job Description Input -->
+                <div class="form-group mb-4">
+                    <div class="label-row">
+                        <label class="form-label" for="jdInput">
+                            📋 Target Job Description <span class="optional-tag">(Optional)</span>
+                        </label>
+                        <span class="label-hint">Enables precision ATS keyword & gap matching</span>
+                    </div>
+
+                    <textarea 
+                        id="jdInput" 
+                        name="job_description" 
+                        class="form-control textarea-jd" 
+                        rows="4" 
+                        placeholder="Paste the job posting requirements or description here to run side-by-side ATS keyword coverage and priority requirement gap analysis..."
+                    >{{ submission.job_description if submission else '' }}</textarea>
+                    <div class="field-error" id="jdError" style="display: none;"></div>
+                </div>
+
+                <!-- 4. Form Actions & Submission Button -->
+                <div class="form-actions-row">
+                    <button type="submit" class="btn btn-primary btn-xl btn-analyze-launch" id="submitBtn">
+                        <span class="btn-spinner" id="submitSpinner" style="display: none;"></span>
+                        <span class="btn-text-content" id="submitBtnText">
+                            <span class="btn-emoji-rocket">🚀</span> Analyze My Resume
+                        </span>
+                    </button>
+                </div>
+
+                <!-- Genuine Analysis State White Card (ROLE 5, 6, 7, 10) -->
+                <div class="analysis-status-card" id="analysisStatusCard" style="display: none;" role="region" aria-live="polite">
+                    <!-- State 2: Processing (Analyzing your resume...) -->
+                    <div class="analysis-state-content" id="analysisStateProcessing">
+                        <div class="analysis-card-header">
+                            <div class="analysis-spinner-wrap">
+                                <span class="analysis-spinner"></span>
+                            </div>
+                            <div class="analysis-title-wrap">
+                                <h3 class="analysis-card-title">Analyzing your resume…</h3>
+                                <span class="analysis-card-badge badge-processing">
+                                    <span class="badge-dot-live pulse"></span> Analysis In Progress
+                                </span>
+                            </div>
+                        </div>
+                        <p class="analysis-card-text">
+                            Your resume is being processed and analyzed. Our multi-agent system is extracting verified skills, diagnosing ATS compatibility, and preparing your personalized career roadmap.
+                        </p>
+                        <div class="analysis-card-meta-row">
+                            <span class="analysis-meta-item">
+                                <span class="meta-label">Target Role:</span>
+                                <span class="meta-value" id="analysisTargetRoleDisplay">—</span>
+                            </span>
+                            <span class="analysis-meta-divider">&bull;</span>
+                            <span class="analysis-meta-item">
+                                <span class="meta-label">File:</span>
+                                <span class="meta-value" id="analysisFileNameDisplay">—</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- State 3: Completed (Analysis Complete) -->
+                    <div class="analysis-state-content" id="analysisStateCompleted" style="display: none;">
+                        <div class="analysis-card-header">
+                            <div class="analysis-icon-box success">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                                </svg>
+                            </div>
+                            <div class="analysis-title-wrap">
+                                <h3 class="analysis-card-title">Analysis Complete</h3>
+                                <span class="analysis-card-badge badge-complete">
+                                    <span class="badge-dot-live success"></span> Verified &amp; Ready
+                                </span>
+                            </div>
+                        </div>
+                        <p class="analysis-card-text">
+                            Your resume has been successfully analyzed. Evidence-grounded skills, ATS compatibility, and roadmap milestones are ready to view.
+                        </p>
+                        <div class="analysis-card-actions">
+                            <a href="#" class="btn btn-primary btn-sm" id="btnViewReport">
+                                <span>📄 View Analysis Report &rarr;</span>
+                            </a>
+                            <a href="#" class="btn btn-secondary btn-sm" id="btnViewCareer">
+                                <span>🎯 Explore Career Intelligence &rarr;</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- State 4: Failed (Analysis couldn't be completed) -->
+                    <div class="analysis-state-content" id="analysisStateFailed" style="display: none;">
+                        <div class="analysis-card-header">
+                            <div class="analysis-icon-box error">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                                </svg>
+                            </div>
+                            <div class="analysis-title-wrap">
+                                <h3 class="analysis-card-title">Analysis couldn't be completed</h3>
+                                <span class="analysis-card-badge badge-error">Needs Attention</span>
+                            </div>
+                        </div>
+                        <p class="analysis-card-text" id="analysisErrorDesc">
+                            We were unable to complete the analysis at this moment. Your file has been safely preserved. Please try again.
+                        </p>
+                        <div class="analysis-card-actions">
+                            <button type="button" class="btn btn-primary btn-sm" id="btnRetryAnalysis">
+                                <span>🔄 Try Again</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trust Guarantee Notice -->
+                <div class="analyzer-trust-footer">
+                    <div class="trust-badge">
+                        <span class="trust-icon">🔒</span>
+                        <span>100% Private &amp; Secure Processing</span>
+                    </div>
+                    <div class="trust-divider">&bull;</div>
+                    <div class="trust-badge">
+                        <span class="trust-icon">🎯</span>
+                        <span>Verified Evidence Only &bull; Zero Hallucinations</span>
+                    </div>
+                    <div class="trust-divider">&bull;</div>
+                    <div class="trust-badge">
+                        <span class="trust-icon">⚡</span>
+                        <span>Direct Input to Career Intelligence</span>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- PRODUCT FLOW: THE 10-STAGE PLATFORM JOURNEY -->
+        <section class="analyzer-flow-section">
+            <div class="flow-header-row">
+                <span class="flow-eyebrow">RESUMEAI PRODUCT JOURNEY</span>
+                <h3 class="flow-title">How Your Resume Powers Your Entire Career Growth</h3>
+                <p class="flow-subtitle">The Resume Analyzer is the first and foundational process of your career pathway.</p>
+            </div>
+
+            <div class="flow-journey-timeline">
+                <div class="flow-node active-step">
+                    <div class="node-number-pill">1</div>
+                    <div class="node-icon">📄</div>
+                    <div class="node-title">Resume Analyzer</div>
+                    <div class="node-badge-active">Start Here</div>
+                    <div class="node-desc">Upload PDF/DOCX to extract verified skills and structure.</div>
+                </div>
+
+                <div class="flow-connector">&rarr;</div>
+
+                <div class="flow-node">
+                    <div class="node-number-pill">2</div>
+                    <div class="node-icon">🧠</div>
+                    <div class="node-title">Career Intelligence</div>
+                    <div class="node-desc">Benchmark skills against your target role.</div>
+                </div>
+
+                <div class="flow-connector">&rarr;</div>
+
+                <div class="flow-node">
+                    <div class="node-number-pill">3</div>
+                    <div class="node-icon">🗺️</div>
+                    <div class="node-title">Career Roadmap</div>
+                    <div class="node-desc">Personalized adaptive learning pathway.</div>
+                </div>
+
+                <div class="flow-connector">&rarr;</div>
+
+                <div class="flow-node">
+                    <div class="node-number-pill">4</div>
+                    <div class="node-icon">📚</div>
+                    <div class="node-title">Study Center</div>
+                    <div class="node-desc">Master DO FIRST and DO NEXT concepts.</div>
+                </div>
+
+                <div class="flow-connector">&rarr;</div>
+
+                <div class="flow-node">
+                    <div class="node-number-pill">5</div>
+                    <div class="node-icon">🧪</div>
+                    <div class="node-title">Practice Center</div>
+                    <div class="node-desc">Interactive challenges and exercises.</div>
+                </div>
+            </div>
+
+            <div class="flow-journey-timeline sub-timeline">
+                <div class="flow-node">
+                    <div class="node-number-pill">6</div>
+                    <div class="node-icon">📝</div>
+                    <div class="node-title">Daily Quiz</div>
+                    <div class="node-desc">Targeted daily knowledge reinforcement.</div>
+                </div>
+
+                <div class="flow-connector">&rarr;</div>
+
+                <div class="flow-node">
+                    <div class="node-number-pill">7</div>
+                    <div class="node-icon">✨</div>
+                    <div class="node-title">Resume Improvements</div>
+                    <div class="node-desc">Google XYZ formula bullet rewrites.</div>
+                </div>
+
+                <div class="flow-connector">&rarr;</div>
+
+                <div class="flow-node">
+                    <div class="node-number-pill">8</div>
+                    <div class="node-icon">📈</div>
+                    <div class="node-title">Progress</div>
+                    <div class="node-desc">Real-time mastery and milestone metrics.</div>
+                </div>
+
+                <div class="flow-connector">&rarr;</div>
+
+                <div class="flow-node">
+                    <div class="node-number-pill">9</div>
+                    <div class="node-icon">🔥</div>
+                    <div class="node-title">Streak &amp; Rewards</div>
+                    <div class="node-desc">Day streaks and verified XP incentives.</div>
+                </div>
+
+                <div class="flow-connector">&rarr;</div>
+
+                <div class="flow-node">
+                    <div class="node-number-pill">10</div>
+                    <div class="node-icon">🔔</div>
+                    <div class="node-title">Notifications</div>
+                    <div class="node-desc">Roadmap milestones and updates.</div>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+{% endblock %}

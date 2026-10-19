@@ -1,0 +1,807 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis Shell - ResumeAI{% endblock %}
+
+{% block content %}
+<div class="report-container">
+    <!-- Breadcrumb & Nav bar -->
+    <div class="report-nav-bar">
+        <a href="{{ url_for('dashboard_view') }}" class="back-link" id="reportBackDashboardBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            Return to Dashboard
+        </a>
+        <div class="report-actions">
+            {% if submission %}
+            <a href="{{ url_for('career_dashboard_view', id=submission.id) }}" class="btn btn-primary btn-sm" id="reportCareerTrackBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                </svg>
+                Explore Career Intelligence &rarr;
+            </a>
+            {% endif %}
+            <a href="{{ url_for('analyzer_view') }}" class="btn btn-outline btn-sm">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                Upload Another Resume
+            </a>
+        </div>
+    </div>
+
+    <!-- Phase 4 Multi-Agent System Notice Banner -->
+    {% if submission and submission.analysis and (submission.analysis_status in ['complete', 'partial'] or (submission.analysis.agent_metadata and submission.analysis.agent_metadata.status in ['complete', 'partial'])) %}
+    <div class="engine-notice-card active-analysis">
+        <div class="notice-icon active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+        </div>
+        <div class="notice-body">
+            <div class="notice-badge-row">
+                {% if submission.analysis.agent_metadata and submission.analysis.agent_metadata.failed_count > 0 %}
+                <span class="status-badge standby">PARTIAL AI EVALUATION</span>
+                <span class="status-badge info">Phase 4 Multi-Agent Architecture</span>
+                <span class="status-badge standby">{{ submission.analysis.agent_metadata.successful_count }}/{{ submission.analysis.agent_metadata.total_agents }} Agents Active</span>
+                {% else %}
+                <span class="status-badge success-badge">AI ANALYSIS COMPLETE</span>
+                <span class="status-badge info">Phase 4 Multi-Agent Architecture</span>
+                <span class="status-badge success-badge">5/5 Agents Validated</span>
+                {% endif %}
+            </div>
+            <h2 class="notice-title">
+                {% if submission.analysis.agent_metadata and submission.analysis.agent_metadata.failed_count > 0 %}
+                Multi-Agent Resume Evaluation Active &bull; Partial Results Available
+                {% else %}
+                Multi-Agent Resume Evaluation Complete &bull; Evidence-Validated Insights
+                {% endif %}
+            </h2>
+            <p class="notice-text">
+                Specialized AI agents (Recruiter, ATS Keyword, Skills, Structure, and Improvement) have evaluated your structured resume against the <strong>{{ submission.target_role }}</strong> role. All available findings are strictly grounded in textual resume evidence without speculative hallucination.
+            </p>
+        </div>
+    </div>
+    {% elif submission and (submission.analysis_status in ['failed', 'error'] or submission.status == 'document_processed_analysis_failed') %}
+    <div class="engine-notice-card notice-error">
+        <div class="notice-icon error">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+        </div>
+        <div class="notice-body">
+            <div class="notice-badge-row">
+                <span class="status-badge success-badge">DOCUMENT PROCESSING COMPLETE</span>
+                <span class="status-badge standby">Provider Evaluation Error</span>
+                <span class="status-badge info">Phase 4 Architecture</span>
+            </div>
+            <h2 class="notice-title">Document Intelligence Active &bull; Multi-Agent Evaluation Unavailable</h2>
+            <p class="notice-text">
+                Your resume was parsed successfully with full section categorization. However, the AI agent evaluation encountered a temporary provider error (such as rate limits or upstream timeout). Your document extraction data has been fully preserved below. Zero fabricated scores are shown.
+                {% if submission.analysis_error %}
+                <br><span style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.5rem; display: inline-block;"><strong>Error details:</strong> {{ submission.analysis_error }}</span>
+                {% endif %}
+            </p>
+        </div>
+    </div>
+    {% else %}
+    <div class="engine-notice-card">
+        <div class="notice-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+            </svg>
+        </div>
+        <div class="notice-body">
+            <div class="notice-badge-row">
+                <span class="status-badge success-badge">DOCUMENT PROCESSING COMPLETE</span>
+                <span class="status-badge standby">Analysis Engine Standby</span>
+                <span class="status-badge info">Phase 4 Architecture</span>
+            </div>
+            <h2 class="notice-title">Document Intelligence Active &bull; Analysis Engine Standby</h2>
+            <p class="notice-text">
+                Your resume was parsed using PyMuPDF and python-docx. Real text was extracted, normalized, and categorized into canonical sections. Multi-agent evaluation is in standby (configure <code>LLM_API_KEY</code> in environment to activate automated LLM evaluation). Zero fabricated scores are shown.
+            </p>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Active Resume Metadata Header Card -->
+    {% if submission %}
+    <div class="metadata-card">
+        <div class="metadata-header">
+            <div class="metadata-title-wrap">
+                <div class="file-icon-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="file-title">{{ submission.original_filename }}</h3>
+                    <div class="metadata-chips">
+                        <span class="chip chip-role">Target: <strong>{{ submission.target_role }}</strong></span>
+                        <span class="chip chip-size">{{ submission.file_size_formatted }}</span>
+                        <span class="chip chip-type">{{ submission.file_type }}</span>
+                        <span class="chip chip-time">{{ submission.created_at }}</span>
+                        {% if submission.parsed and submission.parsed.metadata %}
+                            <span class="chip">{{ submission.parsed.metadata.word_count }} Words</span>
+                            <span class="chip">{{ submission.parsed.metadata.page_count }} Page(s)</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="metadata-status">
+                {% if submission.analysis and (submission.analysis_status in ['complete', 'partial'] or (submission.analysis.agent_metadata and submission.analysis.agent_metadata.status in ['complete', 'partial'])) %}
+                <span class="status-pill status-ready">
+                    <span class="pulse-dot"></span> AI Analysis Validated
+                </span>
+                {% elif submission.analysis_status in ['failed', 'error'] or submission.status == 'document_processed_analysis_failed' %}
+                <span class="status-pill status-standby">
+                    <span class="pulse-dot"></span> Ingestion Verified &bull; Provider Retry Needed
+                </span>
+                {% else %}
+                <span class="status-pill status-ready">
+                    <span class="pulse-dot"></span> Ingestion Verified
+                </span>
+                {% endif %}
+                <span class="sub-id">ID: <code>{{ submission.id[:8] }}...</code></span>
+            </div>
+        </div>
+
+        {% if submission.parsed and submission.parsed.sections %}
+        <div class="detected-sections-wrap">
+            <span class="detected-sections-title">
+                🩺 Resume Health &amp; Canonical Section Coverage ({{ (submission.parsed.metadata.sections_detected|length) if (submission.parsed.metadata and submission.parsed.metadata.sections_detected) else (submission.parsed.sections|length if submission.parsed.sections else 0) }}/11 Detected):
+            </span>
+            <div class="detected-sections-list">
+                {% for sec in ['contact', 'summary', 'skills', 'experience', 'education', 'projects', 'certifications', 'achievements', 'languages', 'interests', 'references'] %}
+                    {% if submission.parsed.sections[sec] %}
+                        <span class="section-tag detected">&check; {{ sec|capitalize }}</span>
+                    {% else %}
+                        <span class="section-tag missing">&times; {{ sec|capitalize }}</span>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if submission.job_description %}
+        <div class="metadata-jd-preview">
+            <span class="jd-preview-label">Target Job Description Provided ({{ submission.job_description|length }} chars):</span>
+            <p class="jd-preview-text">{{ submission.job_description[:250] }}{% if submission.job_description|length > 250 %}...{% endif %}</p>
+        </div>
+        {% else %}
+        <div class="metadata-jd-preview empty">
+            <span class="jd-preview-label">Target Job Description: None provided (General role assessment applies)</span>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Career Intelligence Entry Point Banner -->
+    <div class="career-entry-card" id="careerEntryCard">
+        <div class="career-entry-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+        </div>
+        <div class="career-entry-content">
+            <div class="career-entry-badges">
+                <span class="status-badge info">Career Intelligence Track</span>
+                <span class="status-badge success-badge">Personalized Roadmap Ready</span>
+            </div>
+            <h3 class="career-entry-title">Explore Your Career Intelligence &amp; Growth Roadmap</h3>
+            <p class="career-entry-desc">
+                Turn your resume analysis into an actionable growth plan. Explore verified skills, prioritized gaps (<code>DO FIRST</code> / <code>DO NEXT</code>), and an evidence-grounded personalized learning and project roadmap for <strong>{{ submission.target_role }}</strong>.
+            </p>
+        </div>
+        <div class="career-entry-action">
+            <a href="{{ url_for('career_dashboard_view', id=submission.id) }}" class="btn btn-primary" id="exploreCareerPathBtn">
+                Explore Career Intelligence &rarr;
+            </a>
+        </div>
+    </div>
+    {% else %}
+    <!-- Direct view without recent upload -->
+    <div class="metadata-card empty-meta">
+        <div class="empty-meta-content">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="empty-icon">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <div>
+                <h4>Report Shell Preview Mode</h4>
+                <p>Showing standardized analysis structure. Upload a resume from the dashboard to bind real document metadata to this shell.</p>
+            </div>
+            <a href="{{ url_for('analyzer_view') }}" class="btn btn-primary btn-sm">Upload Resume</a>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- 6 Structured Analysis Sections Shell -->
+    <div class="analysis-grid">
+
+        <!-- 1. Resume Overview -->
+        <section class="analysis-section" id="section-overview">
+            <div class="section-card-header">
+                <div class="header-left">
+                    <div class="section-icon-box">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                            <line x1="8" y1="21" x2="16" y2="21"></line>
+                            <line x1="12" y1="17" x2="12" y2="21"></line>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="section-card-title">1. Resume Overview</h3>
+                        <p class="section-card-desc">Executive profile synthesis, career positioning, and narrative clarity</p>
+                    </div>
+                </div>
+                {% if submission and submission.analysis and (submission.analysis_status in ['complete', 'partial'] or (submission.analysis.agent_metadata and submission.analysis.agent_metadata.status in ['complete', 'partial'])) and submission.analysis.resume_overview %}
+                <span class="status-pill status-ready">&check; AI Validated</span>
+                {% elif submission and (submission.analysis_status in ['failed', 'error'] or submission.status == 'document_processed_analysis_failed') %}
+                <span class="status-pill status-standby">Provider Error</span>
+                {% else %}
+                <span class="status-pill status-standby">Awaiting Engine</span>
+                {% endif %}
+            </div>
+
+            <div class="section-card-body">
+                {% if submission and submission.analysis and submission.analysis.resume_overview %}
+                <div class="ai-overview-box">
+                    <div class="ai-overview-title">LLM Executive Summary:</div>
+                    <p class="ai-overview-text">{{ submission.analysis.resume_overview.summary }}</p>
+                </div>
+                {% endif %}
+
+                {% if submission and submission.parsed and submission.parsed.sections.summary %}
+                <div class="extracted-content-box">
+                    <span class="extracted-content-label">Phase 2 Extracted Summary / Profile:</span>
+                    <div class="extracted-content-text">{{ submission.parsed.sections.summary }}</div>
+                </div>
+                {% endif %}
+
+                {% if not (submission and submission.analysis and (submission.analysis_status in ['complete', 'partial'] or (submission.analysis.agent_metadata and submission.analysis.agent_metadata.status in ['complete', 'partial'])) and submission.analysis.resume_overview) %}
+                <div class="standby-state">
+                    <div class="standby-indicator">
+                        <span class="radar-ping"></span>
+                        <span class="standby-tag">{% if submission and (submission.analysis_status in ['failed', 'error'] or submission.status == 'document_processed_analysis_failed') %}Evaluation Unavailable{% else %}Module Initialized{% endif %}</span>
+                    </div>
+                    <div class="standby-blueprint">
+                        <h4 class="blueprint-title">Phase 4 Overview Scope:</h4>
+                        <ul class="blueprint-list">
+                            <li>Executive positioning score relative to <strong>{{ submission.target_role if submission else 'Target Role' }}</strong></li>
+                            <li>Experience timeline continuity and career progression clarity</li>
+                            <li>Overall narrative balance and visual reading ergonomics</li>
+                        </ul>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- 2. Recruiter Review & Strengths -->
+        <section class="analysis-section" id="section-recruiter">
+            <div class="section-card-header">
+                <div class="header-left">
+                    <div class="section-icon-box">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 14 14"></polyline>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="section-card-title">2. Recruiter Review</h3>
+                        <p class="section-card-desc">Simulated recruiter first-pass scan, seniority signals, and verified strengths</p>
+                    </div>
+                </div>
+                {% if submission and submission.analysis and (submission.analysis_status in ['complete', 'partial'] or (submission.analysis.agent_metadata and submission.analysis.agent_metadata.status in ['complete', 'partial'])) and (submission.analysis.strengths or submission.analysis.recruiter_concerns) %}
+                <span class="status-pill status-ready">&check; AI Validated</span>
+                {% elif submission and (submission.analysis_status in ['failed', 'error'] or submission.status == 'document_processed_analysis_failed') %}
+                <span class="status-pill status-standby">Provider Error</span>
+                {% else %}
+                <span class="status-pill status-standby">Awaiting Engine</span>
+                {% endif %}
+            </div>
+
+            <div class="section-card-body">
+                {% if submission and submission.analysis and submission.analysis.agents and submission.analysis.agents.recruiter and not submission.analysis.agents.recruiter.success %}
+                <div class="agent-unavailable-alert">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                    <span>Recruiter analysis unavailable: {{ submission.analysis.agents.recruiter.error }}</span>
+                </div>
+                {% endif %}
+
+                {% if submission and submission.analysis and submission.analysis.strengths %}
+                <div class="sub-section-title">Verified Recruiter Strengths ({{ submission.analysis.strengths|length }})</div>
+                <div class="findings-list">
+                    {% for item in submission.analysis.strengths %}
+                    <div class="finding-card strength">
+                        <div class="finding-header">
+                            <span class="finding-title">{{ item.finding }}</span>
+                            <span class="source-badge">{{ item.source_section }}</span>
+                        </div>
+                        <div class="finding-evidence"><strong>Evidence:</strong> {{ item.evidence }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% if submission and submission.analysis and submission.analysis.recruiter_concerns %}
+                <div class="sub-section-title">Recruiter Concerns & Gaps ({{ submission.analysis.recruiter_concerns|length }})</div>
+                <div class="findings-list">
+                    {% for item in submission.analysis.recruiter_concerns %}
+                    <div class="finding-card concern">
+                        <div class="finding-header">
+                            <span class="finding-title">{{ item.finding }}</span>
+                            <span class="source-badge">{{ item.source_section }}</span>
+                        </div>
+                        <div class="finding-evidence"><strong>Evidence:</strong> {{ item.evidence }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% if submission and submission.parsed and submission.parsed.sections.contact %}
+                <div class="extracted-content-box">
+                    <span class="extracted-content-label">Phase 2 Extracted Contact & Header Data:</span>
+                    <div class="extracted-content-text">{{ submission.parsed.sections.contact }}</div>
+                </div>
+                {% endif %}
+
+                {% if not (submission and submission.analysis and (submission.analysis_status in ['complete', 'partial'] or (submission.analysis.agent_metadata and submission.analysis.agent_metadata.status in ['complete', 'partial'])) and (submission.analysis.strengths or submission.analysis.recruiter_concerns)) %}
+                <div class="standby-state">
+                    <div class="standby-indicator">
+                        <span class="radar-ping"></span>
+                        <span class="standby-tag">{% if submission and (submission.analysis_status in ['failed', 'error'] or submission.status == 'document_processed_analysis_failed') %}Evaluation Unavailable{% else %}Module Initialized{% endif %}</span>
+                    </div>
+                    <div class="standby-blueprint">
+                        <h4 class="blueprint-title">Phase 4 Recruiter Agent Scope:</h4>
+                        <ul class="blueprint-list">
+                            <li>Immediate top-of-fold impact and contact/link visibility</li>
+                            <li>Seniority signals, title coherence, and measurable impact</li>
+                            <li>Recruiter-visible strengths and potential hiring manager concerns</li>
+                        </ul>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- 3. Keyword Analysis -->
+        <section class="analysis-section" id="section-keywords">
+            <div class="section-card-header">
+                <div class="header-left">
+                    <div class="section-icon-box">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="section-card-title">3. Keyword Analysis</h3>
+                        <p class="section-card-desc">ATS keyword extraction, industry taxonomy density, and semantic coverage</p>
+                    </div>
+                </div>
+                {% if submission and submission.analysis and (submission.analysis_status in ['complete', 'partial'] or (submission.analysis.agent_metadata and submission.analysis.agent_metadata.status in ['complete', 'partial'])) and (submission.analysis.keyword_observations or submission.analysis.match_observations) %}
+                <span class="status-pill status-ready">&check; AI Validated</span>
+                {% elif submission and (submission.analysis_status in ['failed', 'error'] or submission.status == 'document_processed_analysis_failed') %}
+                <span class="status-pill status-standby">Provider Error</span>
+                {% else %}
+                <span class="status-pill status-standby">Awaiting Engine</span>
+                {% endif %}
+            </div>
+
+            <div class="section-card-body">
+                {% if submission and submission.analysis and submission.analysis.agents and submission.analysis.agents.ats and not submission.analysis.agents.ats.success %}
+                <div class="agent-unavailable-alert">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                    <span>ATS analysis unavailable: {{ submission.analysis.agents.ats.error }}</span>
+                </div>
+                {% endif %}
+
+                {% if submission and submission.analysis and submission.analysis.keyword_observations %}
+                <div class="keyword-grid">
+                    {% for kw in submission.analysis.keyword_observations %}
+                    <div class="keyword-card">
+                        <div class="keyword-info">
+                            <span class="keyword-name">{{ kw.keyword }}</span>
+                            <span class="keyword-evidence">{{ kw.evidence }}</span>
+                        </div>
+                        <span class="status-tag {% if kw.status == 'explicitly present' %}present{% else %}missing{% endif %}">
+                            {{ kw.status }}
+                        </span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% if submission and submission.analysis and submission.analysis.match_observations %}
+                <div class="sub-section-title">ATS Match Observations</div>
+                <div class="findings-list">
+                    {% for mo in submission.analysis.match_observations %}
+                    <div class="finding-card recommendation">
+                        <div class="finding-header">
+                            <span class="finding-title">{{ mo.observation }}</span>
+                        </div>
+                        <div class="finding-evidence"><strong>Evidence:</strong> {{ mo.evidence }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% if submission and submission.analysis and submission.analysis.jd_match_analysis and submission.analysis.jd_match_analysis.enabled %}
+                <div class="sub-section-title" style="margin-top: 1.5rem; display: flex; align-items: center; justify-content: space-between;">
+                    <span>Job Description Requirement Match</span>
+                    <span class="status-badge info" style="font-size: 0.75rem;">
+                        {{ submission.analysis.jd_match_analysis.match_summary.explicit_matches }}/{{ submission.analysis.jd_match_analysis.match_summary.total_requirements }} Explicit Matches ({{ submission.analysis.jd_match_analysis.match_summary.match_percentage }}% Coverage)
+                    </span>
+                </div>
+                <div class="findings-list" style="margin-top: 0.75rem;">
+                    {% for req in submission.analysis.jd_match_analysis.requirements_matrix %}
+                    <div class="finding-card {% if req.match_status == 'EXPLICIT_MATCH' %}strength{% elif req.match_status == 'POTENTIAL_MATCH' %}recommendation{% else %}concern{% endif %}">
+                        <div class="finding-header">
+                            <span class="finding-title">{{ req.requirement_text }}</span>
+                            <div style="display: flex; gap: 0.4rem; align-items: center;">
+                                <span class="source-badge" style="text-transform: capitalize;">{{ req.priority|replace('_', ' ') }}</span>
+                                <span class="status-tag {% if req.match_status == 'EXPLICIT_MATCH' %}present{% elif req.match_status == 'POTENTIAL_MATCH' %}standby{% else %}missing{% endif %}">
+                                    {% if req.match_status == 'EXPLICIT_MATCH' %}
+                                    EXPLICIT MATCH
+                                    {% elif req.match_status == 'POTENTIAL_MATCH' %}
+                                    POTENTIAL MATCH
+                                    {% else %}
+                                    NOT CLEARLY MENTIONED
+                                    {% endif %}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="finding-evidence">
+                            <strong>Candidate Evidence:</strong> {{ req.resume_evidence }}
+                            {% if req.source_section and req.source_section != 'general' %}
+                            <span style="color: var(--text-muted); font-size: 0.8rem; margin-left: 0.5rem;">(Section: {{ req.source_section }})</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% if submission and submission.parsed and submission.parsed.metadata %}
+                <div class="extracted-content-box">
+                    <span class="extracted-content-label">Document Intelligence Volume:</span>
+                    <div class="extracted-content-text">{{ submission.parsed.metadata.word_count }} words and {{ submission.parsed.metadata.char_count }} characters normalized across {{ submission.parsed.metadata.page_count }} page(s).</div>
+                </div>
+                {% endif %}
+
+                {% if not (submission and submission.analysis and (submission.analysis_status in ['complete', 'partial'] or (submission.analysis.agent_metadata and submission.analysis.agent_metadata.status in ['complete', 'partial'])) and (submission.analysis.keyword_observations or submission.analysis.match_observations)) %}
+                <div class="standby-state">
+                    <div class="standby-indicator">
+                        <span class="radar-ping"></span>
+                        <span class="standby-tag">{% if submission and (submission.analysis_status in ['failed', 'error'] or submission.status == 'document_processed_analysis_failed') %}Evaluation Unavailable{% else %}Module Initialized{% endif %}</span>
+                    </div>
+                    <div class="standby-blueprint">
+                        <h4 class="blueprint-title">Phase 4 ATS Agent Scope:</h4>
+                        <ul class="blueprint-list">
+                            <li>Matched core technical keywords vs industry standard for <strong>{{ submission.target_role if submission else 'Target Role' }}</strong></li>
+                            <li>Missing critical terms and contextual variations</li>
+                            <li>Distinguish explicitly present terms from terms not clearly mentioned</li>
+                        </ul>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- 4. Skills Analysis -->
+        <section class="analysis-section" id="section-skills">
+            <div class="section-card-header">
+                <div class="header-left">
+                    <div class="section-icon-box">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="section-card-title">4. Skills Analysis</h3>
+                        <p class="section-card-desc">Hard skill categorization, framework stack verification, and soft leadership signals</p>
+                    </div>
+                </div>
+                {% if submission and submission.analysis and (submission.analysis_status in ['complete', 'partial'] or (submission.analysis.agent_metadata and submission.analysis.agent_metadata.status in ['complete', 'partial'])) and (submission.analysis.categorized_skills or (submission.analysis.skills_summary and 'unavailable' not in submission.analysis.skills_summary.lower())) %}
+                <span class="status-pill status-ready">&check; AI Validated</span>
+                {% elif submission and (submission.analysis_status in ['failed', 'error'] or submission.status == 'document_processed_analysis_failed') %}
+                <span class="status-pill status-standby">Provider Error</span>
+                {% else %}
+                <span class="status-pill status-standby">Awaiting Engine</span>
+                {% endif %}
+            </div>
+
+            <div class="section-card-body">
+                {% if submission and submission.analysis and submission.analysis.agents and submission.analysis.agents.skills and not submission.analysis.agents.skills.success %}
+                <div class="agent-unavailable-alert">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                    <span>Skills analysis unavailable: {{ submission.analysis.agents.skills.error }}</span>
+                </div>
+                {% endif %}
+
+                {% if submission and submission.analysis and submission.analysis.skills_summary and 'unavailable' not in submission.analysis.skills_summary.lower() %}
+                <div class="ai-overview-box" style="border-color: rgba(52, 211, 153, 0.25);">
+                    <div class="ai-overview-title" style="color: #34d399;">Skills Agent Taxonomy Synthesis:</div>
+                    <p class="ai-overview-text">{{ submission.analysis.skills_summary }}</p>
+                </div>
+                {% endif %}
+
+                {% if submission and submission.analysis and submission.analysis.categorized_skills %}
+                <div class="sub-section-title">Categorized Technical & Domain Competencies</div>
+                <div class="categorized-skills-grid">
+                    {% for cat_key, cat_label in [
+                        ('programming_languages', 'Programming Languages'),
+                        ('frameworks', 'Frameworks'),
+                        ('libraries', 'Libraries & Packages'),
+                        ('databases', 'Databases & Storage'),
+                        ('cloud_platform', 'Cloud & Platform'),
+                        ('developer_tools', 'Developer Tools & CI/CD'),
+                        ('data_ai', 'Data & AI Technologies'),
+                        ('soft_skills', 'Leadership & Soft Skills')
+                    ] %}
+                    {% set cat_items = submission.analysis.categorized_skills[cat_key] if submission.analysis.categorized_skills[cat_key] is defined else [] %}
+                    {% if cat_items and cat_items|length > 0 %}
+                    <div class="skill-category-card">
+                        <div class="skill-category-name">
+                            <span>{{ cat_label }}</span>
+                            <span class="skill-count-badge">{{ cat_items|length }}</span>
+                        </div>
+                        <div class="skill-chips-wrap">
+                            {% for item in cat_items %}
+                            <span class="skill-pill" title="{{ item.evidence }} (Section: {{ item.source_section }})">
+                                {{ item.skill }}
+                            </span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% if submission and submission.parsed and submission.parsed.sections.skills %}
+                <div class="extracted-content-box">
+                    <span class="extracted-content-label">Phase 2 Extracted Skills Content:</span>
+                    <div class="extracted-content-text">{{ submission.parsed.sections.skills }}</div>
+                </div>
+                {% elif submission and submission.parsed %}
+                <div class="extracted-content-box">
+                    <span class="extracted-content-label">Phase 2 Skills Detection:</span>
+                    <div class="extracted-content-text" style="color: var(--text-muted);">No explicit Skills section heading detected in this resume document.</div>
+                </div>
+                {% endif %}
+
+                {% if not (submission and submission.analysis and (submission.analysis_status in ['complete', 'partial'] or (submission.analysis.agent_metadata and submission.analysis.agent_metadata.status in ['complete', 'partial'])) and (submission.analysis.categorized_skills or (submission.analysis.skills_summary and 'unavailable' not in submission.analysis.skills_summary.lower()))) %}
+                <div class="standby-state">
+                    <div class="standby-indicator">
+                        <span class="radar-ping"></span>
+                        <span class="standby-tag">{% if submission and (submission.analysis_status in ['failed', 'error'] or submission.status == 'document_processed_analysis_failed') %}Evaluation Unavailable{% else %}Module Initialized{% endif %}</span>
+                    </div>
+                    <div class="standby-blueprint">
+                        <h4 class="blueprint-title">Phase 4 Skills Agent Scope:</h4>
+                        <ul class="blueprint-list">
+                            <li>Categorized technical skills (Languages, Frameworks, Cloud, Databases, DevOps)</li>
+                            <li>Evidence validation (every skill backed by textual excerpt)</li>
+                            <li>Soft skills & cross-functional leadership indicators</li>
+                        </ul>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- 5. Structure Review & Areas for Improvement -->
+        <section class="analysis-section" id="section-structure">
+            <div class="section-card-header">
+                <div class="header-left">
+                    <div class="section-icon-box">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="4" y1="6" x2="20" y2="6"></line>
+                            <line x1="4" y1="12" x2="14" y2="12"></line>
+                            <line x1="4" y1="18" x2="18" y2="18"></line>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="section-card-title">5. Structure Review</h3>
+                        <p class="section-card-desc">Information architecture, section grouping, and presentation clarity</p>
+                    </div>
+                </div>
+                {% if submission and submission.analysis and (submission.analysis_status in ['complete', 'partial'] or (submission.analysis.agent_metadata and submission.analysis.agent_metadata.status in ['complete', 'partial'])) and (submission.analysis.structural_findings or submission.analysis.areas_for_improvement) %}
+                <span class="status-pill status-ready">&check; AI Validated</span>
+                {% elif submission and (submission.analysis_status in ['failed', 'error'] or submission.status == 'document_processed_analysis_failed') %}
+                <span class="status-pill status-standby">Provider Error</span>
+                {% else %}
+                <span class="status-pill status-standby">Awaiting Engine</span>
+                {% endif %}
+            </div>
+
+            <div class="section-card-body">
+                {% if submission and submission.analysis and submission.analysis.agents and submission.analysis.agents.structure and not submission.analysis.agents.structure.success %}
+                <div class="agent-unavailable-alert">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                    <span>Structure analysis unavailable: {{ submission.analysis.agents.structure.error }}</span>
+                </div>
+                {% endif %}
+
+                {% if submission and submission.analysis and submission.analysis.structural_findings %}
+                <div class="sub-section-title">Structural & Information Architecture Findings</div>
+                <div class="findings-list">
+                    {% for item in submission.analysis.structural_findings %}
+                    <div class="finding-card structure">
+                        <div class="finding-header">
+                            <span class="finding-title">{{ item.finding }}</span>
+                            <span class="source-badge">{{ item.source_section }}</span>
+                        </div>
+                        <div class="finding-evidence"><strong>Evidence:</strong> {{ item.evidence }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% if submission and submission.analysis and submission.analysis.areas_for_improvement %}
+                <div class="sub-section-title">Areas Needing Refinement</div>
+                <div class="findings-list">
+                    {% for item in submission.analysis.areas_for_improvement %}
+                    <div class="finding-card improvement">
+                        <div class="finding-header">
+                            <span class="finding-title">{{ item.finding }}</span>
+                            <span class="source-badge">{{ item.source_section }}</span>
+                        </div>
+                        <div class="finding-evidence"><strong>Evidence:</strong> {{ item.evidence }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% if submission and submission.parsed and submission.parsed.sections.experience %}
+                <div class="extracted-content-box">
+                    <span class="extracted-content-label">Phase 2 Extracted Experience Excerpt:</span>
+                    <div class="extracted-content-text">{{ submission.parsed.sections.experience[:350] }}{% if submission.parsed.sections.experience|length > 350 %}...{% endif %}</div>
+                </div>
+                {% endif %}
+
+                {% if not (submission and submission.analysis and (submission.analysis_status in ['complete', 'partial'] or (submission.analysis.agent_metadata and submission.analysis.agent_metadata.status in ['complete', 'partial'])) and (submission.analysis.structural_findings or submission.analysis.areas_for_improvement)) %}
+                <div class="standby-state">
+                    <div class="standby-indicator">
+                        <span class="radar-ping"></span>
+                        <span class="standby-tag">{% if submission and (submission.analysis_status in ['failed', 'error'] or submission.status == 'document_processed_analysis_failed') %}Evaluation Unavailable{% else %}Module Initialized{% endif %}</span>
+                    </div>
+                    <div class="standby-blueprint">
+                        <h4 class="blueprint-title">Phase 4 Structure Agent Scope:</h4>
+                        <ul class="blueprint-list">
+                            <li>Section completeness (contact, summary, experience, skills, education)</li>
+                            <li>Heading consistency and chronological continuity</li>
+                            <li>Information density and logical grouping</li>
+                        </ul>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- 6. Improvement Suggestions & Recommendations -->
+        <section class="analysis-section" id="section-improvements">
+            <div class="section-card-header">
+                <div class="header-left">
+                    <div class="section-icon-box">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="9 11 12 14 22 4"></polyline>
+                            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="section-card-title">6. Improvement Suggestions</h3>
+                        <p class="section-card-desc">Prioritized action plan, high-impact bullet rewrites, and fast quick wins</p>
+                    </div>
+                </div>
+                {% if submission and submission.analysis and (submission.analysis_status in ['complete', 'partial'] or (submission.analysis.agent_metadata and submission.analysis.agent_metadata.status in ['complete', 'partial'])) and (submission.analysis.high_leverage_bullet_guidance or submission.analysis.recommendations) %}
+                <span class="status-pill status-ready">&check; AI Validated</span>
+                {% elif submission and (submission.analysis_status in ['failed', 'error'] or submission.status == 'document_processed_analysis_failed') %}
+                <span class="status-pill status-standby">Provider Error</span>
+                {% else %}
+                <span class="status-pill status-standby">Awaiting Engine</span>
+                {% endif %}
+            </div>
+
+            <div class="section-card-body">
+                {% if submission and submission.analysis and submission.analysis.agents and submission.analysis.agents.improvement and not submission.analysis.agents.improvement.success %}
+                <div class="agent-unavailable-alert">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                    <span>Improvement analysis unavailable: {{ submission.analysis.agents.improvement.error }}</span>
+                </div>
+                {% endif %}
+
+                {% if submission and submission.analysis and submission.analysis.high_leverage_bullet_guidance %}
+                <div class="sub-section-title">High-Leverage Bullet Rewrites (Google XYZ Formula)</div>
+                <div class="bullet-guidance-list">
+                    {% for bg in submission.analysis.high_leverage_bullet_guidance %}
+                    <div class="bullet-guidance-card">
+                        <div class="bullet-original">
+                            <strong>Current Resume Excerpt:</strong> "{{ bg.current_bullet_evidence }}"
+                        </div>
+                        <div class="bullet-suggestion">
+                            <strong>Target Rewrite:</strong> {{ bg.suggestion }}
+                        </div>
+                        <div class="bullet-framework">{{ bg.framework }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% if submission and submission.analysis and submission.analysis.recommendations %}
+                <div class="sub-section-title">Actionable Recommendations</div>
+                <div class="findings-list">
+                    {% for item in submission.analysis.recommendations %}
+                    <div class="finding-card recommendation">
+                        <div class="finding-header">
+                            <span class="finding-title">{{ item.recommendation }}</span>
+                            <span class="source-badge">Target: {{ item.source_section }}</span>
+                        </div>
+                        <div class="finding-reason"><strong>Why:</strong> {{ item.reason }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% if submission and submission.analysis and submission.analysis.jd_match_analysis and submission.analysis.jd_match_analysis.high_priority_gaps %}
+                <div class="sub-section-title" style="margin-top: 1.5rem;">Target Job Description Gaps (High Priority)</div>
+                <div class="findings-list">
+                    {% for gap in submission.analysis.jd_match_analysis.high_priority_gaps %}
+                    <div class="finding-card concern">
+                        <div class="finding-header">
+                            <span class="finding-title">{{ gap.requirement }}</span>
+                            <span class="source-badge">Must-Have Requirement</span>
+                        </div>
+                        <div class="finding-reason"><strong>Guidance:</strong> {{ gap.recommendation }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% if not (submission and submission.analysis and (submission.analysis_status in ['complete', 'partial'] or (submission.analysis.agent_metadata and submission.analysis.agent_metadata.status in ['complete', 'partial'])) and (submission.analysis.high_leverage_bullet_guidance or submission.analysis.recommendations)) %}
+                <div class="standby-state">
+                    <div class="standby-indicator">
+                        <span class="radar-ping"></span>
+                        <span class="standby-tag">{% if submission and (submission.analysis_status in ['failed', 'error'] or submission.status == 'document_processed_analysis_failed') %}Evaluation Unavailable{% else %}Module Initialized{% endif %}</span>
+                    </div>
+                    <div class="standby-blueprint">
+                        <h4 class="blueprint-title">Phase 4 Improvement Agent Scope:</h4>
+                        <ul class="blueprint-list">
+                            <li>Top highest-leverage bullet point rewrites using Google XYZ format</li>
+                            <li>Evidence-grounded suggestions targeting specific sections</li>
+                            <li>Actionable improvements without fabricating metrics</li>
+                        </ul>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Bottom Action Bar -->
+    <div class="report-footer-bar">
+        <a href="{{ url_for('dashboard_view') }}" class="btn btn-secondary" id="bottomReturnDashboardBtn">
+            &larr; Return to Dashboard
+        </a>
+        <a href="{{ url_for('analyzer_view') }}" class="btn btn-outline">
+            Upload Another Resume
+        </a>
+        {% if submission %}
+        <a href="{{ url_for('career_dashboard_view', id=submission.id) }}" class="btn btn-primary" id="footerCareerTrackBtn">
+            Continue to Career Roadmap &rarr;
+        </a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

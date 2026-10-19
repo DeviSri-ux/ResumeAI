@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+
+{% block title %}Interactive Quiz Session - ResumeAI{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/quiz.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="quiz-container" style="max-width: 860px;">
+
+    <!-- Runner Header -->
+    <div class="runner-header">
+        <div>
+            <span style="font-size: 0.8rem; font-weight: 800; color: #7B4DFF; text-transform: uppercase;">
+                {{ state.topic_title }} &bull; {{ state.difficulty }}
+            </span>
+            <div style="font-size: 1.1rem; font-weight: 800; color: #102A43;">
+                Question <span id="spanCurrentNum">{{ state.current_index + 1 }}</span> of <span id="spanTotalNum">{{ state.total_questions }}</span>
+            </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 1rem;">
+            <div style="font-size: 0.85rem; color: var(--quiz-text-muted);">
+                Current Score: <strong style="color: #059669; font-weight: 800;" id="spanScore">{{ state.score }}</strong>
+            </div>
+            <a href="{{ url_for('quiz.quiz_hub_view') }}" class="btn-quiz-secondary" onclick="return confirm('Exit quiz? Progress so far will be saved.');">
+                Exit
+            </a>
+        </div>
+    </div>
+
+    <!-- Active Question Card -->
+    {% if state.current_question %}
+    {% set q = state.current_question %}
+    <div class="runner-card" id="cardQuestion">
+        <div class="question-badge-row">
+            <span class="badge-concept"><i class="fas fa-tag"></i> {{ q.concept_name }}</span>
+            <span class="badge-diff">{{ q.difficulty }}</span>
+            <span style="font-size: 0.78rem; color: var(--quiz-text-subtle);">Type: {{ q.question_type }}</span>
+        </div>
+
+        <h2 class="question-title" id="textQuestion">
+            {{ q.question_text }}
+        </h2>
+
+        {% if q.code_snippet %}
+        <div class="code-snippet-box">{{ q.code_snippet }}</div>
+        {% endif %}
+
+        <!-- Answer Input Area -->
+        <form id="formAnswer" onsubmit="event.preventDefault(); submitAnswer();">
+            {% if q.question_type in ['multiple_choice', 'true_false', 'scenario'] and q.options %}
+            <div class="options-container" id="optionsContainer">
+                {% for opt in q.options %}
+                <label class="option-label" onclick="selectOption(this, {{ loop.index0 }})">
+                    <input type="radio" name="userOption" value="{{ loop.index0 }}" style="display: none;">
+                    <span style="font-weight: 700; color: #6B21A8;">{{ ['A', 'B', 'C', 'D', 'E'][loop.index0] if loop.index0 < 5 else loop.index0 + 1 }}.</span>
+                    <span>{{ opt }}</span>
+                </label>
+                {% endfor %}
+            </div>
+            {% elif q.question_type == 'multi_select' and q.options %}
+            <div class="options-container" id="optionsContainer">
+                {% for opt in q.options %}
+                <label class="option-label" onclick="toggleMultiOption(this, {{ loop.index0 }})">
+                    <input type="checkbox" name="userMultiOption" value="{{ loop.index0 }}" style="accent-color: #a855f7;">
+                    <span>{{ opt }}</span>
+                </label>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display: block; font-size: 0.85rem; color: var(--quiz-text-muted); margin-bottom: 0.5rem;">
+                    Enter your answer:
+                </label>
+                <textarea id="textAnswerInput" rows="3" style="width: 100%; background: #090e1a; border: 1px solid var(--quiz-border); color: #fff; padding: 0.75rem 1rem; border-radius: 8px; font-family: monospace; font-size: 0.95rem; resize: vertical;" placeholder="Type code output, numerical value, or query..."></textarea>
+            </div>
+            {% endif %}
+
+            <!-- Feedback Container (Revealed after submission) -->
+            <div id="feedbackBox" class="feedback-alert">
+                <div style="font-weight: 700; margin-bottom: 0.35rem;" id="feedbackTitle"></div>
+                <div id="feedbackMessage"></div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem;">
+                <div></div>
+                <div style="display: flex; gap: 0.75rem;">
+                    <button type="submit" class="btn-daily-start" id="btnSubmitAnswer">
+                        Submit Answer
+                    </button>
+                    <button type="button" class="btn-daily-start" id="btnNextQuestion" style="display: none; background: #38bdf8;" onclick="loadNextQuestion();">
+                        Next Question &rarr;
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+    {% else %}
+    <div class="runner-card" style="text-align: center; padding: 3rem;">
+        <h3 style="color: #fff; margin-bottom: 1rem;">Quiz Session Complete</h3>
+        <p style="color: var(--quiz-text-muted); margin-bottom: 1.5rem;">All questions have been evaluated.</p>
+        <a href="{{ url_for('quiz.quiz_result_view', session_id=state.session_id) }}" class="btn-daily-start">
+            View Assessment Results &rarr;
+        </a>
+    </div>
+    {% endif %}
+
+</div>
+
+<script>
+let selectedRadioIndex = null;
+let selectedMultiIndices = [];
+let isSubmitted = false;
+let currentQuestionId = "{{ state.current_question.id if state.current_question else '' }}";
+let sessionId = "{{ state.session_id }}";
+
+function selectOption(elem, idx) {
+    if (isSubmitted) return;
+    document.querySelectorAll('.option-label').forEach(el => el.classList.remove('selected'));
+    elem.classList.add('selected');
+    selectedRadioIndex = idx;
+    const radio = elem.querySelector('input[type="radio"]');
+    if (radio) radio.checked = true;
+}
+
+function toggleMultiOption(elem, idx) {
+    if (isSubmitted) return;
+    const chk = elem.querySelector('input[type="checkbox"]');
+    chk.checked = !chk.checked;
+    if (chk.checked) {
+        elem.classList.add('selected');
+        if (!selectedMultiIndices.includes(idx)) selectedMultiIndices.push(idx);
+    } else {
+        elem.classList.remove('selected');
+        selectedMultiIndices = selectedMultiIndices.filter(i => i !== idx);
+    }
+}
+
+async function submitAnswer() {
+    if (isSubmitted) return;
+
+    let finalAnswer = null;
+    const qType = "{{ state.current_question.question_type if state.current_question else '' }}";
+
+    if (qType === 'multiple_choice' || qType === 'true_false' || qType === 'scenario') {
+        if (selectedRadioIndex === null) {
+            alert("Please choose an answer option before submitting.");
+            return;
+        }
+        finalAnswer = selectedRadioIndex;
+    } else if (qType === 'multi_select') {
+        if (selectedMultiIndices.length === 0) {
+            alert("Please select at least one option.");
+            return;
+        }
+        finalAnswer = selectedMultiIndices;
+    } else {
+        const txt = document.getElementById("textAnswerInput").value.trim();
+        if (!txt) {
+            alert("Please enter an answer before submitting.");
+            return;
+        }
+        finalAnswer = txt;
+    }
+
+    const btnSubmit = document.getElementById("btnSubmitAnswer");
+    btnSubmit.disabled = true;
+    btnSubmit.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Checking...';
+
+    try {
+        const res = await fetch("/api/quiz/session/" + sessionId + "/submit", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                question_id: currentQuestionId,
+                user_answer: finalAnswer,
+                time_spent: 10
+            })
+        });
+        const data = await res.json();
+        if (data.success) {
+            isSubmitted = true;
+            btnSubmit.style.display = "none";
+
+            // Show Feedback Box
+            const fbBox = document.getElementById("feedbackBox");
+            const fbTitle = document.getElementById("feedbackTitle");
+            const fbMsg = document.getElementById("feedbackMessage");
+
+            fbBox.style.display = "block";
+            if (data.is_correct) {
+                fbBox.className = "feedback-alert correct";
+                fbTitle.innerHTML = '<i class="fas fa-check-circle"></i> Correct!';
+            } else {
+                fbBox.className = "feedback-alert incorrect";
+                fbTitle.innerHTML = '<i class="fas fa-times-circle"></i> Needs Review';
+            }
+            fbMsg.textContent = data.feedback;
+
+            // Update live score
+            document.getElementById("spanScore").textContent = data.updated_score;
+
+            // Show Next Button
+            const btnNext = document.getElementById("btnNextQuestion");
+            btnNext.style.display = "inline-flex";
+            if (data.is_last_question) {
+                btnNext.innerHTML = 'Complete Assessment & View Results &rarr;';
+                btnNext.style.background = "#a855f7";
+            }
+        } else {
+            alert(data.error || "Submission failed.");
+            btnSubmit.disabled = false;
+            btnSubmit.innerHTML = 'Submit Answer';
+        }
+    } catch (e) {
+        console.error(e);
+        alert("An error occurred during submission.");
+        btnSubmit.disabled = false;
+        btnSubmit.innerHTML = 'Submit Answer';
+    }
+}
+
+function loadNextQuestion() {
+    window.location.reload();
+}
+</script>
+{% endblock %}

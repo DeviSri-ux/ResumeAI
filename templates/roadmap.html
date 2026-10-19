@@ -1,0 +1,356 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('roadmap.career_roadmap') }} - ResumeAI{% endblock %}
+
+{% block content %}
+{# One evidence-based current stage for the whole page. The shared learning
+   progress layer wins; the persisted roadmap is only a fallback. #}
+{% set active_stage = (shared_progress and shared_progress.current_stage) or (career_data.roadmap.current_stage if (career_data and career_data.roadmap) else 1) %}
+<div class="career-roadmap-page" style="max-width: 1200px; margin: 0 auto; padding: 1.5rem 1rem;">
+
+    <!-- TOP NAVIGATION BAR (CONTEXTUAL BACK + SEARCH) -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+        <a href="{{ url_for('dashboard_view') }}" class="back-link" style="display: inline-flex; align-items: center; gap: 0.5rem; color: #168CFF; text-decoration: none; font-size: 0.92rem; font-weight: 700;">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            &larr; {{ t('roadmap.back_to_dashboard') }}
+        </a>
+        <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <a href="{{ url_for('career_dashboard_view', id=submission.id if submission and submission.id else '') }}" class="btn-card-action" style="padding: 0.45rem 0.9rem; font-size: 0.85rem; font-weight: 700; background: #FFFFFF; color: #102A43; border: 1px solid #D7E2EE; text-decoration: none; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.04);">
+                🎯 {{ t('roadmap.view_career_intel') }}
+            </a>
+            <button type="button" class="btn-card-action" onclick="document.getElementById('navGlobalSearchTrigger')?.click()" style="padding: 0.45rem 0.9rem; font-size: 0.85rem; font-weight: 700; background: #FFFFFF; color: #102A43; border: 1px solid #D7E2EE; cursor: pointer; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.04);">
+                🔍 {{ t('roadmap.search_topics') }}
+            </button>
+        </div>
+    </div>
+
+    {% if not submission %}
+    <!-- EMPTY STATE: NO RESUME UPLOADED -->
+    <div class="white-info-card" style="text-align: center; padding: 3rem 1.5rem; margin-bottom: 2rem; border-radius: 16px; border: 1px solid #D7E2EE;">
+        <div style="font-size: 2.5rem; margin-bottom: 1rem;">🗺️</div>
+        <h2 style="font-size: 1.5rem; font-weight: 800; color: #102A43; margin-bottom: 0.5rem;">{{ t('roadmap.unlock_title') }}</h2>
+        <p style="font-size: 0.95rem; color: #294765; max-width: 600px; margin: 0 auto 1.5rem auto; line-height: 1.6;">
+            {{ t('roadmap.unlock_desc') }}
+        </p>
+        <a href="{{ url_for('index') }}#upload-card" class="btn-card-action" style="display: inline-block; padding: 0.75rem 1.75rem; font-size: 0.95rem; font-weight: 700; background: linear-gradient(135deg, #168CFF, #315CF5); color: #FFFFFF; text-decoration: none; border-radius: 10px; box-shadow: 0 4px 14px rgba(22, 140, 255, 0.35);">
+            {{ t('roadmap.upload_btn') }} &rarr;
+        </a>
+    </div>
+    {% else %}
+
+    <!-- 1. ROADMAP HEADER HERO CARD -->
+    <div class="white-info-card" style="margin-bottom: 1.75rem; border-radius: 16px; border: 1px solid #D7E2EE; padding: 1.75rem; box-shadow: 0 5px 16px rgba(35, 65, 100, 0.08); border-left: 5px solid #16B878;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1.25rem;">
+            <div>
+                <span style="font-size: 0.75rem; font-weight: 800; color: #15803D; text-transform: uppercase; letter-spacing: 0.08em; background: #DCFCE7; padding: 0.25rem 0.65rem; border-radius: 9999px;">
+                    {{ t('roadmap.progression_tag') }}
+                </span>
+                <h1 style="font-size: 1.75rem; font-weight: 800; color: #102A43; margin: 0.6rem 0 0.35rem 0; letter-spacing: -0.02em; display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+                    <span>{{ t('roadmap.career_roadmap') }} {{ submission.target_role }}</span>
+                    <button type="button" onclick="document.getElementById('modalChangeTargetRole').style.display='flex'" style="font-size: 0.8rem; font-weight: 700; color: #075985; background: #E8F4FF; border: 1px solid #B8DCFF; padding: 0.3rem 0.75rem; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; box-shadow: 0 2px 4px rgba(22, 140, 255, 0.1);">
+                        <span>✏️</span> {{ t('roadmap.change_role') }}
+                    </button>
+                </h1>
+                <p style="font-size: 0.92rem; color: #294765; margin: 0; line-height: 1.5;">
+                    {{ t('roadmap.hero_desc') }}
+                </p>
+            </div>
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 0.75rem 1rem; text-align: center; min-width: 100px;">
+                    <span style="display: block; font-size: 0.75rem; font-weight: 700; color: #526B84; text-transform: uppercase;">{{ t('roadmap.current_stage') }}</span>
+                    <strong style="font-size: 1.25rem; font-weight: 800; color: #102A43;">
+                        {{ t('roadmap.stage_of', stage=active_stage, total=(career_data.roadmap.total_stages if career_data and career_data.roadmap else 7)) }}
+                    </strong>
+                </div>
+                <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 0.75rem 1rem; text-align: center; min-width: 100px;">
+                    <span style="display: block; font-size: 0.75rem; font-weight: 700; color: #526B84; text-transform: uppercase;">{{ t('roadmap.completion') }}</span>
+                    <strong style="font-size: 1.25rem; font-weight: 800; color: #168CFF;">
+                        {{ career_data.user_progress.overall_completion_rate if (career_data and career_data.user_progress) else 0.0 }}%
+                    </strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. THREE CLARITY PILLARS (WHERE AM I, WHAT AM I MISSING, WHAT TO DO TODAY) -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem; margin-bottom: 2rem;">
+        
+        <!-- A. WHERE AM I? -->
+        <div class="white-info-card" style="border-radius: 14px; border: 1px solid #D7E2EE; padding: 1.25rem; box-shadow: 0 4px 14px rgba(35, 65, 100, 0.06);">
+            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
+                <span style="font-size: 1.25rem;">📍</span>
+                <h3 style="font-size: 1.05rem; font-weight: 800; color: #102A43; margin: 0;">{{ t('roadmap.pillar1_title') }}</h3>
+            </div>
+            <div style="font-size: 0.88rem; color: #294765; line-height: 1.5; margin-bottom: 0.75rem;">
+                {% if career_data and career_data.roadmap and career_data.roadmap.stages %}
+                    {% set cur_stage = career_data.roadmap.stages[active_stage - 1] if career_data.roadmap.stages|length >= active_stage else career_data.roadmap.stages[0] %}
+                    {{ t('roadmap.stage_label') }} <strong>{{ cur_stage.stage_number }}: {{ cur_stage.stage_title }}</strong>.
+                    <p style="font-size: 0.82rem; color: #526B84; margin-top: 0.25rem;">{{ cur_stage.what }}</p>
+                {% else %}
+                    {{ t('roadmap.stage_label') }} 1: Foundation Mastery.
+                {% endif %}
+            </div>
+            <div style="font-size: 0.82rem; color: #16B878; font-weight: 700;">
+                &check; {{ t('roadmap.verified_in_resume') }} {{ career_data.skill_profile.detected_skills|length if (career_data and career_data.skill_profile and career_data.skill_profile.detected_skills) else 'Core skills' }} {{ t('roadmap.detected_suffix') }}
+            </div>
+        </div>
+
+        <!-- B. WHAT AM I MISSING? -->
+        <div class="white-info-card" style="border-radius: 14px; border: 1px solid #D7E2EE; padding: 1.25rem; box-shadow: 0 4px 14px rgba(35, 65, 100, 0.06);">
+            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
+                <span style="font-size: 1.25rem;">⚠️</span>
+                <h3 style="font-size: 1.05rem; font-weight: 800; color: #102A43; margin: 0;">{{ t('roadmap.pillar2_title') }}</h3>
+            </div>
+            {% if career_data and career_data.skill_gaps %}
+            <div style="display: flex; flex-direction: column; gap: 0.4rem;">
+                {% for gap in career_data.skill_gaps[:3] %}
+                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; padding: 0.35rem 0.5rem; background: #F8FAFC; border-radius: 6px;">
+                    <span style="font-weight: 700; color: #102A43;">{{ gap.skill_name }}</span>
+                    <span style="font-size: 0.72rem; font-weight: 800; color: {% if gap.priority_tier == 'DO FIRST' %}#DC2626{% elif gap.priority_tier == 'DO NEXT' %}#D97706{% else %}#2563EB{% endif %}; background: {% if gap.priority_tier == 'DO FIRST' %}#FEE2E2{% elif gap.priority_tier == 'DO NEXT' %}#FEF3C7{% else %}#DBEAFE{% endif %}; padding: 0.15rem 0.45rem; border-radius: 4px;">
+                        {{ gap.priority_tier }}
+                    </span>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p style="font-size: 0.85rem; color: #526B84; margin: 0;">{{ t('roadmap.no_gaps') }}</p>
+            {% endif %}
+        </div>
+
+        <!-- C. WHAT SHOULD I DO TODAY? -->
+        <div class="white-info-card" style="border-radius: 14px; border: 1px solid #D7E2EE; padding: 1.25rem; box-shadow: 0 4px 14px rgba(35, 65, 100, 0.06); border-left: 4px solid #168CFF;">
+            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
+                <span style="font-size: 1.25rem;">🎯</span>
+                <h3 style="font-size: 1.05rem; font-weight: 800; color: #102A43; margin: 0;">{{ t('roadmap.pillar3_title') }}</h3>
+            </div>
+            {% if career_data and career_data.roadmap and career_data.roadmap.stages %}
+                {% set cur_stage = career_data.roadmap.stages[active_stage - 1] if career_data.roadmap.stages|length >= active_stage else career_data.roadmap.stages[0] %}
+                <p style="font-size: 0.88rem; font-weight: 700; color: #168CFF; margin: 0 0 0.35rem 0;">
+                    {{ cur_stage.stage_title }}
+                </p>
+                <p style="font-size: 0.82rem; color: #294765; margin: 0 0 0.85rem 0; line-height: 1.4;">
+                    {{ cur_stage.what }}
+                </p>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                    <a href="{{ url_for('study.study_hub_view') }}" class="btn-card-action" style="padding: 0.35rem 0.75rem; font-size: 0.78rem; font-weight: 700; background: linear-gradient(135deg, #7B4DFF, #A855F7); color: #fff; text-decoration: none; border-radius: 6px;">
+                        📖 {{ t('common.study') }}
+                    </a>
+                    <a href="{{ url_for('practice.practice_hub_view') }}" class="btn-card-action" style="padding: 0.35rem 0.75rem; font-size: 0.78rem; font-weight: 700; background: linear-gradient(135deg, #FF8A00, #FFB000); color: #fff; text-decoration: none; border-radius: 6px;">
+                        🧪 {{ t('common.practice') }}
+                    </a>
+                    <a href="{{ url_for('quiz.quiz_hub_view') }}" class="btn-card-action" style="padding: 0.35rem 0.75rem; font-size: 0.78rem; font-weight: 700; background: linear-gradient(135deg, #F43F8C, #EC4899); color: #fff; text-decoration: none; border-radius: 6px;">
+                        📝 {{ t('common.quiz') }}
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- 3. DETAILED PROGRESSION TIMELINE -->
+    <div style="margin-bottom: 1.5rem;">
+        <h2 style="font-size: 1.35rem; font-weight: 800; color: #102A43; margin-bottom: 0.35rem;">
+            {{ (career_data.roadmap.stages|length ~ '-Stage') if (career_data and career_data.roadmap and career_data.roadmap.stages) else '' }} {{ t('roadmap.structured_title') }}
+        </h2>
+        <p style="font-size: 0.88rem; color: #526B84; margin-bottom: 1.25rem;">
+            {{ t('roadmap.structured_subtitle') }}
+        </p>
+
+        <!-- STAGE JOURNEY OVERVIEW: status is read from the shared learning-progress layer -->
+        {% if shared_progress and shared_progress.stages %}
+        <div class="white-info-card" id="stage-journey-overview" style="border-radius: 16px; border: 1px solid #D7E2EE; padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 4px 16px rgba(35, 65, 100, 0.06);">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.9rem;">
+                <h3 style="font-size: 1.05rem; font-weight: 800; color: #102A43; margin: 0;">
+                    {{ t('roadmap.journey_title') }}
+                </h3>
+                <span style="font-size: 0.8rem; font-weight: 800; color: #075985; background: #EFF6FF; padding: 0.25rem 0.7rem; border-radius: 9999px;">
+                    {% if shared_progress.current_stage %}{{ t('roadmap.stage_of', stage=shared_progress.current_stage, total=shared_progress.total_stages) }}{% else %}{{ t('roadmap.not_started') }}{% endif %}
+                </span>
+            </div>
+            <ol style="list-style: none; display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0; padding: 0;" aria-label="Seven stage progress summary">
+                {% for sp in shared_progress.stages %}
+                {# The first stage that is not complete is the one the learner is on,
+                   even before any evidence exists for it, so it reads as Current. #}
+                {% set is_current = sp.status != 'completed' and sp.stage == shared_progress.current_stage %}
+                <li style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.8rem; border-radius: 9999px; border: 1px solid #D7E2EE; background: #FFFFFF; font-size: 0.8rem; font-weight: 700; {% if sp.status == 'completed' %}color: #15803D;{% elif is_current %}color: #075985; border-color: #168CFF;{% else %}color: #526B84;{% endif %}">
+                    <span aria-hidden="true">{% if sp.status == 'completed' %}✓{% elif is_current %}●{% else %}○{% endif %}</span>
+                    <span>{{ t('roadmap.stage_label') }} {{ sp.stage }}</span>
+                    <span style="font-weight: 600;">{% if sp.status == 'completed' %}{{ t('roadmap.stage_completed') }}{% elif is_current %}{{ t('roadmap.stage_current') }}{% else %}{{ t('roadmap.stage_upcoming') }}{% endif %}</span>
+                </li>
+                {% endfor %}
+            </ol>
+        </div>
+        {% endif %}
+
+        {% if career_data and career_data.roadmap and career_data.roadmap.stages %}
+        <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+            {% for stage in career_data.roadmap.stages %}
+            <div class="white-info-card" id="stage-card-{{ stage.stage_number }}" style="border-radius: 16px; border: 1px solid #D7E2EE; padding: 1.5rem; box-shadow: 0 4px 16px rgba(35, 65, 100, 0.06); {% if stage.status == 'in_progress' %}border-left: 5px solid #168CFF; background: #FFFFFF;{% elif stage.status == 'completed' %}border-left: 5px solid #16B878;{% else %}border-left: 5px solid #CBD5E1;{% endif %}">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.75rem;">
+                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                        <span style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; font-weight: 800; font-size: 0.95rem; {% if stage.status == 'completed' %}background: #DCFCE7; color: #16B878;{% elif stage.status == 'in_progress' %}background: #EFF6FF; color: #168CFF;{% else %}background: #F1F5F9; color: #64748B;{% endif %}">
+                            {{ stage.stage_number }}
+                        </span>
+                        <div>
+                            <h3 style="font-size: 1.15rem; font-weight: 800; color: #102A43; margin: 0;">
+                                {{ t('roadmap.stage_label') }} {{ stage.stage_number }}: {{ stage.stage_title }}
+                            </h3>
+                            <span style="font-size: 0.8rem; color: #526B84;">{{ stage.why }}</span>
+                        </div>
+                    </div>
+                    <span style="font-size: 0.75rem; font-weight: 800; padding: 0.25rem 0.65rem; border-radius: 9999px; {% if stage.status == 'completed' %}background: #DCFCE7; color: #16B878;{% elif stage.status == 'in_progress' %}background: #EFF6FF; color: #168CFF;{% else %}background: #F1F5F9; color: #64748B;{% endif %}">
+                        {% if stage.status == 'completed' %}&check; {{ t('roadmap.stage_completed') }}{% elif stage.status == 'in_progress' %}&bull; {{ t('common.in_progress') }}{% else %}{{ t('roadmap.stage_upcoming') }}{% endif %}
+                    </span>
+                </div>
+
+                <p style="font-size: 0.92rem; color: #294765; line-height: 1.5; margin: 0 0 1rem 0;">
+                    <strong>{{ t('roadmap.objective_label') }}</strong> {{ stage.what }}
+                </p>
+
+                <!-- Concepts to Learn & Connected Actions -->
+                {% if stage.learn %}
+                <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 1rem; margin-bottom: 1rem;">
+                    <span style="display: block; font-size: 0.78rem; font-weight: 800; color: #102A43; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.6rem;">
+                        {{ t('roadmap.required_concepts') }}
+                    </span>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.75rem;">
+                        {% for item in stage.learn %}
+                        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 0.75rem; display: flex; flex-direction: column; justify-content: space-between;">
+                            <div>
+                                <span style="font-size: 0.88rem; font-weight: 700; color: #102A43; display: block; margin-bottom: 0.25rem;">
+                                    {{ item }}
+                                </span>
+                                <span style="font-size: 0.75rem; color: #526B84; display: block; margin-bottom: 0.6rem;">
+                                    {{ t('roadmap.roadmap_topic') }}
+                                </span>
+                            </div>
+                            {% set target = resolve_roadmap_concept(stage, loop.index) %}
+                            <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
+                                <a href="{{ target.study_url }}" class="roadmap-direct-study-btn" style="font-size: 0.72rem; font-weight: 700; color: #5B21B6; background: #F3E8FF; padding: 0.2rem 0.5rem; border-radius: 4px; text-decoration: none;" title="Study {{ target.title }}">
+                                    {{ t('common.study') }} &rarr;
+                                </a>
+                                <a href="{{ target.practice_url }}" class="roadmap-direct-practice-btn" style="font-size: 0.72rem; font-weight: 700; color: #9A3412; background: #FFEDD5; padding: 0.2rem 0.5rem; border-radius: 4px; text-decoration: none;" title="Practice {{ target.title }}">
+                                    {{ t('common.practice') }} &rarr;
+                                </a>
+                                <a href="{{ target.quiz_url }}" class="roadmap-direct-quiz-btn" style="font-size: 0.72rem; font-weight: 700; color: #9D174D; background: #FCE7F3; padding: 0.2rem 0.5rem; border-radius: 4px; text-decoration: none;" title="Quiz {{ target.title }}">
+                                    {{ t('common.quiz') }} &rarr;
+                                </a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Project & Resume Evidence Proof -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0.85rem; font-size: 0.85rem;">
+                    {% if stage.build or stage.practice %}
+                    <div style="background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 8px; padding: 0.75rem;">
+                        <strong style="color: #B45309; display: block; margin-bottom: 0.25rem;">🛠️ {{ t('roadmap.project_milestone') }}</strong>
+                        <span style="color: #294765;">{{ stage.build or stage.practice }}</span>
+                    </div>
+                    {% endif %}
+                    {% if stage.resume_action or stage.resume_evidence %}
+                    <div style="background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 8px; padding: 0.75rem;">
+                        <strong style="color: #1E40AF; display: block; margin-bottom: 0.25rem;">📄 {{ t('roadmap.verified_proof') }}</strong>
+                        <span style="color: #294765;">{{ stage.resume_action or stage.resume_evidence }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Grounded Milestone Details: Gaps & Prerequisites -->
+                {% if stage.gaps_addressed or stage.prerequisites or stage.completion_condition %}
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.75rem; font-size: 0.82rem; margin-top: 0.75rem;">
+                    {% if stage.gaps_addressed %}
+                    <div style="background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 8px; padding: 0.65rem 0.75rem;">
+                        <strong style="color: #166534; display: block; margin-bottom: 0.2rem;">🎯 {{ t('roadmap.gaps_addressed') }}</strong>
+                        <span style="color: #14532D;">{{ stage.gaps_addressed|join(', ') }}</span>
+                    </div>
+                    {% endif %}
+                    {% if stage.prerequisites %}
+                    <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 0.65rem 0.75rem;">
+                        <strong style="color: #475569; display: block; margin-bottom: 0.2rem;">📋 {{ t('roadmap.prerequisites') }}</strong>
+                        <span style="color: #334155;">{{ stage.prerequisites|join(', ') }}</span>
+                    </div>
+                    {% endif %}
+                    {% if stage.completion_condition %}
+                    <div style="background: #F5F3FF; border: 1px solid #DDD6FE; border-radius: 8px; padding: 0.65rem 0.75rem;">
+                        <strong style="color: #5B21B6; display: block; margin-bottom: 0.2rem;">✅ {{ t('roadmap.completion_condition') }}</strong>
+                        <span style="color: #4C1D95;">{{ stage.completion_condition }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    {% endif %}
+
+    <!-- MODAL: CHANGE TARGET ROLE (20 ROLE FAMILIES) -->
+    <div id="modalChangeTargetRole" style="display: none; position: fixed; inset: 0; background: rgba(7, 27, 58, 0.65); backdrop-filter: blur(4px); z-index: 9999; justify-content: center; align-items: center; padding: 1rem;">
+        <div style="background: #FFFFFF; border-radius: 16px; border: 1px solid #D7E2EE; width: 100%; max-width: 520px; box-shadow: 0 16px 36px rgba(0, 0, 0, 0.2); overflow: hidden;">
+            <div style="background: #0E2552; padding: 1.25rem 1.5rem; display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; align-items: center; gap: 0.6rem;">
+                    <span style="font-size: 1.2rem;">🎯</span>
+                    <h3 style="color: #FFFFFF; font-size: 1.15rem; font-weight: 800; margin: 0;">{{ t('career.modal_title') }}</h3>
+                </div>
+                <button type="button" onclick="document.getElementById('modalChangeTargetRole').style.display='none'" style="background: none; border: none; color: #FFFFFF; font-size: 1.4rem; cursor: pointer; line-height: 1;">&times;</button>
+            </div>
+            <form action="{{ url_for('set_target_role') }}" method="POST" style="padding: 1.5rem;">
+                <input type="hidden" name="submission_id" value="{{ submission.id if submission else '' }}">
+                <p style="font-size: 0.9rem; color: #294765; margin: 0 0 1.25rem 0; line-height: 1.5;">
+                    {{ t('career.modal_desc') }}
+                </p>
+                <div style="margin-bottom: 1.25rem;">
+                    <label for="selectTargetRole" style="display: block; font-size: 0.85rem; font-weight: 700; color: #102A43; margin-bottom: 0.4rem;">
+                        {{ t('career.modal_select_label') }}
+                    </label>
+                    <select id="selectTargetRole" name="target_role" onchange="if(this.value==='custom'){document.getElementById('customRoleInput').style.display='block';}else{document.getElementById('customRoleInput').style.display='none';}" style="width: 100%; padding: 0.65rem 0.85rem; border-radius: 8px; border: 1px solid #CBD5E1; font-size: 0.92rem; color: #102A43; background: #F8FAFC;">
+                        <option value="Software Engineer" {% if submission and submission.target_role == 'Software Engineer' %}selected{% endif %}>1. Software Engineer / Developer</option>
+                        <option value="Full Stack Developer" {% if submission and submission.target_role == 'Full Stack Developer' %}selected{% endif %}>2. Full Stack Developer</option>
+                        <option value="Frontend Developer" {% if submission and submission.target_role == 'Frontend Developer' %}selected{% endif %}>3. Frontend Developer</option>
+                        <option value="Backend Developer" {% if submission and submission.target_role == 'Backend Developer' %}selected{% endif %}>4. Backend Developer</option>
+                        <option value="Mobile App Developer" {% if submission and submission.target_role == 'Mobile App Developer' %}selected{% endif %}>5. Mobile App Developer (iOS / Android)</option>
+                        <option value="Data Analyst" {% if submission and submission.target_role == 'Data Analyst' %}selected{% endif %}>6. Data Analyst / BI Analyst</option>
+                        <option value="Data Scientist" {% if submission and submission.target_role == 'Data Scientist' %}selected{% endif %}>7. Data Scientist</option>
+                        <option value="Machine Learning Engineer" {% if submission and submission.target_role == 'Machine Learning Engineer' %}selected{% endif %}>8. Machine Learning Engineer (MLOps)</option>
+                        <option value="AI Engineer" {% if submission and submission.target_role == 'AI Engineer' %}selected{% endif %}>9. AI / Generative AI Engineer (LLMs / RAG)</option>
+                        <option value="Data Engineer" {% if submission and submission.target_role == 'Data Engineer' %}selected{% endif %}>10. Data Engineer (Pipelines / Big Data)</option>
+                        <option value="DevOps Engineer" {% if submission and submission.target_role == 'DevOps Engineer' %}selected{% endif %}>11. DevOps Engineer (CI/CD / K8s)</option>
+                        <option value="Cloud Engineer" {% if submission and submission.target_role == 'Cloud Engineer' %}selected{% endif %}>12. Cloud Engineer (AWS / Azure)</option>
+                        <option value="Cybersecurity Analyst" {% if submission and submission.target_role == 'Cybersecurity Analyst' %}selected{% endif %}>13. Cybersecurity Analyst / Security Engineer</option>
+                        <option value="QA Engineer" {% if submission and submission.target_role == 'QA Engineer' %}selected{% endif %}>14. QA / Software Test Engineer (SDET)</option>
+                        <option value="Database Administrator" {% if submission and submission.target_role == 'Database Administrator' %}selected{% endif %}>15. Database Developer / Administrator (DBA)</option>
+                        <option value="UI UX Designer" {% if submission and submission.target_role == 'UI UX Designer' %}selected{% endif %}>16. UI/UX Designer / Product Designer</option>
+                        <option value="Business Analyst" {% if submission and submission.target_role == 'Business Analyst' %}selected{% endif %}>17. Business Analyst / Systems Analyst</option>
+                        <option value="Product Manager" {% if submission and submission.target_role == 'Product Manager' %}selected{% endif %}>18. Product / Technical Product Manager</option>
+                        <option value="Embedded Engineer" {% if submission and submission.target_role == 'Embedded Engineer' %}selected{% endif %}>19. Embedded / IoT Engineer (Firmware)</option>
+                        <option value="Network Engineer" {% if submission and submission.target_role == 'Network Engineer' %}selected{% endif %}>20. Network Engineer / Systems Administrator</option>
+                        <option value="custom">Other / Custom Title...</option>
+                    </select>
+                </div>
+                <div id="customRoleInput" style="display: none; margin-bottom: 1.25rem;">
+                    <label for="inputCustomRole" style="display: block; font-size: 0.85rem; font-weight: 700; color: #102A43; margin-bottom: 0.4rem;">
+                        {{ t('career.modal_custom_label') }}
+                    </label>
+                    <input type="text" id="inputCustomRole" oninput="document.getElementById('selectTargetRole').value=this.value;" placeholder="e.g. Distributed Systems Engineer" style="width: 100%; padding: 0.65rem 0.85rem; border-radius: 8px; border: 1px solid #CBD5E1; font-size: 0.92rem; color: #102A43; box-sizing: border-box;">
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+                    <button type="button" onclick="document.getElementById('modalChangeTargetRole').style.display='none'" class="btn-card-action" style="padding: 0.6rem 1.1rem; font-size: 0.88rem; font-weight: 700; background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1; border-radius: 8px; cursor: pointer;">
+                        {{ t('career.modal_btn_cancel') }}
+                    </button>
+                    <button type="submit" class="btn-card-action" style="padding: 0.6rem 1.35rem; font-size: 0.88rem; font-weight: 700; background: linear-gradient(135deg, #168CFF, #315CF5); color: #FFFFFF; border: none; border-radius: 8px; cursor: pointer; box-shadow: 0 3px 8px rgba(22, 140, 255, 0.25);">
+                        {{ t('roadmap.modal_btn_update') }} &rarr;
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

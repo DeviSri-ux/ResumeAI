@@ -1,0 +1,712 @@
+{% extends "base.html" %}
+
+{% block title %}{{ topic.title }} - ResumeAI Study Center{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/study.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="study-topic-layout">
+
+    <input type="hidden" id="currentTopicId" value="{{ topic.id }}">
+
+    <!-- TOP CONTEXTUAL NAV (BACK + SEARCH) -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.75rem;">
+        <a href="{{ url_for('study.course_detail_view', course_id=topic.course_id) }}" class="back-link" style="display: inline-flex; align-items: center; gap: 0.5rem; color: #0369A1; text-decoration: none; font-size: 0.92rem; font-weight: 700;">
+            <i class="fas fa-arrow-left"></i> &larr; {{ t('study.back_to_course') }} {{ topic.course_title }}
+        </a>
+        <div style="display: flex; gap: 0.6rem; align-items: center;">
+            <a href="{{ url_for('study.study_hub_view') }}" style="color: #526B84; font-size: 0.85rem; text-decoration: none; font-weight: 600;">
+                {{ t('nav.study_center') }}
+            </a>
+            <button type="button" onclick="document.getElementById('navGlobalSearchTrigger')?.click()" class="btn-card-action" style="padding: 0.4rem 0.85rem; font-size: 0.85rem; font-weight: 700; background: #FFFFFF; color: #102A43; border: 1px solid #D7E2EE; border-radius: 8px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.04);">
+                🔍 {{ t('study.search_ctrl_k') }}
+            </button>
+        </div>
+    </div>
+
+    <!-- Breadcrumb Navigation -->
+    <nav class="study-breadcrumb" aria-label="Breadcrumb">
+        <a href="{{ url_for('study.study_hub_view') }}"><i class="fas fa-home"></i> {{ t('nav.study_center') }}</a>
+        <span>&rsaquo;</span>
+        <a href="{{ url_for('study.course_detail_view', course_id=topic.course_id) }}">{{ topic.course_title }}</a>
+        <span>&rsaquo;</span>
+        <span style="color: #526B84; font-weight: 500;">{{ topic.subject_title }}</span>
+        <span>&rsaquo;</span>
+        <span style="color: #102A43; font-weight: 700;">{{ topic.title }}</span>
+    </nav>
+
+    <!-- Topic Header Card -->
+    <header class="study-topic-header">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap;">
+            <div>
+                <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.75rem;">
+                    <span class="study-category-badge">{{ topic.course_category }}</span>
+                    <span class="study-category-badge" style="background: rgba(129, 140, 248, 0.15); color: #3730A3; border-color: rgba(129, 140, 248, 0.3);">
+                        {{ topic.difficulty }}
+                    </span>
+                    <span id="topicStatusBadge" class="study-category-badge" style="{% if topic.user_progress and topic.user_progress.status == 'completed' %}background: rgba(52, 211, 153, 0.15); color: #047857; border-color: rgba(52, 211, 153, 0.3);{% else %}background: rgba(251, 191, 36, 0.15); color: #B45309; border-color: rgba(251, 191, 36, 0.3);{% endif %}">
+                        {% if topic.user_progress and topic.user_progress.status == 'completed' %}
+                            {{ t('study.topic_mastered') }}
+                        {% elif topic.user_progress and topic.user_progress.status == 'in_progress' %}
+                            {{ t('common.in_progress') }}
+                        {% else %}
+                            {{ t('common.not_started') }}
+                        {% endif %}
+                    </span>
+                </div>
+                <h1 class="study-topic-title">{{ topic.title }}</h1>
+                <p style="font-size: 1.05rem; color: #526B84; line-height: 1.55; margin: 0;">
+                    {{ topic.summary }}
+                </p>
+            </div>
+        </div>
+
+        <div class="study-topic-meta-bar" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div style="display: flex; gap: 1.5rem; flex-wrap: wrap;">
+                <span><i class="fas fa-clock"></i> {{ t('study.est_study_time') }} {{ topic.est_minutes }} {{ t('common.min') }}</span>
+                <span><i class="fas fa-layer-group"></i> {{ t('study.module_label') }} {{ topic.module_title }}</span>
+                <span><i class="fas fa-book"></i> {{ t('study.subject_label') }} {{ topic.subject_title }}</span>
+            </div>
+            <div>
+                <a href="{{ url_for('quiz.quiz_hub_view') }}#topicSection" class="study-btn study-btn-sm study-btn-secondary" style="border-color: rgba(168, 85, 247, 0.4); color: #6B21A8;">
+                    <i class="fas fa-brain"></i> {{ t('study.take_topic_quiz') }} &rarr;
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 10. ADAPTIVE EXPLANATION CONTROLLER -->
+    <section class="study-level-controller" aria-label="Adaptive Explanation Controls">
+        <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+            <div class="study-level-label">
+                <i class="fas fa-sliders-h" style="color: #38bdf8;"></i> {{ t('study.explanation_level') }}
+            </div>
+            <div class="study-level-buttons" role="radiogroup">
+                <button type="button" class="study-level-btn {% if current_level == 'beginner' %}active{% endif %}" data-level="beginner">
+                    {{ t('study.level_beginner') }}
+                </button>
+                <button type="button" class="study-level-btn {% if current_level == 'intermediate' %}active{% endif %}" data-level="intermediate">
+                    {{ t('study.level_intermediate') }}
+                </button>
+                <button type="button" class="study-level-btn {% if current_level == 'advanced' %}active{% endif %}" data-level="advanced">
+                    {{ t('study.level_advanced') }}
+                </button>
+            </div>
+        </div>
+
+        <!-- Functional behavior triggers with real actions -->
+        <div class="study-adaptive-triggers">
+            <button type="button" class="study-trigger-btn" id="btnExplainSimpler" title="Switch to simpler explanation with analogy">
+                <i class="fas fa-compress-alt"></i> {{ t('study.explain_simpler') }}
+            </button>
+            <button type="button" class="study-trigger-btn" id="btnShowExample" title="Jump to worked example">
+                <i class="fas fa-lightbulb"></i> {{ t('study.show_example') }}
+            </button>
+            <button type="button" class="study-trigger-btn" id="btnExplainDeeper" title="Switch to advanced deep dive">
+                <i class="fas fa-expand-alt"></i> {{ t('study.explain_deeper') }}
+            </button>
+            <button type="button" class="study-trigger-btn" id="btnGiveHint" title="Reveal hint for practical exercise">
+                <i class="fas fa-key"></i> {{ t('study.give_hint') }}
+            </button>
+        </div>
+    </section>
+
+    <!-- 1. WHAT IS THIS? -->
+    <section class="study-section-card" id="sectionWhatIsIt">
+        <h2 class="study-section-heading">
+            <span class="study-section-num">1</span> {{ t('study.sec1_what_is_it') }}
+        </h2>
+        <div class="study-body-text">
+            {{ topic.content.what_is_it }}
+        </div>
+    </section>
+
+    <!-- 2. WHY DOES IT MATTER? -->
+    <section class="study-section-card" id="sectionWhyItMatters">
+        <h2 class="study-section-heading">
+            <span class="study-section-num">2</span> {{ t('study.sec2_why_matters') }}
+        </h2>
+        <div class="study-body-text">
+            {{ topic.content.why_it_matters }}
+        </div>
+    </section>
+
+    <!-- 3. PROGRESSIVE EXPLANATION (ADAPTS TO SELECTED LEVEL) -->
+    <section class="study-section-card" id="sectionExplanation">
+        <h2 class="study-section-heading">
+            <span class="study-section-num">3</span> {{ t('study.sec3_explanation') }}
+        </h2>
+
+        <!-- Beginner Container -->
+        <div class="study-level-content" data-level="beginner" style="display: {% if current_level == 'beginner' %}block{% else %}none{% endif %};">
+            <div style="display: inline-block; font-size: 0.75rem; font-weight: 700; color: #047857; background: rgba(52,211,153,0.12); padding: 0.2rem 0.6rem; border-radius: 4px; margin-bottom: 0.75rem;">
+                LEVEL: BEGINNER &bull; SIMPLE CONCEPTS & ANALOGIES
+            </div>
+            {% if topic.content.explanations.beginner.summary %}
+            <p style="font-size: 1.05rem; font-weight: 600; color: #102A43; margin-bottom: 1rem;">
+                {{ topic.content.explanations.beginner.summary }}
+            </p>
+            {% endif %}
+            <div class="study-body-text">
+                {{ topic.content.explanations.beginner.explanation }}
+            </div>
+            {% if topic.content.explanations.beginner.analogy %}
+            <div class="study-analogy-box">
+                <strong><i class="fas fa-lightbulb"></i> Real-World Analogy:</strong><br>
+                {{ topic.content.explanations.beginner.analogy }}
+            </div>
+            {% endif %}
+            {% if topic.content.explanations.beginner.example_code_or_text %}
+            <div class="study-code-snippet">{{ topic.content.explanations.beginner.example_code_or_text }}</div>
+            {% endif %}
+        </div>
+
+        <!-- Intermediate Container -->
+        <div class="study-level-content" data-level="intermediate" style="display: {% if current_level == 'intermediate' %}block{% else %}none{% endif %};">
+            <div style="display: inline-block; font-size: 0.75rem; font-weight: 700; color: #0369A1; background: rgba(56,189,248,0.12); padding: 0.2rem 0.6rem; border-radius: 4px; margin-bottom: 0.75rem;">
+                LEVEL: INTERMEDIATE &bull; TECHNICAL SPECIFICATION & PATTERNS
+            </div>
+            {% if topic.content.explanations.intermediate.summary %}
+            <p style="font-size: 1.05rem; font-weight: 600; color: #102A43; margin-bottom: 1rem;">
+                {{ topic.content.explanations.intermediate.summary }}
+            </p>
+            {% endif %}
+            <div class="study-body-text">
+                {{ topic.content.explanations.intermediate.explanation }}
+            </div>
+            {% if topic.content.explanations.intermediate.analogy %}
+            <div class="study-analogy-box">
+                <strong><i class="fas fa-lightbulb"></i> Conceptual Model:</strong><br>
+                {{ topic.content.explanations.intermediate.analogy }}
+            </div>
+            {% endif %}
+            {% if topic.content.explanations.intermediate.example_code_or_text %}
+            <div class="study-code-snippet">{{ topic.content.explanations.intermediate.example_code_or_text }}</div>
+            {% endif %}
+        </div>
+
+        <!-- Advanced Container -->
+        <div class="study-level-content" data-level="advanced" style="display: {% if current_level == 'advanced' %}block{% else %}none{% endif %};">
+            <div style="display: inline-block; font-size: 0.75rem; font-weight: 700; color: #6B21A8; background: rgba(192,132,252,0.12); padding: 0.2rem 0.6rem; border-radius: 4px; margin-bottom: 0.75rem;">
+                LEVEL: ADVANCED &bull; ALGORITHMIC COMPLEXITY & SYSTEM ARCHITECTURE
+            </div>
+            {% if topic.content.explanations.advanced.summary %}
+            <p style="font-size: 1.05rem; font-weight: 600; color: #102A43; margin-bottom: 1rem;">
+                {{ topic.content.explanations.advanced.summary }}
+            </p>
+            {% endif %}
+            <div class="study-body-text">
+                {{ topic.content.explanations.advanced.explanation }}
+            </div>
+            {% if topic.content.explanations.advanced.analogy %}
+            <div class="study-analogy-box">
+                <strong><i class="fas fa-microchip"></i> System Analogy:</strong><br>
+                {{ topic.content.explanations.advanced.analogy }}
+            </div>
+            {% endif %}
+            {% if topic.content.explanations.advanced.example_code_or_text %}
+            <div class="study-code-snippet">{{ topic.content.explanations.advanced.example_code_or_text }}</div>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- 4. VISUAL LEARNING ARTIFACT -->
+    {% if topic.visual_data %}
+    <section class="study-section-card" id="sectionVisual">
+        <h2 class="study-section-heading">
+            <span class="study-section-num">4</span> {{ t('study.sec4_visual') }}
+        </h2>
+        <div class="study-visual-container">
+            <div class="study-visual-title">
+                <i class="fas fa-project-diagram"></i> {{ topic.content.visual_component.title or 'Concept Diagram' }}
+            </div>
+            <p style="font-size: 0.85rem; color: #526B84; margin: 0 0 1rem;">
+                {{ topic.content.visual_component.description }}
+            </p>
+            <div class="study-visual-canvas">{{ topic.visual_data }}</div>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- 5. WORKED STEP-BY-STEP EXAMPLE -->
+    {% if topic.content.worked_example %}
+    <section class="study-section-card" id="sectionWorkedExample">
+        <h2 class="study-section-heading">
+            <span class="study-section-num">5</span> {{ t('study.sec5_worked_example') }}
+        </h2>
+        <div style="background: rgba(5, 20, 43, 0.85); border: 1px solid rgba(255, 255, 255, 0.1); border-left: 4px solid #00D2FF; padding: 1.1rem 1.35rem; border-radius: 12px; margin-bottom: 1.25rem; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22), inset 0 1px 1px rgba(255, 255, 255, 0.08);">
+            <strong style="color: #0E7490; font-weight: 800; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 0.35rem;">Problem Statement:</strong>
+            <span style="color: #FFFFFF; font-size: 0.95rem; line-height: 1.55;">{{ topic.content.worked_example.problem }}</span>
+        </div>
+        <div class="study-step-flow">
+            {% for step in topic.content.worked_example.steps %}
+            <div class="study-step-item">
+                {{ step }}
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- 6. TRY IT YOURSELF (PRACTICE) -->
+    {% if topic.content.try_it_yourself %}
+    <section class="study-section-card" id="sectionTryItYourself">
+        <h2 class="study-section-heading">
+            <span class="study-section-num">6</span> {{ t('study.sec6_try_it') }}
+        </h2>
+        <div class="study-try-box">
+            <div class="study-try-header">
+                <i class="fas fa-dumbbell"></i> {{ t('study.practice_prompt') }}
+            </div>
+            <p style="font-size: 1rem; color: #ffffff; line-height: 1.6; margin: 0 0 1rem;">
+                {{ topic.content.try_it_yourself.prompt }}
+            </p>
+
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                <button type="button" class="study-btn study-btn-sm study-btn-secondary" id="btnToggleHint">
+                    💡 {{ t('study.need_hint') }}
+                </button>
+                <button type="button" class="study-btn study-btn-sm study-btn-primary" id="btnToggleSolution">
+                    {{ t('study.check_solution') }}
+                </button>
+            </div>
+
+            <!-- Hint Drawer -->
+            <div id="tryHintDrawer" class="study-hint-drawer">
+                <strong><i class="fas fa-key"></i> {{ t('study.hint_label') }}</strong> {{ topic.content.try_it_yourself.hint }}
+            </div>
+
+            <!-- Solution Drawer -->
+            <div id="trySolutionDrawer" class="study-hint-drawer" style="border-left-color: #047857;">
+                <strong style="color: #047857;"><i class="fas fa-check-circle"></i> {{ t('study.solution_label') }}</strong><br>
+                {{ topic.content.try_it_yourself.solution }}
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- 6.5 MULTILINGUAL AI LEARNING ASSISTANT -->
+    <section class="study-section-card" id="sectionMultilingualAI" style="border: 1px solid #D7E2EE; border-top: 4px solid #168CFF; background: #FFFFFF; border-radius: 16px; padding: 1.75rem; box-shadow: 0 4px 14px rgba(35, 65, 100, 0.05); margin-bottom: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem;">
+            <div>
+                <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
+                    <span style="font-size: 1.25rem;">🌐</span>
+                    <h2 class="study-section-heading" style="margin: 0; font-size: 1.35rem;">{{ t('learning.ai_assistant_title') }}</h2>
+                </div>
+                <p style="font-size: 0.92rem; color: #526B84; margin: 0; line-height: 1.5; max-width: 680px;">
+                    {{ t('learning.ai_assistant_desc') }}
+                </p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                <span style="display: inline-flex; align-items: center; gap: 0.4rem; background: #F1F5F9; border: 1px solid #CBD5E1; padding: 0.4rem 0.8rem; border-radius: 9999px; font-weight: 700; font-size: 0.85rem; color: #102A43;">
+                    <span>{{ current_learning_language.flag if current_learning_language else '🇺🇸' }}</span>
+                    <span>{{ current_learning_language.native_name if current_learning_language else 'English' }}</span>
+                </span>
+                <button type="button" onclick="openLearningMediumModal()" class="study-btn study-btn-sm study-btn-secondary" style="font-size: 0.82rem; font-weight: 700;">
+                    {{ t('learning.change_medium') }} &rarr;
+                </button>
+            </div>
+        </div>
+
+        <!-- Assistant Mode Triggers -->
+        <div style="display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 1.25rem;">
+            <button type="button" class="study-btn study-btn-sm study-btn-primary" id="btnAiExplain" onclick="triggerAiTeaching('explain')">
+                💡 {{ t('learning.btn_explain') }}
+            </button>
+            <button type="button" class="study-btn study-btn-sm study-btn-secondary" id="btnAiPractice" onclick="triggerAiTeaching('practice')">
+                🧪 {{ t('learning.btn_practice') }}
+            </button>
+            <button type="button" class="study-btn study-btn-sm study-btn-secondary" id="btnAiHint" onclick="triggerAiTeaching('hint')">
+                🔑 {{ t('learning.btn_hint') }}
+            </button>
+        </div>
+
+        <!-- Interactive Question / Tutor Ask Box -->
+        <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 1rem; margin-bottom: 1.25rem;">
+            <label for="aiTutorQueryInput" style="display: block; font-size: 0.82rem; font-weight: 700; color: #334155; margin-bottom: 0.4rem;">
+                {{ t('learning.ask_tutor_label') }}
+            </label>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <input type="text" id="aiTutorQueryInput" placeholder="{{ t('learning.ask_tutor_placeholder') }}" style="flex: 1; min-width: 240px; padding: 0.6rem 0.9rem; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 0.9rem; outline: none;" onkeydown="if(event.key==='Enter') triggerAiTeaching('tutor')">
+                <button type="button" class="study-btn study-btn-primary study-btn-sm" onclick="triggerAiTeaching('tutor')" style="white-space: nowrap;">
+                    {{ t('learning.btn_ask_tutor') }} &rarr;
+                </button>
+            </div>
+        </div>
+
+        <!-- Dynamic Output Container (Initially Hidden) -->
+        <div id="aiTeachingResultContainer" style="display: none; background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 12px; padding: 1.25rem; box-shadow: 0 2px 10px rgba(0,0,0,0.04);">
+            <div id="aiTeachingLoading" style="display: none; text-align: center; padding: 2rem 1rem; color: #0284C7; font-weight: 600;">
+                <i class="fas fa-spinner fa-spin" style="margin-right: 0.5rem;"></i>
+                {{ t('learning.loading_text') }}
+            </div>
+            <div id="aiTeachingContent"></div>
+        </div>
+    </section>
+
+    <!-- 7. KEY POINTS -->
+    {% if topic.content.key_takeaways or topic.content.key_points or topic.key_points %}
+    <section class="study-section-card" id="sectionKeyPoints">
+        <h2 class="study-section-heading">
+            <span class="study-section-num">7</span> {{ t('study.sec7_takeaways') }}
+        </h2>
+        <ul class="study-takeaways-list">
+            {% set pts = topic.content.key_takeaways or topic.content.key_points or topic.key_points %}
+            {% for pt in pts %}
+            <li class="study-takeaway-item">
+                <span class="study-takeaway-bullet">&#10003;</span>
+                <span>{{ pt }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+
+    <!-- 8. TOPIC KNOWLEDGE CHECK (3-5 TARGETED QUESTIONS) -->
+    {% if topic.knowledge_checks %}
+    <section class="study-section-card" id="sectionKnowledgeCheck">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.5rem;">
+            <h2 class="study-section-heading" style="margin: 0;">
+                <span class="study-section-num">8</span> {{ t('study.sec8_knowledge_check') }}
+            </h2>
+            <span style="font-size: 0.82rem; color: #405B78; font-weight: 600;">
+                {{ topic.knowledge_checks|length }} {{ t('study.kc_subtext') }}
+            </span>
+        </div>
+        <p style="font-size: 0.92rem; color: #405B78; margin: 0 0 1.5rem;">
+            {{ t('study.kc_desc') }}
+        </p>
+
+        <!-- Result Summary Banner (Initially Hidden) -->
+        <div id="kcResultBanner" class="study-try-box" style="display: none; border-color: #0369A1; margin-bottom: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                <div>
+                    <div id="kcResultTitle" style="font-size: 1.2rem; font-weight: 700; color: #047857;">{{ t('study.kc_concept_understood') }}</div>
+                    <div id="kcResultDesc" style="font-size: 0.9rem; color: #405B76; margin-top: 0.25rem;"></div>
+                </div>
+                <div style="font-size: 1.8rem; font-weight: 800; color: #0369A1;" id="kcResultScore"></div>
+            </div>
+        </div>
+
+        <form id="kcForm">
+            {% for kc in topic.knowledge_checks %}
+            <div class="study-kc-question-card" data-question-id="{{ kc.id }}">
+                <div class="study-kc-q-header">
+                    <span class="study-kc-q-num">Q{{ loop.index }}</span>
+                    <span>{{ kc.question }}</span>
+                </div>
+
+                <div class="study-kc-options-list">
+                    {% for opt in kc.options %}
+                    <label class="study-kc-option-label">
+                        <input type="radio" name="ans_{{ kc.id }}" value="{{ loop.index0 }}">
+                        <span>{{ opt }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+
+                <div class="study-kc-feedback-box"></div>
+            </div>
+            {% endfor %}
+
+            <div style="margin-top: 1.5rem; display: flex; justify-content: flex-end;">
+                <button type="button" class="study-btn study-btn-primary" id="btnSubmitKnowledgeCheck">
+                    {{ t('study.check_answers') }} &rarr;
+                </button>
+            </div>
+        </form>
+    </section>
+    {% endif %}
+
+    <!-- 9. TOPIC MASTERY METER -->
+    <section class="study-mastery-widget" id="sectionMastery">
+        <div class="study-mastery-header">
+            <div>
+                <div style="font-size: 0.78rem; font-weight: 700; color: #0369A1; text-transform: uppercase; letter-spacing: 0.05em;">
+                    {{ t('study.sec9_mastery_model') }}
+                </div>
+                <div class="study-mastery-title">{{ t('study.mastery_score') }}</div>
+            </div>
+            <div class="study-mastery-pct" id="masteryPercentageText">
+                {{ topic.user_progress.mastery_percentage if topic.user_progress else 0.0 }}%
+            </div>
+        </div>
+
+        <div class="study-mastery-bar-wrap">
+            <div class="study-mastery-bar-fill" id="masteryBarFill" style="width: {{ topic.user_progress.mastery_percentage if topic.user_progress else 0 }}%;"></div>
+        </div>
+
+        <div class="study-mastery-breakdown">
+            <div>
+                <div class="study-breakdown-val" id="scoreUnderstanding">
+                    {{ topic.user_progress.understanding_score if topic.user_progress else 0.0 }}%
+                </div>
+                <div class="study-breakdown-lbl">{{ t('study.weight_understanding') }}</div>
+            </div>
+            <div>
+                <div class="study-breakdown-val" id="scorePractice">
+                    {{ topic.user_progress.practice_score if topic.user_progress else 0.0 }}%
+                </div>
+                <div class="study-breakdown-lbl">{{ t('study.weight_practice') }}</div>
+            </div>
+            <div>
+                <div class="study-breakdown-val" id="scoreCheck">
+                    {{ topic.user_progress.check_score if topic.user_progress else 0.0 }}%
+                </div>
+                <div class="study-breakdown-lbl">{{ t('study.weight_kc') }}</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 10. STUDENT PERSONAL STUDY NOTES -->
+    <section class="study-notes-container" id="sectionNotes">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <h2 style="font-size: 1.15rem; font-weight: 700; color: #102A43; margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fas fa-edit" style="color: #38bdf8;"></i> {{ t('study.sec10_notes') }}
+            </h2>
+            <span id="studyNotesStatus" class="study-notes-status"></span>
+        </div>
+        <p style="font-size: 0.85rem; color: #405B78; margin: 0 0 1rem;">
+            {{ t('study.notes_desc') }}
+        </p>
+        <textarea id="studyNotesTextarea" class="study-notes-textarea" placeholder="{{ t('study.notes_placeholder') }}">{{ topic.user_note }}</textarea>
+        <div class="study-notes-footer">
+            <span style="font-size: 0.78rem; color: #64748b;">{{ t('study.notes_autosave') }}</span>
+            <button type="button" class="study-btn study-btn-sm study-btn-secondary" id="btnSaveStudyNotes">
+                {{ t('study.save_notes_btn') }}
+            </button>
+        </div>
+    </section>
+
+    <!-- CONNECTED LEARNING ENGINE: NEXT ACTIONS (WHITE CARDS) -->
+    <section class="study-section-card" id="sectionConnectedNextActions" style="border: 1px solid #D7E2EE; border-left: 4px solid #168CFF; background: #FFFFFF; border-radius: 16px; padding: 1.75rem; box-shadow: 0 4px 14px rgba(35, 65, 100, 0.05); margin-bottom: 2rem;">
+        <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem;">
+            <div style="width: 40px; height: 40px; border-radius: 8px; background: #EFF6FF; display: flex; align-items: center; justify-content: center; color: #075985; font-size: 1.2rem;">
+                <i class="fas fa-route"></i>
+            </div>
+            <div>
+                <h3 style="font-size: 1.25rem; font-weight: 800; color: #102A43; margin: 0 0 0.25rem 0;">{{ t('study.connected_next_actions') }}</h3>
+                <p style="font-size: 0.88rem; color: #294765; margin: 0;">{{ t('study.connected_next_actions_desc') }}</p>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;">
+            <a href="/practice/topic/{{ topic.slug }}" class="study-btn" id="btnNextActionPractice" style="background: #F0FDF4; border: 1px solid #BBF7D0; color: #166534; padding: 1.25rem; border-radius: 12px; display: flex; flex-direction: column; align-items: flex-start; text-decoration: none; transition: all 0.2s;">
+                <span style="font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #15803D; margin-bottom: 0.4rem;">
+                    {{ t('study.step1_practice') }}
+                </span>
+                <span style="font-size: 1.05rem; font-weight: 800; color: #102A43; margin-bottom: 0.4rem;">
+                    {{ t('study.step1_practice_title') }} &rarr;
+                </span>
+                <span style="font-size: 0.82rem; color: #294765; line-height: 1.45;">
+                    {{ t('study.step1_practice_desc') }}
+                </span>
+            </a>
+
+            <a href="/quiz/topic/{{ topic.slug }}" class="study-btn" id="btnNextActionQuiz" style="background: #FDF2F8; border: 1px solid #FBCFE8; color: #9F1239; padding: 1.25rem; border-radius: 12px; display: flex; flex-direction: column; align-items: flex-start; text-decoration: none; transition: all 0.2s;">
+                <span style="font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #BE185D; margin-bottom: 0.4rem;">
+                    {{ t('study.step2_quiz') }}
+                </span>
+                <span style="font-size: 1.05rem; font-weight: 800; color: #102A43; margin-bottom: 0.4rem;">
+                    {{ t('study.step2_quiz_title') }} &rarr;
+                </span>
+                <span style="font-size: 0.82rem; color: #294765; line-height: 1.45;">
+                    {{ t('study.step2_quiz_desc') }}
+                </span>
+            </a>
+
+            <a href="{{ url_for('roadmap_view') }}" class="study-btn" id="btnNextActionExplore" style="background: #F8FAFC; border: 1px solid #E2E8F0; color: #102A43; padding: 1.25rem; border-radius: 12px; display: flex; flex-direction: column; align-items: flex-start; text-decoration: none; transition: all 0.2s;">
+                <span style="font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #64748B; margin-bottom: 0.4rem;">
+                    {{ t('study.step3_roadmap') }}
+                </span>
+                <span style="font-size: 1.05rem; font-weight: 800; color: #102A43; margin-bottom: 0.4rem;">
+                    {{ t('study.step3_roadmap_title') }} &rarr;
+                </span>
+                <span style="font-size: 0.82rem; color: #526B84; line-height: 1.45;">
+                    {{ t('study.step3_roadmap_desc') }}
+                </span>
+            </a>
+        </div>
+    </section>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/study.js') }}"></script>
+<script>
+async function triggerAiTeaching(mode) {
+    const container = document.getElementById('aiTeachingResultContainer');
+    const loading = document.getElementById('aiTeachingLoading');
+    const content = document.getElementById('aiTeachingContent');
+    const topicIdInput = document.getElementById('currentTopicId');
+    const topicTitle = {{ topic.title|tojson if topic and topic.title else '"Current Topic"' }};
+    const currentLangCode = {{ (current_learning_language.code if current_learning_language else 'en')|tojson }};
+    const currentLangDirection = {{ (current_learning_language.direction if current_learning_language else 'ltr')|tojson }};
+    const currentLangNative = {{ (current_learning_language.native_name if current_learning_language else 'English')|tojson }};
+
+    if (!container || !loading || !content) return;
+
+    container.style.display = 'block';
+    loading.style.display = 'block';
+    content.innerHTML = '';
+
+    let endpoint = '/api/teaching/explain';
+    let payload = {
+        topic: topicTitle,
+        level: 'intermediate',
+        topic_id: topicIdInput ? topicIdInput.value : null,
+        language_code: currentLangCode
+    };
+
+    if (mode === 'practice') {
+        endpoint = '/api/teaching/practice';
+    } else if (mode === 'hint') {
+        endpoint = '/api/teaching/hint';
+        payload.step_number = 1;
+    } else if (mode === 'tutor') {
+        endpoint = '/api/teaching/tutor';
+        const queryInput = document.getElementById('aiTutorQueryInput');
+        const q = queryInput ? queryInput.value.trim() : '';
+        if (!q) {
+            loading.style.display = 'none';
+            content.innerHTML = '<div style="color: #DC2626; font-size: 0.9rem; font-weight: 600;">Please enter a question or topic to ask the AI tutor.</div>';
+            return;
+        }
+        payload.user_message = q;
+    }
+
+    try {
+        const resp = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const res = await resp.json();
+        loading.style.display = 'none';
+
+        if (!res.success) {
+            content.innerHTML = `<div style="color: #DC2626; font-size: 0.9rem; font-weight: 600;">${escapeHtml(res.error || 'Failed to generate educational content.')}</div>`;
+            return;
+        }
+
+        renderAiTeachingResult(mode, res.data, currentLangDirection, currentLangNative);
+    } catch (err) {
+        loading.style.display = 'none';
+        content.innerHTML = '<div style="color: #DC2626; font-size: 0.9rem; font-weight: 600;">Connection error while contacting the AI teaching service. Please try again.</div>';
+    }
+}
+
+function renderAiTeachingResult(mode, data, dir, nativeName) {
+    const content = document.getElementById('aiTeachingContent');
+    if (!content || !data) return;
+
+    let html = '';
+
+    // Header badge
+    html += `
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid #E2E8F0; padding-bottom: 0.75rem;">
+            <div style="font-weight: 800; color: #102A43; font-size: 1.05rem;">
+                ${escapeHtml(data.topic || 'Concept Lesson')} &bull; <span style="color: #168CFF;">${escapeHtml(data.learning_objective || 'Learning Breakdown')}</span>
+            </div>
+            <span style="font-size: 0.75rem; font-weight: 700; color: #0284C7; background: #E0F2FE; padding: 0.2rem 0.6rem; border-radius: 9999px;">
+                ${escapeHtml(nativeName)} Native Generation
+            </span>
+        </div>
+    `;
+
+    // Main explanation / tutor text
+    const mainText = data.explanation || data.tutor_response || '';
+    if (mainText) {
+        html += `
+            <div dir="${dir}" style="font-size: 0.96rem; color: #334155; line-height: 1.65; margin-bottom: 1.25rem;">
+                ${escapeHtml(mainText)}
+            </div>
+        `;
+    }
+
+    // Analogy box
+    if (data.analogy) {
+        html += `
+            <div dir="${dir}" style="background: #F0FDF4; border: 1px solid #BBF7D0; border-left: 4px solid #16A34A; border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1.25rem;">
+                <div style="font-size: 0.75rem; font-weight: 800; color: #15803D; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem;">
+                    💡 Real-World Conceptual Analogy
+                </div>
+                <div style="color: #166534; font-size: 0.92rem; line-height: 1.55;">
+                    ${escapeHtml(data.analogy)}
+                </div>
+            </div>
+        `;
+    }
+
+    // Runnable Code snippet (always dir="ltr" to maintain valid syntax and indentation)
+    if (data.code_snippet) {
+        html += `
+            <div style="margin-bottom: 1.25rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+                    <span style="font-size: 0.75rem; font-weight: 700; color: #64748B; text-transform: uppercase;">
+                        Runnable Standard Code &bull; Preserved Executable Syntax
+                    </span>
+                </div>
+                <pre dir="ltr" style="background: #0F172A; color: #F8FAFC; padding: 1rem 1.25rem; border-radius: 10px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 0.88rem; overflow-x: auto; line-height: 1.5; margin: 0;"><code>${escapeHtml(data.code_snippet)}</code></pre>
+            </div>
+        `;
+    }
+
+    // Practice challenge / prompt
+    if (data.practice_prompt) {
+        html += `
+            <div dir="${dir}" style="background: #EFF6FF; border: 1px solid #BFDBFE; border-left: 4px solid #2563EB; border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1.25rem;">
+                <div style="font-size: 0.75rem; font-weight: 800; color: #1D4ED8; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem;">
+                    🧪 Active Practice Challenge
+                </div>
+                <div style="color: #1E40AF; font-size: 0.92rem; line-height: 1.55;">
+                    ${escapeHtml(data.practice_prompt)}
+                </div>
+            </div>
+        `;
+    }
+
+    // Progressive Hints
+    if (data.progressive_hints && data.progressive_hints.length > 0) {
+        html += `
+            <div dir="${dir}" style="background: #FFFBEB; border: 1px solid #FDE68A; border-left: 4px solid #D97706; border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1.25rem;">
+                <div style="font-size: 0.75rem; font-weight: 800; color: #B45309; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.4rem;">
+                    🔑 Progressive Learning Hints
+                </div>
+                <ul style="margin: 0; padding-left: 1.25rem; color: #92400E; font-size: 0.9rem; line-height: 1.5;">
+                    ${data.progressive_hints.map(h => `<li>${escapeHtml(h)}</li>`).join('')}
+                </ul>
+            </div>
+        `;
+    } else if (data.hint) {
+        html += `
+            <div dir="${dir}" style="background: #FFFBEB; border: 1px solid #FDE68A; border-left: 4px solid #D97706; border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1.25rem;">
+                <div style="font-size: 0.75rem; font-weight: 800; color: #B45309; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem;">
+                    🔑 Step ${escapeHtml(String(data.step_number || 1))} Progressive Hint
+                </div>
+                <div style="color: #92400E; font-size: 0.9rem; line-height: 1.5;">
+                    ${escapeHtml(data.hint)}
+                </div>
+            </div>
+        `;
+    }
+
+    // Next step / Actionable guidance
+    const nextStep = data.next_step || data.actionable_guidance || '';
+    if (nextStep) {
+        html += `
+            <div dir="${dir}" style="font-size: 0.85rem; color: #475569; border-top: 1px dashed #CBD5E1; padding-top: 0.75rem; display: flex; align-items: center; gap: 0.5rem;">
+                <span style="font-weight: 700; color: #0284C7;">Suggested Next Step:</span>
+                <span>${escapeHtml(nextStep)}</span>
+            </div>
+        `;
+    }
+
+    content.innerHTML = html;
+}
+</script>
+{% endblock %}

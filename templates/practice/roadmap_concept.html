@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Practise {{ unit.concept_name }} - ResumeAI{% endblock %}
+
+{% block content %}
+<div style="max-width: 1000px; margin: 0 auto;">
+
+    <a href="{{ url_for('roadmap_learning.roadmap_practice_view', roadmap_id=roadmap_id) }}"
+       style="text-decoration: none; font-size: 0.92rem; font-weight: 700;">
+        &larr; Back to roadmap practice
+    </a>
+
+    <div style="background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 12px; padding: 1.75rem; margin: 1rem 0;">
+        <div style="font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #627D98; margin-bottom: 0.4rem;">
+            Stage {{ unit.stage_number }} &middot; {{ unit.stage_title }}
+        </div>
+        <h1 style="font-size: 2rem; font-weight: 800; color: #102A43; margin-bottom: 0.5rem;">
+            {{ unit.concept_name }}
+        </h1>
+        <p style="color: #334E68; font-size: 0.95rem;">
+            Your practice accuracy is {{ progress.practice_accuracy }}%
+            across {{ progress.practice_attempts }} attempt(s).
+        </p>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 1rem;">
+        {% for entry in levels %}
+        <div style="background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 12px; padding: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.5rem;">
+                <div>
+                    <span style="font-size: 0.75rem; font-weight: 800; color: #0F766E;">LEVEL {{ entry.level }}</span>
+                    <span style="font-size: 1.05rem; font-weight: 800; color: #102A43; margin-left: 0.5rem;">{{ entry.level_name }}</span>
+                </div>
+                <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                    {% if entry.objective_name %}
+                    <span style="font-size: 0.75rem; font-weight: 700; color: #1D4ED8; background: #EFF6FF; border: 1px solid #BFDBFE; padding: 0.25rem 0.6rem; border-radius: 6px;">
+                        🎯 {{ entry.objective_name }}
+                    </span>
+                    {% endif %}
+                    <span style="font-size: 0.78rem; font-weight: 700; color: #486581; background: #F7FAFC; border: 1px solid #E4EAF2; padding: 0.25rem 0.6rem; border-radius: 6px;">
+                        {{ entry.question_type.replace('_', ' ') }}
+                    </span>
+                </div>
+            </div>
+
+            <p style="color: #334E68; line-height: 1.7; margin: 0 0 0.9rem;">{{ entry.prompt }}</p>
+
+            <div style="display: flex; flex-direction: column; gap: 0.45rem;">
+                {% for option in entry.options %}
+                <label style="display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.7rem 0.9rem; border: 1px solid #E4EAF2; border-radius: 8px; cursor: pointer; line-height: 1.55;">
+                    <input type="radio" name="opt-{{ entry.level }}" value="{{ loop.index0 }}">
+                    <span style="color: #334E68; font-size: 0.94rem;">{{ option }}</span>
+                </label>
+                {% endfor %}
+            </div>
+
+            <button type="button" class="btn-check" data-level="{{ entry.level }}"
+                    style="margin-top: 0.9rem; background: #0F766E; color: #FFFFFF; border: none; padding: 0.6rem 1.2rem; border-radius: 8px; font-weight: 700; cursor: pointer;">
+                Check answer
+            </button>
+            <div class="btn-feedback" data-level="{{ entry.level }}" style="margin-top: 0.75rem; font-size: 0.92rem;"></div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div id="practiceResult" style="margin-top: 1.5rem; font-weight: 700;"></div>
+    <div style="margin-bottom: 2.5rem;"></div>
+
+</div>
+
+<script>
+const PRACTICE_DATA = {{ levels | tojson }};
+
+document.querySelectorAll('.btn-check').forEach(function (btn) {
+    btn.addEventListener('click', async function () {
+        const level = btn.dataset.level;
+        const feedback = document.querySelector('.btn-feedback[data-level="' + level + '"]');
+        const chosen = document.querySelector('input[name="opt-' + level + '"]:checked');
+
+        if (!chosen) {
+            feedback.style.color = '#B91C1C';
+            feedback.textContent = 'Choose an option first.';
+            return;
+        }
+
+        const entry = PRACTICE_DATA.find(function (e) {
+            return String(e.level) === String(level);
+        });
+        const isCorrect = Number(chosen.value) === Number(entry.correct_index);
+
+        if (isCorrect) {
+            feedback.innerHTML = '<div style="background:#ECFDF5;border:1px solid #A7F3D0;border-radius:8px;padding:0.8rem;color:#065F46;">'
+                + '<strong>Correct.</strong> ' + entry.explanation + '</div>';
+        } else {
+            const wf = entry.wrong_answer_feedback;
+            feedback.innerHTML = '<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;padding:0.9rem;color:#78350F;">'
+                + '<div style="font-weight:800;font-size:0.98rem;margin-bottom:0.4rem;">' + wf.headline + '</div>'
+                + '<div style="margin-bottom:0.6rem;line-height:1.6;">' + wf.why_not + '</div>'
+                + (wf.objective_name ? '<div style="margin-bottom:0.4rem;"><strong>Target Objective:</strong> ' + wf.objective_name + (wf.review_section ? ' (Review in Study: <em>' + wf.review_section + '</em>)' : '') + '</div>' : '')
+                + '<div style="margin-bottom:0.4rem;"><strong>Concept:</strong> ' + wf.concept + '</div>'
+                + '<div style="margin-bottom:0.4rem;"><strong>Instead of guessing:</strong> ' + wf.avoid + '</div>'
+                + '<div><strong>Do this next:</strong> ' + wf.next + '</div>'
+                + '</div>';
+        }
+
+        // Record real evidence for this level.
+        try {
+            await fetch('/api/roadmap-learning/practice/submit', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    roadmap_id: '{{ roadmap_id }}',
+                    stage: {{ unit.stage_number }},
+                    concept: '{{ unit.concept_id }}',
+                    attempts: 1,
+                    correct: isCorrect ? 1 : 0,
+                    level: Number(level)
+                })
+            });
+        } catch (err) { /* progress is best-effort; never block the learner */ }
+    });
+});
+</script>
+{% endblock %}

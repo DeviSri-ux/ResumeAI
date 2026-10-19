@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Explore - ResumeAI{% endblock %}
+
+{% block content %}
+<!-- EXPLORE = optional interests. Deliberately separate from the required career path. -->
+<section class="section" style="padding: 2rem 0 3rem 0;">
+    <div class="container" style="max-width: 1200px; margin: 0 auto; padding: 0 1.5rem;">
+
+        <!-- Page purpose: stated immediately (Role 2) -->
+        <div style="background: #FFFFFF; border: 1px solid #D7E2EE; border-left: 5px solid #7B4DFF; border-radius: 16px; padding: 1.5rem 1.75rem; box-shadow: 0 4px 16px rgba(35, 65, 100, 0.06); margin-bottom: 2rem;">
+            <div style="font-size: 0.78rem; font-weight: 800; color: #526B84; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.4rem;">🔎 Explore</div>
+            <h1 style="font-size: 1.75rem; font-weight: 800; color: #102A43; margin: 0 0 0.6rem 0;">What Else Are You Interested In?</h1>
+            <p style="font-size: 0.98rem; color: #294765; line-height: 1.6; margin: 0;">
+                These topics are <strong>optional</strong>. They never replace your required career learning,
+                and completing them will not change your roadmap or your resume evidence.
+                Your required learning stays on the <a href="{{ url_for('roadmap_view', id=submission.id if submission else '') }}" style="color: #0369A1; font-weight: 700;">Career Roadmap</a>.
+            </p>
+        </div>
+
+        <!-- Explicit required vs explore separation (Part 11) -->
+        <div style="display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.75rem;">
+            <div style="flex: 1 1 320px; background: #FFFFFF; border: 1px solid #D7E2EE; border-left: 5px solid #0369A1; border-radius: 14px; padding: 1.15rem 1.35rem;">
+                <div style="font-size: 0.75rem; font-weight: 800; color: #0369A1; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.35rem;">Required for my career</div>
+                <p style="font-size: 0.9rem; color: #294765; line-height: 1.55; margin: 0;">
+                    {% if target_role %}
+                        Your required path is driven by your resume and your target role
+                        (<strong>{{ target_role }}</strong>). It lives on the Roadmap, Study, Practice and Quiz pages.
+                    {% else %}
+                        Analyze your resume and set a target role to unlock your required career learning path.
+                    {% endif %}
+                </p>
+                <a href="{{ url_for('roadmap_view', id=submission.id if submission else '') }}" style="display: inline-block; margin-top: 0.7rem; color: #0369A1; font-weight: 700; font-size: 0.9rem; text-decoration: none;">View My Career Roadmap &rarr;</a>
+            </div>
+
+            <div style="flex: 1 1 320px; background: #FFFFFF; border: 1px solid #D7E2EE; border-left: 5px solid #7B4DFF; border-radius: 14px; padding: 1.15rem 1.35rem;">
+                <div style="font-size: 0.75rem; font-weight: 800; color: #6B21A8; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.35rem;">Explore my interests</div>
+                <p style="font-size: 0.9rem; color: #294765; line-height: 1.55; margin: 0;">
+                    Curiosity-driven courses below. Study, practice and quiz them like anything else,
+                    but they are marked optional and stay out of your required roadmap.
+                </p>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <form method="GET" action="{{ url_for('explore.explore_view') }}" style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-bottom: 1.75rem;">
+            <input type="hidden" name="id" value="{{ submission.id if submission else '' }}">
+            <input type="search" name="q" value="{{ search_query or '' }}" placeholder="Search topics you're interested in..."
+                   style="flex: 1 1 260px; padding: 0.65rem 0.9rem; border: 1px solid #CBD5E1; border-radius: 10px; font-size: 0.92rem; color: #102A43; background: #FFFFFF;">
+            <select name="category" style="padding: 0.65rem 0.9rem; border: 1px solid #CBD5E1; border-radius: 10px; font-size: 0.92rem; color: #102A43; background: #FFFFFF;">
+                <option value="">All subjects</option>
+                {% for cat in categories %}
+                <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" style="padding: 0.65rem 1.2rem; border: none; border-radius: 10px; background: #0369A1; color: #FFFFFF; font-weight: 700; font-size: 0.92rem; cursor: pointer;">Search</button>
+        </form>
+
+        <!-- Courses -->
+        <h2 style="font-size: 1.25rem; font-weight: 800; color: #163A5F; margin: 0 0 1rem 0;">
+            Optional Courses
+            <span style="font-size: 0.85rem; font-weight: 600; color: #526B84;">({{ optional_courses|length }} of {{ total_courses }})</span>
+        </h2>
+
+        {% if optional_courses %}
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.25rem;">
+            {% for course in optional_courses %}
+            <div style="background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 16px; padding: 1.35rem; box-shadow: 0 4px 16px rgba(35, 65, 100, 0.05); display: flex; flex-direction: column;">
+                <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                    <span style="font-size: 0.68rem; font-weight: 800; color: #6B21A8; background: #F3E8FF; border: 1px solid #D8B4FE; border-radius: 999px; padding: 0.15rem 0.55rem;">Explore / Optional</span>
+                </div>
+                <h3 style="font-size: 1.05rem; font-weight: 700; color: #102A43; margin: 0 0 0.4rem 0;">{{ course.name }}</h3>
+                {% if course.description %}
+                <p style="font-size: 0.88rem; color: #405B76; line-height: 1.55; margin: 0 0 0.9rem 0; flex: 1;">{{ course.description }}</p>
+                {% endif %}
+                <div style="font-size: 0.8rem; color: #526B84; margin-bottom: 0.9rem;">
+                    {{ course.subject_count }} subject{{ '' if course.subject_count == 1 else 's' }}
+                    &bull; {{ course.topic_count }} topic{{ '' if course.topic_count == 1 else 's' }}
+                </div>
+                <a href="{{ url_for('study.course_detail_view', course_id=course.id) }}"
+                   style="align-self: flex-start; padding: 0.55rem 1.1rem; border-radius: 10px; background: #6B21A8; color: #FFFFFF; font-weight: 700; font-size: 0.88rem; text-decoration: none;">
+                    Explore Course &rarr;
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div style="background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 16px; padding: 2.5rem 1.5rem; text-align: center;">
+            <p style="font-size: 1rem; font-weight: 700; color: #102A43; margin: 0 0 0.4rem 0;">No optional courses match your search</p>
+            <p style="font-size: 0.9rem; color: #526B84; margin: 0;">Try a different subject or search term, or use the <a href="{{ url_for('search.search_page') }}" style="color: #0369A1; font-weight: 700;">global search</a>.</p>
+        </div>
+        {% endif %}
+
+        <!-- If any catalog course is on the roadmap, say so explicitly -->
+        {% if required_courses %}
+        <div style="margin-top: 2.5rem; background: #FFFFFF; border: 1px solid #D7E2EE; border-left: 5px solid #0369A1; border-radius: 16px; padding: 1.35rem 1.5rem;">
+            <div style="font-size: 0.75rem; font-weight: 800; color: #0369A1; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem;">Required for my career (not optional)</div>
+            <p style="font-size: 0.9rem; color: #294765; line-height: 1.6; margin: 0 0 0.85rem 0;">
+                The following catalog courses are part of your required career path. Study them through your
+                <a href="{{ url_for('roadmap_view', id=submission.id if submission else '') }}" style="color: #0369A1; font-weight: 700;">Career Roadmap</a> so your progress counts.
+            </p>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.6rem;">
+                {% for course in required_courses %}
+                <span style="padding: 0.35rem 0.8rem; border-radius: 999px; background: #EFF6FF; border: 1px solid #BFDBFE; color: #0369A1; font-size: 0.85rem; font-weight: 700;">{{ course.name }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
