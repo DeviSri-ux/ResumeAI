@@ -13,7 +13,7 @@
     <!-- A. HEADER / GREETING (WHITE HERO CARD) -->
     <header class="study-hero-banner" style="background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 18px; padding: 2rem; margin-bottom: 1.75rem; box-shadow: 0 4px 16px rgba(35, 65, 100, 0.06); border-left: 5px solid #7B4DFF;">
         <div class="study-hero-tag" style="background: #F3E8FF; color: #5B21B6; border: 1px solid #E9D5FF; font-weight: 800; font-size: 0.75rem; text-transform: uppercase; padding: 0.25rem 0.65rem; border-radius: 9999px; display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.75rem;">
-            <i class="fas fa-graduation-cap"></i> {{ t('study.hero_tag') }}
+            <i class="fas fa-graduation-cap"></i> Universal Adaptive Study Center &bull; Roadmap-Driven Learning Center
         </div>
         <h1 class="study-hero-title" style="font-size: 1.85rem; font-weight: 800; color: #102A43; margin: 0 0 0.5rem 0; letter-spacing: -0.02em;">
             {{ greeting_prefix }}, {{ user_name }}
@@ -124,14 +124,14 @@
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.25rem;">
             <div>
                 <div style="font-size: 1.15rem; font-weight: 800; color: #102A43; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.5rem;">
-                    <span>⚡</span> {{ t('career.unlock_title') }}
+                    <span>⚡</span> Connect Your Resume for a 100% Tailored Curriculum
                 </div>
                 <p style="font-size: 0.9rem; color: #294765; margin: 0; line-height: 1.5;">
-                    {{ t('career.unlock_desc') }}
+                    Upload your resume to discover your current skills and create your personalized career roadmap.
                 </p>
             </div>
             <a href="{{ url_for('analyzer_view') }}" class="study-btn study-btn-primary" style="white-space: nowrap; font-weight: 700; padding: 0.65rem 1.25rem; border-radius: 8px;">
-                {{ t('dash.analyze_my_resume') }} &rarr;
+                Upload Resume &rarr;
             </a>
         </div>
     </div>
@@ -142,17 +142,23 @@
         <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
             <div>
                 <span style="font-size: 0.75rem; font-weight: 800; color: #5B21B6; text-transform: uppercase; letter-spacing: 0.08em; background: #F3E8FF; padding: 0.25rem 0.65rem; border-radius: 9999px;">
-                    {{ t('study.personalized_badge') }}
+                    {% if recommendations and recommendations.has_resume_link %}Personalized Career Learning Pathway{% else %}{{ t('study.personalized_badge') }}{% endif %}
                 </span>
                 <h2 style="font-size: 1.6rem; font-weight: 800; color: #102A43; margin: 0.5rem 0 0.25rem 0;">
                     {{ t('study.master_sequence_title') }}
                 </h2>
+                {% if recommendations and recommendations.target_role %}
+                <p style="font-size: 0.92rem; color: #526B84; margin: 0;">
+                    Target Role: <strong>{{ recommendations.target_role }}</strong> &bull; {{ t('study.master_sequence_subtitle') }}
+                </p>
+                {% else %}
                 <p style="font-size: 0.92rem; color: #526B84; margin: 0;">
                     {{ t('study.master_sequence_subtitle') }}
                 </p>
+                {% endif %}
             </div>
             <a href="{{ url_for('roadmap_view', id=recommendations.submission_id if recommendations and recommendations.submission_id else '') }}" class="study-btn study-btn-sm study-btn-secondary" style="background: #FFFFFF; color: #102A43; border: 1px solid #D7E2EE; font-weight: 700; padding: 0.45rem 0.9rem; border-radius: 8px;">
-                <i class="fas fa-route" style="color: #16B878;"></i> {{ t('career.view_career_roadmap') }} &rarr;
+                <i class="fas fa-route" style="color: #16B878;"></i> View Career Roadmap &rarr;
             </a>
         </div>
 
@@ -217,9 +223,9 @@
 
     <!-- F. SEPARATE EXPLORE NAVIGATION (OUTSIDE REQUIRED ROADMAP) -->
     <div style="background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 14px; padding: 1.5rem; text-align: center; margin-top: 2rem;">
-        <h4 style="font-size: 1.05rem; font-weight: 800; color: #102A43; margin-bottom: 0.35rem;">{{ t('study.explore_catalog_title') }}</h4>
+        <h4 style="font-size: 1.05rem; font-weight: 800; color: #102A43; margin-bottom: 0.35rem;">Explore Your Interests in the Universal Catalog</h4>
         <p style="font-size: 0.88rem; color: #526B84; max-width: 600px; margin: 0 auto 1rem auto; line-height: 1.5;">
-            {{ t('study.explore_catalog_desc') }}
+            Browse universal courses across Programming, Computer Science, Data Science, and Engineering disciplines.
         </p>
         <a href="{{ url_for('explore.explore_view') }}" class="study-btn study-btn-sm study-btn-secondary" style="font-weight: 700; background: #FFFFFF; color: #102A43; border: 1px solid #D7E2EE; padding: 0.45rem 1rem; border-radius: 8px; text-decoration: none;">
             {{ t('study.view_curriculum') }} &rarr;

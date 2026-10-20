@@ -300,15 +300,7 @@
                     {{ t('learning.ai_assistant_desc') }}
                 </p>
             </div>
-            <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-                <span style="display: inline-flex; align-items: center; gap: 0.4rem; background: #F1F5F9; border: 1px solid #CBD5E1; padding: 0.4rem 0.8rem; border-radius: 9999px; font-weight: 700; font-size: 0.85rem; color: #102A43;">
-                    <span>{{ current_learning_language.flag if current_learning_language else '🇺🇸' }}</span>
-                    <span>{{ current_learning_language.native_name if current_learning_language else 'English' }}</span>
-                </span>
-                <button type="button" onclick="openLearningMediumModal()" class="study-btn study-btn-sm study-btn-secondary" style="font-size: 0.82rem; font-weight: 700;">
-                    {{ t('learning.change_medium') }} &rarr;
-                </button>
-            </div>
+
         </div>
 
         <!-- Assistant Mode Triggers -->
@@ -544,22 +536,11 @@ async function triggerAiTeaching(mode) {
     const content = document.getElementById('aiTeachingContent');
     const topicIdInput = document.getElementById('currentTopicId');
     const topicTitle = {{ topic.title|tojson if topic and topic.title else '"Current Topic"' }};
-    const currentLangCode = {{ (current_learning_language.code if current_learning_language else 'en')|tojson }};
-    const currentLangDirection = {{ (current_learning_language.direction if current_learning_language else 'ltr')|tojson }};
-    const currentLangNative = {{ (current_learning_language.native_name if current_learning_language else 'English')|tojson }};
-
-    if (!container || !loading || !content) return;
-
-    container.style.display = 'block';
-    loading.style.display = 'block';
-    content.innerHTML = '';
-
     let endpoint = '/api/teaching/explain';
     let payload = {
         topic: topicTitle,
         level: 'intermediate',
-        topic_id: topicIdInput ? topicIdInput.value : null,
-        language_code: currentLangCode
+        topic_id: topicIdInput ? topicIdInput.value : null
     };
 
     if (mode === 'practice') {
@@ -612,7 +593,7 @@ function renderAiTeachingResult(mode, data, dir, nativeName) {
             <div style="font-weight: 800; color: #102A43; font-size: 1.05rem;">
                 ${escapeHtml(data.topic || 'Concept Lesson')} &bull; <span style="color: #168CFF;">${escapeHtml(data.learning_objective || 'Learning Breakdown')}</span>
             </div>
-            <span style="font-size: 0.75rem; font-weight: 700; color: #0284C7; background: #E0F2FE; padding: 0.2rem 0.6rem; border-radius: 9999px;">
+            <span style="font-size: 0.75rem; font-weight: 700; color: #0369A1; background: #E0F2FE; padding: 0.2rem 0.6rem; border-radius: 9999px;">
                 ${escapeHtml(nativeName)} Native Generation
             </span>
         </div>

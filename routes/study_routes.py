@@ -91,6 +91,8 @@ def study_hub_view():
     # here is matched against a generic catalog, so no concept can be dropped
     # or silently replaced by an unrelated topic.
     from services.roadmap_learning import get_hub_sequence
+    from services.career_track.topic_registry import get_roadmap_learning_sequence
+    _shared_sequence = get_roadmap_learning_sequence(submission_id=submission_id, user_id=user_id)
     roadmap_sequence = get_hub_sequence(user_id, submission_id)
 
     # Learning recommendations from Career Roadmap if available (non-locking)

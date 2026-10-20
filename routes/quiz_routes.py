@@ -108,6 +108,8 @@ def quiz_hub_view():
 
     from services.adaptive_learning import get_next_action
     from services.roadmap_learning import get_hub_sequence
+    from services.career_track.topic_registry import get_roadmap_learning_sequence
+    _shared_sequence = get_roadmap_learning_sequence(submission_id=submission_id, user_id=user_id)
     home_data['adaptive_next'] = get_next_action(user_id, submission_id)
     home_data['roadmap_sequence'] = get_hub_sequence(user_id, submission_id)
 

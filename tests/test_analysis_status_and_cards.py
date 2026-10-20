@@ -12,6 +12,17 @@ from database.db import init_db, get_db_connection, save_submission
 from services.career_track.notification_service import NotificationService
 
 
+SAMPLE_PDF_BYTES = (
+    b"%PDF-1.4\n"
+    b"1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n"
+    b"2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n"
+    b"3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R >>\nendobj\n"
+    b"4 0 obj\n<< /Length 120 >>\nstream\nBT\n/F1 12 Tf\n100 700 Td\n(Candidate Resume - Python Developer - Skills: Python, Flask, Docker) Tj\nET\nendstream\nendobj\n"
+    b"xref\n0 5\n0000000000 65535 f \n0000000010 00000 n \n0000000060 00000 n \n00000000117 00000 n \n00000000212 00000 n \n"
+    b"trailer\n<< /Size 5 /Root 1 0 R >>\nstartxref\n382\n%%EOF"
+)
+
+
 class TestAnalysisStatusAndCards(unittest.TestCase):
     """Verify analysis status lifecycle, user isolation, notifications, and card styling."""
 
@@ -154,7 +165,7 @@ class TestAnalysisStatusAndCards(unittest.TestCase):
 
     def test_upload_flow_preserves_notifications(self):
         """Uploading and analyzing a resume generates Career Track notifications (ROLE 8)."""
-        pdf_data = (io.BytesIO(b"%PDF-1.4\n%Candidate Resume\ntrailer\n<< >>\n%%EOF"), "candidate_cv.pdf")
+        pdf_data = (io.BytesIO(SAMPLE_PDF_BYTES), "candidate_cv.pdf")
         resp = self.client.post('/analyze', data={
             'resume_file': pdf_data,
             'target_role': 'Python Developer',

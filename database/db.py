@@ -85,6 +85,10 @@ def init_db():
         # Initialize Gamification & Avatar tables
         from services.gamification_service import init_gamification_tables
         init_gamification_tables()
+
+        # Initialize Roadmap Hierarchy tables (Milestone B)
+        from database.roadmap_hierarchy_db import init_roadmap_hierarchy_tables
+        init_roadmap_hierarchy_tables(conn)
         
         conn.commit()
     except Exception:
@@ -221,5 +225,7 @@ def submission_belongs_to_user(submission_id, user_id):
         if not row:
             return False
         return row['user_id'] == user_id
+    except (sqlite3.OperationalError, sqlite3.DatabaseError):
+        return False
     finally:
         conn.close()

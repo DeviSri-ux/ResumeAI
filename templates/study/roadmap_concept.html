@@ -51,7 +51,7 @@
                 </a>
             </div>
         </div>
-        <div style="font-size: 0.8rem; color: #64748B;">
+        <div style="font-size: 0.8rem; color: #334E68;">
             {% if current_level == 'beginner' %}🌱 Fundamentals, terminology, step-by-step primitives &amp; guided worked examples
             {% elif current_level == 'advanced' %}🚀 Deep internals, edge cases, system trade-offs &amp; production failure analysis
             {% else %}⚙️ Technical mechanisms, practical architecture &amp; real-world engineering patterns{% endif %}
@@ -203,7 +203,7 @@
         {% endif %}
 
         {% if content.understanding is mapping and content.understanding.complexity %}
-        <div style="margin-top: 1rem; font-size: 0.88rem; color: #627D98; background: #F1F5F9; padding: 0.6rem 1rem; border-radius: 8px;">
+        <div style="margin-top: 1rem; font-size: 0.88rem; color: #334E68; background: #F1F5F9; padding: 0.6rem 1rem; border-radius: 8px;">
             <strong>Computational & Resource Profile:</strong> {{ content.understanding.complexity }}
         </div>
         {% endif %}

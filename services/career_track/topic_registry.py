@@ -548,35 +548,95 @@ def _sequence_status(state: str) -> str:
 TOPIC_REGISTRY = MASTER_TOPICS_CATALOG
 
 
-def get_roadmap_learning_sequence(submission_id: Optional[str] = None, target_role: Optional[str] = None) -> List[Dict[str, Any]]:
-    """Return ordered sequence of learning topics with sequence_order, study_url, practice_url, quiz_url."""
+def get_roadmap_learning_sequence(submission_id: Optional[str] = None, target_role: Optional[str] = None, user_id: Optional[str] = None) -> List[Dict[str, Any]]:
+    """
+    Return ordered sequence of learning topics with sequence_order, study_url, practice_url, quiz_url.
+    """
     sequence = []
     catalog = MASTER_TOPICS_CATALOG
+    selected_items = None
 
-    if target_role:
-        role_lower = target_role.lower()
-        if "data" in role_lower or "ml" in role_lower or "machine" in role_lower:
-            selected_items = [
-                (tid, info) for tid, info in catalog.items()
-                if any(k in tid or k in info.get('title', '').lower() for k in ["pandas", "regression", "bayes", "python", "sql", "data"])
-            ]
-        elif "front" in role_lower or "react" in role_lower or "web" in role_lower:
-            selected_items = [
-                (tid, info) for tid, info in catalog.items()
-                if any(k in tid or k in info.get('title', '').lower() for k in ["react", "javascript", "html", "css", "async", "api"])
-            ]
+    if submission_id:
+        try:
+            from database.career_db import get_roadmap
+            from database.roadmap_hierarchy_db import derive_stage_topics
+            roadmap = get_roadmap(submission_id)
+            if roadmap and roadmap.stages:
+                roadmap_topics = []
+                seen_tids = set()
+                for stage in roadmap.stages:
+                    for t in derive_stage_topics(stage):
+                        tid = t['topic_id']
+                        if tid not in seen_tids:
+                            seen_tids.add(tid)
+                            info = catalog.get(tid, {})
+                            roadmap_topics.append((tid, info))
+                if roadmap_topics:
+                    selected_items = roadmap_topics
+        except Exception:
+            pass
+
+    if selected_items is None:
+        if target_role:
+            role_lower = target_role.lower()
+            if "data" in role_lower or "ml" in role_lower or "machine" in role_lower:
+                selected_items = [
+                    (tid, info) for tid, info in catalog.items()
+                    if any(k in tid or k in info.get('title', '').lower() for k in ["pandas", "regression", "bayes", "python", "sql", "data"])
+                ]
+            elif "front" in role_lower or "react" in role_lower or "web" in role_lower:
+                selected_items = [
+                    (tid, info) for tid, info in catalog.items()
+                    if any(k in tid or k in info.get('title', '').lower() for k in ["react", "javascript", "html", "css", "async", "api"])
+                ]
+            else:
+                selected_items = list(catalog.items())
         else:
             selected_items = list(catalog.items())
-    else:
-        selected_items = list(catalog.items())
 
     if not selected_items:
         selected_items = list(catalog.items())
 
-    for idx, (tid, info) in enumerate(selected_items[:7], start=1):
+    for idx, (tid, info) in enumerate(selected_items, start=1):
         slug = info.get('slug') or tid
         practice_slug = info.get('practice_slug') or slug
         quiz_slug = info.get('quiz_slug') or slug
+
+        subtopics = []
+        try:
+            from services.career_track.subtopic_catalog import get_subtopic_catalog
+            for sub in (get_subtopic_catalog(tid) or []):
+                sub_id = sub['subtopic_id']
+                subtopics.append({
+                    'subtopic_id': sub_id,
+                    'title': sub['title'],
+                    'slug': sub.get('slug', sub_id),
+                    'sequence_order': sub.get('sequence_order', 1),
+                    'study_url': f"/study/topic/{sub_id}",
+                    'practice_url': f"/practice/topic/{sub_id}",
+                    'quiz_url': f"/quiz/topic/{sub_id}",
+                })
+        except Exception:
+            pass
+
+        state = 'not_started'
+        status = 'not_started'
+        study_mastery = 0.0
+        practice_acc = None
+        quiz_acc = None
+
+        if user_id:
+            try:
+                from services.learning_progress import get_topic_progress, COMPLETED, NOT_STARTED
+                prog = get_topic_progress(user_id, tid)
+                state = prog.get('state', NOT_STARTED)
+                status = 'completed' if state == COMPLETED else ('not_started' if state == NOT_STARTED else 'in_progress')
+                study_mastery = float(prog.get('study', {}).get('mastery_percentage') or 0.0)
+                practice_acc = prog.get('practice', {}).get('accuracy')
+                quiz_acc = prog.get('quiz', {}).get('accuracy')
+            except Exception:
+                pass
+
         sequence.append({
             'sequence_order': f"{idx:02d}",
             'topic_id': tid,
@@ -587,14 +647,23 @@ def get_roadmap_learning_sequence(submission_id: Optional[str] = None, target_ro
             'study_url': f"/study/topic/{slug}",
             'practice_url': f"/practice/topic/{practice_slug}",
             'quiz_url': f"/quiz/topic/{quiz_slug}",
-            'status': 'not_started',
+            'state': state,
+            'status': status,
+            'study_mastery_percentage': study_mastery,
+            'mastery_percentage': study_mastery,
+            'practice_accuracy': practice_acc,
+            'quiz_accuracy': quiz_acc,
             'why_it_matters': info.get('why', 'Core required competency.'),
+            'subtopics': subtopics,
+            'subtopic_count': len(subtopics),
         })
     return sequence
 
 
 def resolve_roadmap_action_urls(item: Dict[str, Any]) -> Dict[str, Any]:
-    """Resolve a roadmap item to matching study, practice, quiz URLs."""
+    """
+    Resolve a roadmap item to matching study, practice, quiz URLs.
+    """
     skill = item.get('skill') or item.get('title') or item.get('concept_name') or ''
     topic = resolve_topic_by_keyword(skill)
     if topic:
@@ -618,11 +687,31 @@ def resolve_roadmap_action_urls(item: Dict[str, Any]) -> Dict[str, Any]:
 
 # Backward-compatible function aliases
 get_learning_sequence = get_roadmap_learning_sequence
-resolve_topic = resolve_topic_by_keyword
 
-def resolve_stage(stage_id: str) -> Optional[Dict[str, Any]]:
+def resolve_topic(arg1: str, arg2: Optional[str] = None) -> Optional[Dict[str, Any]]:
+    if arg2 is not None:
+        try:
+            from database.roadmap_hierarchy_db import get_topic_row
+            return get_topic_row(arg1, arg2)
+        except Exception:
+            return None
+    return resolve_topic_by_keyword(arg1)
+
+def resolve_stage(submission_id: str, stage_number: Optional[Any] = None) -> Optional[Dict[str, Any]]:
+    if stage_number is not None:
+        try:
+            from database.roadmap_hierarchy_db import get_stage_hierarchy
+            return get_stage_hierarchy(submission_id, int(stage_number))
+        except Exception:
+            return None
     return None
 
-def resolve_subtopic(subtopic_id: str) -> Optional[Dict[str, Any]]:
+def resolve_subtopic(submission_id: str, subtopic_id: Optional[str] = None) -> Optional[Dict[str, Any]]:
+    if subtopic_id is not None:
+        try:
+            from database.roadmap_hierarchy_db import get_subtopic_row
+            return get_subtopic_row(submission_id, subtopic_id)
+        except Exception:
+            return None
     return None
 

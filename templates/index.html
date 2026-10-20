@@ -34,41 +34,6 @@
             </nav>
 
             <div class="lp-nav-actions">
-                <!-- Compact Flashcard-Style Language Selector Popover Beside Login -->
-                <span class="lp-lang-picker" id="lpLangPicker">
-                    <button type="button" class="lp-lang-btn" id="lpLangBtn" aria-expanded="false" aria-haspopup="true" aria-label="{{ t('nav.choose_language') }}: {{ current_learning_language.name if current_learning_language else 'English' }}">
-                        <span class="lp-lang-globe">🌐</span>
-                        <span class="lp-lang-flag">{{ current_learning_language.flag if current_learning_language else '🇬🇧' }}</span>
-                        <span class="lp-lang-name">{{ current_learning_language.native_name if current_learning_language else 'English' }}</span>
-                        <svg class="lp-lang-arrow" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                    </button>
-                    
-                    <span class="lp-lang-popover" id="lpLangPopover" role="menu" aria-label="{{ t('nav.choose_language') }}">
-                        <span class="lp-lang-popover-header">
-                            <span class="lp-lang-popover-title">{{ t('learning.choose_medium') }}</span>
-                            <span class="lp-lang-popover-sub">{{ t('learning.learn_in_language') }}</span>
-                        </span>
-                        <span class="lp-lang-cards-grid">
-                            {% for lang in supported_learning_languages %}
-                            <button type="button" 
-                                    class="lp-lang-card {% if lang.code == active_learning_language_code %}is-active{% endif %}"
-                                    data-lang="{{ lang.code }}"
-                                    onclick="switchLandingLanguage('{{ lang.code }}')"
-                                    role="menuitem"
-                                    aria-current="{% if lang.code == active_learning_language_code %}true{% else %}false{% endif %}">
-                                <span class="lp-card-flag">{{ lang.flag }}</span>
-                                <span class="lp-card-text">
-                                    <span class="lp-card-native">{{ lang.native_name }}</span>
-                                    <span class="lp-card-en">{{ lang.name }}</span>
-                                </span>
-                                {% if lang.code == active_learning_language_code %}
-                                <span class="lp-card-check">✓</span>
-                                {% endif %}
-                            </button>
-                            {% endfor %}
-                        </span>
-                    </span>
-                </span>
 
                 {% if is_authenticated %}
                     <button type="button" class="lp-btn lp-btn-ghost" id="lpNavSignIn" data-open-auth="login">{{ t('nav.sign_in') }}</button>
@@ -444,53 +409,6 @@
         });
     });
 
-    // Landing Page Language Selector Popover Controller
-    var langPicker = document.getElementById('lpLangPicker');
-    var langBtn = document.getElementById('lpLangBtn');
-    if (langPicker && langBtn) {
-        langBtn.addEventListener('click', function (e) {
-            e.stopPropagation();
-            var isOpen = langPicker.classList.toggle('is-open');
-            langBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-        });
-
-        // Close on click outside
-        document.addEventListener('click', function (e) {
-            if (!langPicker.contains(e.target)) {
-                langPicker.classList.remove('is-open');
-                langBtn.setAttribute('aria-expanded', 'false');
-            }
-        });
-
-        // Close on Escape
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && langPicker.classList.contains('is-open')) {
-                langPicker.classList.remove('is-open');
-                langBtn.setAttribute('aria-expanded', 'false');
-                langBtn.focus();
-            }
-        });
-    }
-})();
-
-async function switchLandingLanguage(langCode) {
-    if (!langCode) return;
-    try {
-        var resp = await fetch('/api/settings/learning-language', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ language_code: langCode })
-        });
-        var data = await resp.json();
-        if (data.success) {
-            window.location.reload();
-        } else {
-            alert(data.error || 'Failed to update language');
-        }
-    } catch (e) {
-        console.error('Error switching language:', e);
-        window.location.reload();
-    }
-}
+    })();
 </script>
 {% endblock %}

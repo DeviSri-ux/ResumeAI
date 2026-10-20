@@ -24,9 +24,11 @@ class Config:
     APP_NAME = "ResumeAI"
     TAGLINE = "Turn Your Resume Into a Stronger Career Profile"
     VERSION = os.environ.get('APP_VERSION', '5.0.0-milestone5')
-    BUILD_ID = os.environ.get('APP_BUILD_ID', 'build-2026.09.26-m5')
+    BUILD_ID = os.environ.get('APP_BUILD_ID', 'build-2026.10.20-alignment-v2')
     DEBUG = os.environ.get('FLASK_DEBUG', 'False').lower() in ('true', '1', 't')
     TESTING = os.environ.get('TESTING', 'False').lower() in ('true', '1', 't')
+    TEMPLATES_AUTO_RELOAD = True
+    SEND_FILE_MAX_AGE_DEFAULT = 0
 
     # LLM Settings (Multi-Agent Architecture)
     LLM_PROVIDER = os.environ.get('LLM_PROVIDER', 'huggingface').lower()

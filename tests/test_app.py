@@ -9,6 +9,16 @@ class TestConfig(Config):
     DATABASE_PATH = os.path.join(str(Config.BASE_DIR), 'database', 'test_resumes.db')
     UPLOAD_FOLDER = os.path.join(str(Config.BASE_DIR), 'uploads', 'test_uploads')
 
+SAMPLE_PDF_BYTES = (
+    b"%PDF-1.4\n"
+    b"1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n"
+    b"2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n"
+    b"3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R >>\nendobj\n"
+    b"4 0 obj\n<< /Length 120 >>\nstream\nBT\n/F1 12 Tf\n100 700 Td\n(John Doe - Python Developer - Skills: Python, Flask, SQL) Tj\nET\nendstream\nendobj\n"
+    b"xref\n0 5\n0000000000 65535 f \n0000000010 00000 n \n0000000060 00000 n \n00000000117 00000 n \n00000000212 00000 n \n"
+    b"trailer\n<< /Size 5 /Root 1 0 R >>\nstartxref\n382\n%%EOF"
+)
+
 class ResumeAnalyzerTestCase(unittest.TestCase):
     def setUp(self):
         self.app = create_app(TestConfig)
@@ -86,7 +96,7 @@ class ResumeAnalyzerTestCase(unittest.TestCase):
 
     def test_pdf_upload_validation_success(self):
         """Test uploading a valid PDF with target role succeeds."""
-        pdf_data = (io.BytesIO(b"%PDF-1.4 sample resume content for testing"), "john_doe_resume.pdf")
+        pdf_data = (io.BytesIO(SAMPLE_PDF_BYTES), "john_doe_resume.pdf")
         response = self.client.post('/analyze', data={
             'resume_file': pdf_data,
             'target_role': 'Python Developer',

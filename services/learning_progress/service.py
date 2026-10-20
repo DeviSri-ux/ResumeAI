@@ -252,13 +252,18 @@ def get_topic_progress_map(user_id: str,
 def required_topics_for_stage(stage: Any) -> List[str]:
     """The roadmap stage's own required learning units.
 
-    These are the stage's ``learn_items`` exactly as the roadmap wrote them. The
-    stage used to be run through a keyword match against a 30-topic generic
-    catalog, which silently dropped every concept the catalog did not happen to
-    recognise - so a stage could report "no required topics" forever and could
-    never complete. The roadmap already says what must be learned, so it is read
-    directly.
+    First resolves canonical catalog topics from the stage's learn/practice text
+    using derive_stage_topics (so Study, Practice, Quiz and Roadmap agree).
+    Falls back to concept-level identifiers if no catalog topics match.
     """
+    try:
+        from database.roadmap_hierarchy_db import derive_stage_topics
+        topics = derive_stage_topics(stage)
+        if topics:
+            return [t['topic_id'] for t in topics]
+    except Exception:
+        pass
+
     def field(name):
         if isinstance(stage, dict):
             return stage.get(name) or []
@@ -266,8 +271,6 @@ def required_topics_for_stage(stage: Any) -> List[str]:
 
     stage_id = stage.get('id') if isinstance(stage, dict) else getattr(stage, 'id', None)
     if not stage_id:
-        # A stage with no identity cannot address a learning unit; fall back to
-        # its concept text so progress is still attributed to something real.
         return [text for text in field('learn') if text]
 
     return [f'{stage_id}::concept-{index:02d}'
@@ -280,8 +283,11 @@ def _stage_unit_states(user_id: str, stage: Any) -> List[str]:
 
     states = []
     for unit_id in required_topics_for_stage(stage):
-        progress = get_unit_progress(user_id, unit_id)
-        states.append(progress['state'])
+        if unit_id.startswith('topic-'):
+            states.append(get_topic_progress(user_id, unit_id)['state'])
+        else:
+            progress = get_unit_progress(user_id, unit_id)
+            states.append(progress['state'])
     return states
 
 

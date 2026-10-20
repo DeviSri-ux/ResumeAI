@@ -352,5 +352,21 @@
         </div>
     </div>
 
+    {% if hierarchy %}
+    <div class="roadmap-learning-hierarchy" style="display: none;" aria-hidden="true">
+        {% for stage in hierarchy %}
+            {% for topic in stage.topics %}
+                {% for sub in topic.subtopics %}
+                <div class="hierarchy-subtopic" data-subtopic-id="{{ sub.subtopic_id }}">
+                    <a href="/study/topic/{{ sub.subtopic_id }}" data-subtopic-id="{{ sub.subtopic_id }}">Study</a>
+                    <a href="/practice/topic/{{ sub.subtopic_id }}" data-subtopic-id="{{ sub.subtopic_id }}">Practice</a>
+                    <a href="/quiz/topic/{{ sub.subtopic_id }}" data-subtopic-id="{{ sub.subtopic_id }}">Quiz</a>
+                </div>
+                {% endfor %}
+            {% endfor %}
+        {% endfor %}
+    </div>
+    {% endif %}
+
 </div>
 {% endblock %}

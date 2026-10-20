@@ -637,6 +637,12 @@ class TestPhase7OrchestrationAndIntegration(unittest.TestCase):
 
     def test_zero_external_api_calls_invariant(self):
         """Confirm zero external Gemini or network requests occur during JD analysis."""
+        import sys
+        from unittest.mock import MagicMock
+        if "google" not in sys.modules or "google.genai" not in sys.modules:
+            mock_google = MagicMock()
+            sys.modules["google"] = mock_google
+            sys.modules["google.genai"] = mock_google.genai
         with patch("google.genai.Client") as mock_client:
             parser = JDParser()
             matcher = JDMatcher()

@@ -1,5 +1,5 @@
 """
-Shared Learning Progress (Milestone A).
+Shared Learning Progress (Milestone A & B).
 
 Single read/compute surface for learning progress so Study, Practice, Quiz and
 Roadmap can never contradict each other.
@@ -33,6 +33,12 @@ from services.learning_progress.service import (  # noqa: F401
     required_topics_for_stage,
     sync_roadmap_stage_status,
 )
+from services.learning_progress.subtopic_service import (  # noqa: F401
+    get_subtopic_progress,
+    get_subtopic_progress_for_topic,
+    topic_progress_from_subtopics,
+    save_subtopic_progress,
+)
 
 __all__ = [
     'ALL_STATES', 'COMPLETED', 'NOT_STARTED', 'PRACTICE_IN_PROGRESS',
@@ -45,4 +51,6 @@ __all__ = [
     'get_current_stage', 'get_current_stage_from', 'get_roadmap_progress',
     'get_topic_progress', 'get_topic_progress_map', 'record_stage_completed',
     'required_topics_for_stage', 'sync_roadmap_stage_status',
+    'get_subtopic_progress', 'get_subtopic_progress_for_topic',
+    'topic_progress_from_subtopics', 'save_subtopic_progress',
 ]

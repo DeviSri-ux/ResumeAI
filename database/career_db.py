@@ -420,6 +420,12 @@ def save_roadmap(roadmap: Roadmap) -> None:
     finally:
         conn.close()
 
+    try:
+        from database.roadmap_hierarchy_db import ensure_roadmap_hierarchy
+        ensure_roadmap_hierarchy(roadmap.submission_id)
+    except Exception:
+        pass
+
 
 def get_roadmap(submission_id: str) -> Optional[Roadmap]:
     """Retrieve full roadmap with all stage items."""

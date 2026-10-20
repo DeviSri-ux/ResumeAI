@@ -357,9 +357,10 @@ class LLMClient:
             except requests.RequestException as re:
                 resp_obj = getattr(re, 'response', None)
                 status_code = getattr(resp_obj, 'status_code', None)
-                if status_code in (401, 403):
-                    # Authentication failure: retrying will only waste time and hit rate limits
-                    last_error = f"LLM API HTTP {status_code} error: Unauthorized or invalid credentials."
+                if status_code in (401, 402, 403):
+                    # Authentication / payment / credit exhaustion: retrying will only waste time and fail
+                    auth_tag = " (Unauthorized)" if status_code == 401 else ""
+                    last_error = f"LLM API HTTP {status_code} error{auth_tag}: Credentials invalid, payment required, or credits exhausted."
                     should_abort_retries = True
                     logger.warning(f"LLM request failed (attempt {attempt + 1}/{self.max_retries + 1}): {last_error}")
                     break

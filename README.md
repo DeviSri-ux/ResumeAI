@@ -87,12 +87,15 @@ Configuration is managed via environment variables. See [`.env.example`](file://
 
 | Variable | Description | Default / Example |
 | :--- | :--- | :--- |
-| `LLM_API_KEY` | API key for the LLM provider | *(Empty / Standby)* |
-| `LLM_PROVIDER` | Provider adapter (`gemini`, `openai`, or `mock`) | `gemini` |
-| `LLM_MODEL` | Model identifier | `gemini-3-flash-preview` or `gemini-3.8-flash` |
-| `LLM_BASE_URL` | Optional custom base URL for proxies or OpenAI-compatible gateways | `https://generativelanguage.googleapis.com/v1beta` |
-| `LLM_TIMEOUT` | Request timeout in seconds | `30` |
-| `LLM_MAX_RETRIES` | Controlled exponential retry attempts | `2` |
+| `LLM_PROVIDER` | Provider adapter (`huggingface`, `gemini`, `openai`, or `mock`) | `huggingface` |
+| `HF_API_KEY` | Hugging Face API key for router inference | `hf_...` |
+| `HF_MODEL` | Hugging Face active model | `Qwen/Qwen2.5-Coder-32B-Instruct` |
+| `HF_BASE_URL` | Hugging Face router base URL | `https://router.huggingface.co/v1` |
+| `GEMINI_API_KEY` | Alternative Google Gemini API key | `AIzaSy...` |
+| `GEMINI_MODEL` | Google Gemini model identifier | `gemini-3-flash-preview` |
+| `OPENAI_API_KEY` | Alternative OpenAI API key | `sk-...` |
+| `LLM_TIMEOUT` | Request timeout in seconds | `60` |
+| `LLM_MAX_RETRIES` | Controlled retry attempts | `2` |
 | `SECRET_KEY` | Flask session secret key | Auto-generated dev key |
 | `FLASK_DEBUG` | Enable/disable Flask debug mode | `False` |
 
@@ -139,7 +142,7 @@ Visit `http://127.0.0.1:5000` in your web browser.
 
 ResumeAI features a comprehensive, 100% deterministic test suite:
 
-- **Total Tests**: 174
+- **Total Tests**: 737+ verified tests
 - **Failures**: 0
 - **Errors**: 0
 - **External API Calls during Tests**: 0

@@ -96,36 +96,6 @@
         </div>
     </div>
 
-    <!-- 2.5 PREFERRED LEARNING MEDIUM / LANGUAGE -->
-    <div style="background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 20px; padding: 2rem; box-shadow: 0 4px 18px rgba(35, 65, 100, 0.05); margin-bottom: 2.5rem; border-top: 4px solid #168CFF;">
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;">
-            <div>
-                <span style="font-size: 0.75rem; font-weight: 800; color: #168CFF; text-transform: uppercase; letter-spacing: 0.06em; background: #EFF6FF; padding: 0.2rem 0.6rem; border-radius: 9999px;">AI Educational Language</span>
-                <h2 style="font-size: 1.45rem; font-weight: 800; color: #102A43; margin: 0.4rem 0 0.2rem 0;">Preferred Learning Medium</h2>
-                <p style="font-size: 0.9rem; color: #526B84; margin: 0; max-width: 640px;">
-                    ResumeAI teaches, explains concepts, provides analogies, generates practice exercises, and guides your career roadmap in this language. Standard programming keywords and executable code remain syntax-valid and unchanged.
-                </p>
-            </div>
-            
-            <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
-                <div style="display: flex; align-items: center; gap: 0.75rem; background: #F8FAFC; border: 1px solid #CBD5E1; padding: 0.75rem 1.25rem; border-radius: 14px;">
-                    <span style="font-size: 2rem;">{{ current_learning_language.flag if current_learning_language else '🇺🇸' }}</span>
-                    <div>
-                        <div style="font-size: 1.1rem; font-weight: 800; color: #102A43;">
-                            {{ current_learning_language.native_name if current_learning_language else 'English' }}
-                        </div>
-                        <div style="font-size: 0.8rem; color: #526B84;">
-                            {{ current_learning_language.name if current_learning_language else 'English' }} &bull; <code>{{ current_learning_language.code if current_learning_language else 'en' }}</code>
-                        </div>
-                    </div>
-                </div>
-
-                <button type="button" onclick="openLearningMediumModal()" class="btn btn-primary" style="padding: 0.75rem 1.4rem; border-radius: 12px; font-weight: 800; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; box-shadow: 0 4px 14px rgba(22, 140, 255, 0.25);">
-                    <span>🌐 Change Medium</span>
-                </button>
-            </div>
-        </div>
-    </div>
 
     <!-- 3. AVATAR SELECTOR & GALLERY -->
     <div style="background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 20px; padding: 2rem; box-shadow: 0 4px 18px rgba(35, 65, 100, 0.05); margin-bottom: 2.5rem;">

@@ -9,6 +9,16 @@ class E2EIntegrationConfig(Config):
     DATABASE_PATH = os.path.join(str(Config.BASE_DIR), 'database', 'e2e_test_resumes.db')
     UPLOAD_FOLDER = os.path.join(str(Config.BASE_DIR), 'uploads', 'e2e_test_uploads')
 
+SAMPLE_PDF_BYTES = (
+    b"%PDF-1.4\n"
+    b"1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n"
+    b"2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n"
+    b"3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R >>\nendobj\n"
+    b"4 0 obj\n<< /Length 120 >>\nstream\nBT\n/F1 12 Tf\n100 700 Td\n(Alex Developer - Python Developer - Skills: Python, FastAPI, Flask, Docker) Tj\nET\nendstream\nendobj\n"
+    b"xref\n0 5\n0000000000 65535 f \n0000000010 00000 n \n0000000060 00000 n \n00000000117 00000 n \n00000000212 00000 n \n"
+    b"trailer\n<< /Size 5 /Root 1 0 R >>\nstartxref\n382\n%%EOF"
+)
+
 class EndToEndHTTPIntegrationTest(unittest.TestCase):
     """
     The 9 End-to-End HTTP Integration Checks for Phase 1:
@@ -69,7 +79,7 @@ class EndToEndHTTPIntegrationTest(unittest.TestCase):
 
     def test_04_pdf_upload_successful(self):
         """Check 4: PDF upload successful."""
-        pdf_data = (io.BytesIO(b"%PDF-1.4\n%Alex Developer Resume\ntrailer\n<< >>\n%%EOF"), "alex_resume.pdf")
+        pdf_data = (io.BytesIO(SAMPLE_PDF_BYTES), "alex_resume.pdf")
         resp = self.client.post('/analyze', data={
             'resume_file': pdf_data,
             'target_role': 'Python Developer',

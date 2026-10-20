@@ -8,20 +8,36 @@
    Font colors only are chosen for contrast; backgrounds are unchanged. */
 .dash-two-col {
     display: grid;
-    grid-template-columns: 1.15fr 1fr;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
     gap: 1.25rem;
     margin-bottom: 2rem;
-    align-items: start;
+    align-items: stretch;
 }
 @media (max-width: 1024px) {
     .dash-two-col { grid-template-columns: 1fr; }
+    .dash-two-col > .white-info-card { height: auto; }
 }
-.dash-two-col .white-info-card { margin-bottom: 0; }
+.dash-two-col > .white-info-card {
+    margin-bottom: 0;
+    min-width: 0;
+    height: 100%;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding: 1.5rem;
+    background: #FFFFFF;
+    border: 1px solid #D7E2EE;
+    border-radius: 18px;
+    box-shadow: 0 5px 16px rgba(35, 65, 100, 0.08);
+}
 
 .dash-card-head {
     display: flex; align-items: center; justify-content: space-between;
     flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1rem;
     padding-bottom: 0.75rem; border-bottom: 1px solid #E2E8F0;
+    min-height: 48px;
+    box-sizing: border-box;
 }
 .dash-card-title { font-size: 1.15rem; font-weight: 800; color: #12315B; margin: 0; }
 .dash-card-badge {
@@ -32,43 +48,98 @@
 }
 .dash-card-badge.is-neutral { color: #294765; background: #F1F5F9; border-color: #D7E2EE; }
 
+.dash-status-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
 .dash-status-row {
     display: flex; align-items: baseline; justify-content: space-between;
-    gap: 0.75rem; padding: 0.45rem 0; border-bottom: 1px dashed #EDF2F7;
+    gap: 0.75rem; padding: 0.5rem 0; border-bottom: 1px dashed #EDF2F7;
 }
 .dash-status-label {
     font-size: 0.72rem; font-weight: 800; color: #526B84;
     text-transform: uppercase; letter-spacing: 0.05em; flex-shrink: 0;
 }
-.dash-status-value { font-size: 0.9rem; font-weight: 700; color: #102A43; text-align: right; }
+.dash-status-value { font-size: 0.9rem; font-weight: 700; color: #102A43; text-align: right; overflow-wrap: anywhere; word-break: break-word; }
 .dash-status-value.is-good { color: #166534; }
 .dash-status-value.is-muted { color: #526B84; }
 
-.dash-status-block { margin-top: 0.9rem; }
-.dash-status-block .dash-status-label { display: block; margin-bottom: 0.4rem; }
+.dash-status-block { margin-top: 0.85rem; }
+.dash-status-block .dash-status-label { display: block; margin-bottom: 0.45rem; }
 .dash-status-empty { font-size: 0.85rem; color: #526B84; line-height: 1.55; }
 
-.dash-chip-row { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.dash-chip-row { display: flex; flex-wrap: wrap; gap: 0.35rem; }
 .dash-chip {
-    font-size: 0.72rem; font-weight: 700; padding: 0.15rem 0.5rem;
+    font-size: 0.72rem; font-weight: 700; padding: 0.18rem 0.55rem;
     border-radius: 5px; border: 1px solid;
+    white-space: normal; word-break: break-word;
 }
 .dash-chip.is-have { background: #EFF6FF; border-color: #BFDBFE; color: #1E40AF; }
 .dash-chip.is-missing { background: #FEF3C7; border-color: #FDE68A; color: #92400E; }
 
-.dash-lag-list { margin: 0; padding-left: 1.15rem; }
-.dash-lag-list li { font-size: 0.88rem; color: #102A43; line-height: 1.6; }
+.dash-lag-list { margin: 0; padding-left: 1.15rem; display: flex; flex-direction: column; gap: 0.3rem; }
+.dash-lag-list li { font-size: 0.88rem; color: #102A43; line-height: 1.5; }
 
-.dash-metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.dash-learning-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    justify-content: space-between;
+}
+
+.dash-metric-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.85rem;
+    flex: 1;
+}
 .dash-metric {
     background: #F8FAFC; border: 1px solid #E2E8F0;
-    border-radius: 10px; padding: 0.8rem 0.9rem;
+    border-radius: 12px; padding: 1rem 1.1rem;
+    display: flex; flex-direction: column; justify-content: space-between;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+.dash-metric:hover {
+    border-color: #BFDBFE;
+    box-shadow: 0 4px 12px rgba(22, 140, 255, 0.08);
 }
 .dash-metric.is-overall { background: #EFF6FF; border-color: #BFDBFE; }
-.dash-metric-label { font-size: 0.72rem; font-weight: 700; color: #526B84; margin-bottom: 0.25rem; }
-.dash-metric-value { font-size: 1.5rem; font-weight: 800; color: #102A43; line-height: 1.1; }
+.dash-metric-label { font-size: 0.72rem; font-weight: 700; color: #526B84; margin-bottom: 0.35rem; }
+.dash-metric.is-overall .dash-metric-label { color: #1E40AF; font-weight: 800; }
+.dash-metric-value { font-size: 1.6rem; font-weight: 800; color: #102A43; line-height: 1.1; margin-bottom: 0.5rem; letter-spacing: -0.02em; }
 .dash-metric.is-overall .dash-metric-value { color: #1D4ED8; }
-.dash-metric-note { font-size: 0.78rem; color: #526B84; margin: 0.9rem 0 0; line-height: 1.55; }
+
+.dash-metric-bar {
+    width: 100%;
+    height: 6px;
+    background: #E2E8F0;
+    border-radius: 9999px;
+    overflow: hidden;
+    margin-top: auto;
+}
+.dash-metric.is-overall .dash-metric-bar {
+    background: #DBEAFE;
+}
+.dash-metric-bar-fill {
+    height: 100%;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, #168CFF, #00B4D8);
+    transition: width 0.4s ease;
+}
+.dash-metric.is-overall .dash-metric-bar-fill {
+    background: linear-gradient(90deg, #1D4ED8, #3B82F6);
+}
+
+.dash-metric-note {
+    font-size: 0.78rem;
+    color: #526B84;
+    margin: 0.9rem 0 0;
+    line-height: 1.55;
+    padding-top: 0.75rem;
+    border-top: 1px dashed #EDF2F7;
+}
 
 /* =====================================================================
    WORKSPACE WIDTH CORRECTION (It's Me only)
@@ -195,7 +266,7 @@
         <div class="welcome-text-col">
             <h1 class="dash-welcome-heading" id="dashWelcomeTitle" style="font-size: 1.6rem; font-weight: 800; color: #12315B; margin: 0 0 0.35rem 0; letter-spacing: -0.02em;">
                 {% if submission %}
-                    {{ t('dash.welcome_to') }} <span style="color: #168CFF;">ResumeAI</span>, <span>{{ user_name or t('common.learner') }}</span>! <span style="display: inline-block;">👋</span>
+                    Welcome back, <span>{{ user_name or 'Candidate' }}</span>! <span style="display: inline-block;">👋</span>
                 {% else %}
                     {{ t('dash.welcome_to') }} <span style="color: #168CFF;">ResumeAI</span>!
                 {% endif %}
@@ -219,7 +290,7 @@
             <div class="dash-identity-cell">
                 <span class="dash-identity-label">{{ t('dash.resume_analysis') }}</span>
                 <span class="dash-identity-value {% if (resume_summary and resume_summary.is_analyzed) %}is-good{% else %}is-muted{% endif %}" id="dashIdentityResume">
-                    {{ resume_summary.readiness_label if (resume_summary and resume_summary.has_resume) else t('dash.awaiting_analysis') }}
+                    {{ resume_summary.readiness_label if (resume_summary and resume_summary.has_resume) else "Awaiting analysis" }}
                 </span>
             </div>
             <div class="dash-identity-cell">
@@ -247,7 +318,7 @@
         <!-- Card 2: Today's Goal Card (Dark Navy #102A5C) -->
         <div class="dark-navy-card cyan-accent" id="todaysGoalSection">
             <div class="card-top-eyebrow">
-                <span>🎯 {{ t('dash.todays_goal') }}</span>
+                <span>🎯 {{ t('dash.todays_goal') | safe }}</span>
                 <span class="xp-badge-pill">+50 XP</span>
             </div>
             <h3 class="card-main-title">
@@ -260,9 +331,15 @@
                 {% endif %}
             </h3>
             <div class="card-bottom-action-row">
-                <a href="{{ todays_goal.link if (todays_goal and todays_goal.link) else (url_for('study.study_hub_view')) }}" class="btn-cyan-outline" id="startTodayTaskBtn">
-                    {{ t('dash.start_today_task') | safe }} &rarr;
+                {% if not submission %}
+                <a href="{{ url_for('analyzer_view') }}" class="btn-cyan-outline" id="startTodayTaskBtn">
+                    Analyze Resume &rarr;
                 </a>
+                {% else %}
+                <a href="{{ todays_goal.link if (todays_goal and todays_goal.link) else (url_for('study.study_hub_view')) }}" class="btn-cyan-outline" id="startTodayTaskBtn">
+                    Start Today's Task &rarr;
+                </a>
+                {% endif %}
             </div>
         </div>
 
@@ -273,11 +350,6 @@
                 <span>🔥 {{ real_streak }} {{ t('dash.day_streak') }}</span>
                 <span class="xp-badge-pill">+50 XP</span>
             </div>
-            {% if real_streak == 0 %}
-            <p class="streak-sub-reward" style="font-size: 0.8rem; margin: 0.6rem 0; color: #DCE7FF; line-height: 1.4;">
-                {{ t('dash.streak_sub_reward_zero') }}
-            </p>
-            {% else %}
             <div class="streak-days-track">
                 {% set day_names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] %}
                 {% for i in range(7) %}
@@ -288,9 +360,14 @@
                 {% endfor %}
             </div>
             <div class="streak-sub-reward">
-                {% if real_streak < 10 %}{{ t('dash.next_reward_at') }}{% else %}🏆 {{ t('dash.streak_master') }}{% endif %}
+                {% if real_streak == 0 %}
+                    {{ t('dash.streak_sub_reward_zero') }}
+                {% elif real_streak < 10 %}
+                    {{ t('dash.next_reward_at') }}
+                {% else %}
+                    🏆 {{ t('dash.streak_master') }}
+                {% endif %}
             </div>
-            {% endif %}
         </div>
 
         <!-- Card 4: Profile Card (DB-Driven Gamification) -->
@@ -357,69 +434,71 @@
                 </span>
             </div>
 
-            {% if resume_summary and resume_summary.has_resume %}
+            <div class="dash-status-content">
+                {% if resume_summary and resume_summary.has_resume %}
+                    <div class="dash-status-row">
+                        <span class="dash-status-label">{{ t('dash.target_job') }}</span>
+                        <span class="dash-status-value" id="dashStatusTargetJob">{{ resume_summary.target_role or t('dash.not_selected_yet') }}</span>
+                    </div>
+                {% else %}
+                    <div class="dash-status-row">
+                        <span class="dash-status-label">{{ t('dash.target_job') }}</span>
+                        <span class="dash-status-value is-muted" id="dashStatusTargetJob">{{ t('dash.not_selected_yet') }}</span>
+                    </div>
+                {% endif %}
                 <div class="dash-status-row">
-                    <span class="dash-status-label">{{ t('dash.target_job') }}</span>
-                    <span class="dash-status-value" id="dashStatusTargetJob">{{ resume_summary.target_role or t('dash.not_selected_yet') }}</span>
+                    <span class="dash-status-label">{{ t('dash.resume_analysis') }}</span>
+                    <span class="dash-status-value
+                        {% if resume_summary and resume_summary.is_analyzed %}is-good{% else %}is-muted{% endif %}"
+                          id="dashStatusAnalysis">
+                        {{ resume_summary.readiness_label if (resume_summary and resume_summary.has_resume) else "Resume not analyzed yet" }}
+                    </span>
                 </div>
-            {% else %}
-                <div class="dash-status-row">
-                    <span class="dash-status-label">{{ t('dash.target_job') }}</span>
-                    <span class="dash-status-value is-muted" id="dashStatusTargetJob">{{ t('dash.not_selected_yet') }}</span>
+
+                <div class="dash-status-block">
+                    <div class="dash-status-label">{{ t('dash.what_i_have') }}</div>
+                    {% if resume_summary and resume_summary.verified_skills %}
+                        <div class="dash-chip-row" id="dashStatusHave">
+                            {% for skill in resume_summary.verified_skills[:12] %}
+                            <span class="dash-chip is-have">{{ skill }}</span>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="dash-status-empty" id="dashStatusHave">
+                            {{ t('dash.no_verified_skills') }}
+                        </div>
+                    {% endif %}
                 </div>
-            {% endif %}
-            <div class="dash-status-row">
-                <span class="dash-status-label">{{ t('dash.resume_analysis') }}</span>
-                <span class="dash-status-value
-                    {% if resume_summary and resume_summary.is_analyzed %}is-good{% else %}is-muted{% endif %}"
-                      id="dashStatusAnalysis">
-                    {{ resume_summary.readiness_label if (resume_summary and resume_summary.has_resume) else t('dash.awaiting_analysis') }}
-                </span>
-            </div>
 
-            <div class="dash-status-block">
-                <div class="dash-status-label">{{ t('dash.what_i_have') }}</div>
-                {% if resume_summary and resume_summary.verified_skills %}
-                    <div class="dash-chip-row" id="dashStatusHave">
-                        {% for skill in resume_summary.verified_skills[:12] %}
-                        <span class="dash-chip is-have">{{ skill }}</span>
-                        {% endfor %}
-                    </div>
-                {% else %}
-                    <div class="dash-status-empty" id="dashStatusHave">
-                        {{ t('dash.no_verified_skills') }}
-                    </div>
-                {% endif %}
-            </div>
+                <div class="dash-status-block">
+                    <div class="dash-status-label">{{ t('dash.what_missing') }}</div>
+                    {% if resume_summary and resume_summary.skill_gaps %}
+                        <div class="dash-chip-row" id="dashStatusMissing">
+                            {% for gap in resume_summary.skill_gaps[:12] %}
+                            <span class="dash-chip is-missing">{{ gap }}</span>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="dash-status-empty" id="dashStatusMissing">
+                            {{ t('dash.nothing_identified_yet') }}
+                        </div>
+                    {% endif %}
+                </div>
 
-            <div class="dash-status-block">
-                <div class="dash-status-label">{{ t('dash.what_missing') }}</div>
-                {% if resume_summary and resume_summary.skill_gaps %}
-                    <div class="dash-chip-row" id="dashStatusMissing">
-                        {% for gap in resume_summary.skill_gaps[:12] %}
-                        <span class="dash-chip is-missing">{{ gap }}</span>
-                        {% endfor %}
-                    </div>
-                {% else %}
-                    <div class="dash-status-empty" id="dashStatusMissing">
-                        {{ t('dash.nothing_identified_yet') }}
-                    </div>
-                {% endif %}
-            </div>
-
-            <div class="dash-status-block">
-                <div class="dash-status-label">{{ t('dash.what_lagging') }}</div>
-                {% if resume_summary and resume_summary.skill_gaps %}
-                    <ul class="dash-lag-list" id="dashStatusLagging">
-                        {% for gap in resume_summary.skill_gaps[:5] %}
-                        <li>{{ gap }}</li>
-                        {% endfor %}
-                    </ul>
-                {% else %}
-                    <div class="dash-status-empty" id="dashStatusLagging">
-                        {{ t('dash.nothing_lagging_yet') }}
-                    </div>
-                {% endif %}
+                <div class="dash-status-block">
+                    <div class="dash-status-label">{{ t('dash.what_lagging') }}</div>
+                    {% if resume_summary and resume_summary.skill_gaps %}
+                        <ul class="dash-lag-list" id="dashStatusLagging">
+                            {% for gap in resume_summary.skill_gaps[:5] %}
+                            <li>{{ gap }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <div class="dash-status-empty" id="dashStatusLagging">
+                            {{ t('dash.nothing_lagging_yet') }}
+                        </div>
+                    {% endif %}
+                </div>
             </div>
         </div>
 
@@ -432,28 +511,42 @@
                 </span>
             </div>
 
-            <div class="dash-metric-grid">
-                <div class="dash-metric">
-                    <div class="dash-metric-label">📚 {{ t('dash.study_understanding') }}</div>
-                    <div class="dash-metric-value" id="dashMetricStudy">{{ progress_snapshot.study_understanding }}%</div>
+            <div class="dash-learning-body">
+                <div class="dash-metric-grid">
+                    <div class="dash-metric">
+                        <div class="dash-metric-label">📚 {{ t('dash.study_understanding') }}</div>
+                        <div class="dash-metric-value" id="dashMetricStudy">{{ progress_snapshot.study_understanding }}%</div>
+                        <div class="dash-metric-bar">
+                            <div class="dash-metric-bar-fill" style="width: {{ [0, [progress_snapshot.study_understanding, 100]|min]|max }}%;"></div>
+                        </div>
+                    </div>
+                    <div class="dash-metric">
+                        <div class="dash-metric-label">🧪 {{ t('dash.practice_performance') }}</div>
+                        <div class="dash-metric-value" id="dashMetricPractice">{{ progress_snapshot.practice_performance }}%</div>
+                        <div class="dash-metric-bar">
+                            <div class="dash-metric-bar-fill" style="width: {{ [0, [progress_snapshot.practice_performance, 100]|min]|max }}%;"></div>
+                        </div>
+                    </div>
+                    <div class="dash-metric">
+                        <div class="dash-metric-label">📝 {{ t('dash.quiz_score') }}</div>
+                        <div class="dash-metric-value" id="dashMetricQuiz">{{ progress_snapshot.quiz_score }}%</div>
+                        <div class="dash-metric-bar">
+                            <div class="dash-metric-bar-fill" style="width: {{ [0, [progress_snapshot.quiz_score, 100]|min]|max }}%;"></div>
+                        </div>
+                    </div>
+                    <div class="dash-metric is-overall">
+                        <div class="dash-metric-label">{{ t('dash.overall_progress') }}</div>
+                        <div class="dash-metric-value" id="dashMetricOverall">{{ progress_snapshot.overall_progress }}%</div>
+                        <div class="dash-metric-bar">
+                            <div class="dash-metric-bar-fill" style="width: {{ [0, [progress_snapshot.overall_progress, 100]|min]|max }}%;"></div>
+                        </div>
+                    </div>
                 </div>
-                <div class="dash-metric">
-                    <div class="dash-metric-label">🧪 {{ t('dash.practice_performance') }}</div>
-                    <div class="dash-metric-value" id="dashMetricPractice">{{ progress_snapshot.practice_performance }}%</div>
-                </div>
-                <div class="dash-metric">
-                    <div class="dash-metric-label">📝 {{ t('dash.quiz_score') }}</div>
-                    <div class="dash-metric-value" id="dashMetricQuiz">{{ progress_snapshot.quiz_score }}%</div>
-                </div>
-                <div class="dash-metric is-overall">
-                    <div class="dash-metric-label">{{ t('dash.overall_progress') }}</div>
-                    <div class="dash-metric-value" id="dashMetricOverall">{{ progress_snapshot.overall_progress }}%</div>
-                </div>
-            </div>
 
-            <p class="dash-metric-note" id="dashMetricNote">
-                {{ t('dash.metric_note') }}
-            </p>
+                <p class="dash-metric-note" id="dashMetricNote">
+                    {{ t('dash.metric_note') }}
+                </p>
+            </div>
         </div>
     </div>
 
@@ -886,29 +979,30 @@
             <div style="width: 56px; height: 56px; border-radius: 16px; background: #EFF6FF; color: #168CFF; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; margin: 0 auto 1.25rem;">
                 📋
             </div>
-            <h3 style="font-size: 1.35rem; font-weight: 800; color: #12315B; margin: 0 0 0.5rem 0;">{{ t('career.unlock_title') }}</h3>
+            <h3 style="font-size: 1.35rem; font-weight: 800; color: #12315B; margin: 0 0 0.5rem 0;">No career profile yet.</h3>
             <p style="font-size: 0.92rem; color: #405B78; max-width: 600px; margin: 0 auto 1.5rem; line-height: 1.5;">
-                {{ t('career.unlock_desc') }}
+                Upload your resume to discover your current skills and create your personalized career roadmap.
             </p>
-            <a href="{{ url_for('index') }}#upload-card" class="ref-header-cta" id="heroPrimaryCta" style="display: inline-flex; font-size: 0.95rem; padding: 0.65rem 1.4rem;">
-                {{ t('dash.analyze_my_resume') }} &rarr;
+            <a href="{{ url_for('analyzer_view') }}" class="ref-header-cta" id="heroPrimaryCta" style="display: inline-flex; font-size: 0.95rem; padding: 0.65rem 1.4rem;">
+                Analyze My Resume &rarr;
             </a>
 
             <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 2rem; text-align: left; border-top: 1px solid #EDF2F7; padding-top: 1.5rem;">
                 <div style="background: #F8FAFC; padding: 1rem; border-radius: 12px; border: 1px solid #E2E8F0;">
                     <strong style="display: block; font-size: 0.85rem; color: #12315B; margin-bottom: 0.25rem;">{{ t('landing.feat_personalized_roadmap') }}</strong>
-                    <span style="font-size: 0.78rem; color: #6B7F98;">{{ t('landing.feat_personalized_roadmap_desc') }}</span>
+                    <span style="font-size: 0.78rem; color: #6B7F98;">Your learning path will appear after your career roadmap is created.</span>
                 </div>
                 <div style="background: #F8FAFC; padding: 1rem; border-radius: 12px; border: 1px solid #E2E8F0;">
                     <strong style="display: block; font-size: 0.85rem; color: #12315B; margin-bottom: 0.25rem;">{{ t('landing.feature_practice') }}</strong>
-                    <span style="font-size: 0.78rem; color: #6B7F98;">{{ t('landing.feature_practice_desc') }}</span>
+                    <span style="font-size: 0.78rem; color: #6B7F98;">Practice sessions will unlock as your learning path develops.</span>
                 </div>
                 <div style="background: #F8FAFC; padding: 1rem; border-radius: 12px; border: 1px solid #E2E8F0;">
                     <strong style="display: block; font-size: 0.85rem; color: #12315B; margin-bottom: 0.25rem;">{{ t('dash.my_learning_progress') }}</strong>
-                    <span style="font-size: 0.78rem; color: #6B7F98;">{{ t('dash.metric_note') }}</span>
+                    <span style="font-size: 0.78rem; color: #6B7F98;">Your progress will appear as you learn and practice.</span>
                 </div>
             </div>
         </div>
         {% endif %}
     </section>
+</div>
 {% endblock %}

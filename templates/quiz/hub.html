@@ -128,6 +128,59 @@
     </section>
     {% endif %}
 
+    <!-- FILTERED QUIZ TOPICS (WHEN FILTER OR SEARCH APPLIED) -->
+    {% if data.selected_domain != 'all' or data.search_q %}
+    <section class="quiz-filtered-section" style="margin-bottom: 3.5rem;">
+        <div style="margin-bottom: 1.5rem;">
+            <span style="font-size: 0.75rem; font-weight: 800; color: #7C3AED; text-transform: uppercase; letter-spacing: 0.08em; background: #F5F3FF; border: 1px solid #DDD6FE; padding: 0.25rem 0.65rem; border-radius: 9999px;">
+                Category Topics &bull; {{ data.selected_domain if data.selected_domain != 'all' else 'Search' }}
+            </span>
+            <h2 style="font-size: 1.6rem; font-weight: 800; color: #102A43; margin: 0.5rem 0 0.25rem 0;">
+                Available Quiz Topics
+            </h2>
+        </div>
+
+        {% if data.filtered_topics %}
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 1.5rem;">
+            {% for topic in data.filtered_topics %}
+            <div class="roadmap-quiz-card" style="background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 16px; padding: 1.65rem; box-shadow: 0 4px 14px rgba(35, 65, 100, 0.05); display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                    <span style="font-size: 0.72rem; font-weight: 700; color: #526B84; text-transform: uppercase;">
+                        {{ topic.domain }}
+                    </span>
+                    <h3 style="font-size: 1.25rem; font-weight: 800; color: #102A43; margin: 0.5rem 0 0.4rem 0;">
+                        {{ topic.title }}
+                    </h3>
+                    <p style="font-size: 0.88rem; color: #294765; margin: 0 0 1rem 0; line-height: 1.5;">
+                        {{ topic.description }}
+                    </p>
+                </div>
+                <div style="border-top: 1px solid #E2E8F0; padding-top: 1rem;">
+                    <a href="{{ url_for('quiz.quiz_topic_view', topic_id_or_slug=topic.slug or topic.id) }}" class="btn btn-sm" style="background: linear-gradient(135deg, #F43F8C 0%, #EC4899 100%); color: #FFFFFF; font-weight: 800; border-radius: 8px; padding: 0.45rem 1rem; text-decoration: none;">
+                        {{ t('quiz.take_quiz_btn') }} &rarr;
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="quiz-empty-category-card" style="background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 16px; padding: 2.5rem 2rem; text-align: center; box-shadow: 0 4px 14px rgba(35, 65, 100, 0.05);">
+            <p style="font-size: 1.05rem; font-weight: 600; color: #102A43; margin-bottom: 1.25rem;">
+                No quiz topics are currently available for this category.
+            </p>
+            <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
+                <a href="{{ url_for('study.study_hub_view') }}" class="btn btn-sm" style="background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; font-weight: 700; padding: 0.5rem 1.25rem; border-radius: 8px; text-decoration: none;">
+                    Explore Study Center &rarr;
+                </a>
+                <a href="{{ url_for('practice.practice_hub_view') }}" class="btn btn-sm" style="background: #FFF7ED; color: #C2410C; border: 1px solid #FED7AA; font-weight: 700; padding: 0.5rem 1.25rem; border-radius: 8px; text-decoration: none;">
+                    Explore Practice Center &rarr;
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </section>
+    {% endif %}
+
     <!-- MASTER ROADMAP ASSESSMENT PATHWAY (EXACT ROADMAP ORDER) -->
     <section class="quiz-roadmap-pathway" aria-label="Required Career Roadmap Assessment" style="margin-bottom: 3.5rem;">
         <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">

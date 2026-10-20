@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ current_learning_language.code if current_learning_language else 'en' }}" dir="{{ current_learning_language.direction if current_learning_language else 'ltr' }}">
+<html lang="en" dir="ltr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,9 +12,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     
     <!-- Application Styles -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/design-system.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/search.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/design-system.css') }}?v={{ config.BUILD_ID }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v={{ config.BUILD_ID }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/search.css') }}?v={{ config.BUILD_ID }}">
     {% block extra_head %}{% endblock %}
 </head>
 <body class="ref-app-body dark-theme">
@@ -68,12 +68,6 @@
                 </div>
 
                 <div class="ref-header-actions">
-                    <!-- Multilingual Learning Medium Trigger -->
-                    <button type="button" class="ref-header-lang-btn" id="btnOpenLearningMediumModal" title="Learning Medium: {{ current_learning_language.name if current_learning_language else 'English' }} (Click to switch)" aria-label="Select Learning Medium" onclick="openLearningMediumModal()">
-                        <span class="ref-lang-flag">{{ current_learning_language.flag if current_learning_language else '🇺🇸' }}</span>
-                        <span class="ref-lang-native">{{ current_learning_language.native_name if current_learning_language else 'English' }}</span>
-                        <span class="ref-lang-badge">Medium</span>
-                    </button>
 
                     <button type="button" class="ref-header-search-btn" id="navGlobalSearchTrigger" title="Search learning catalog (Ctrl+K)" aria-label="Search learning catalog">
                         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
@@ -90,7 +84,7 @@
                         <span class="profile-avatar-emoji">👑</span>
                     </button>
 
-                    <a href="{{ url_for('index') }}#upload-card" class="ref-header-cta" id="headerAnalyzeBtn">
+                    <a href="{{ url_for('analyzer_view') }}" class="ref-header-cta" id="headerAnalyzeBtn">
                         <span>{{ t('nav.analyze') }} &rarr;</span>
                     </a>
 
@@ -305,76 +299,6 @@
         </div>
     </div>
 
-    <!-- Multilingual Learning Medium Modal -->
-    <div class="learning-medium-modal" id="modalLearningMedium" role="dialog" aria-modal="true" aria-labelledby="learningMediumModalTitle" style="display: none;">
-        <div class="learning-medium-backdrop" onclick="closeLearningMediumModal()"></div>
-        <div class="learning-medium-dialog">
-            <div class="learning-medium-header">
-                <div>
-                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
-                        <span style="font-size: 1.35rem;">🌐</span>
-                        <h3 class="learning-medium-title" id="learningMediumModalTitle">{{ t('learning.modal_title') }}</h3>
-                    </div>
-                    <p class="learning-medium-subtitle">
-                        {{ t('learning.modal_desc') }}
-                    </p>
-                </div>
-                <button type="button" class="learning-medium-close-btn" onclick="closeLearningMediumModal()" aria-label="Close dialog">&times;</button>
-            </div>
-
-            <div class="learning-medium-search-box">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" class="learning-medium-search-icon">
-                    <circle cx="11" cy="11" r="8"></circle>
-                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                </svg>
-                <input 
-                    type="text" 
-                    id="learningMediumSearchInput" 
-                    class="learning-medium-search-input" 
-                    placeholder="{{ t('learning.search_placeholder') }}"
-                    oninput="filterLearningMediumLanguages(this.value)"
-                    autocomplete="off"
-                >
-            </div>
-
-            <div class="learning-medium-grid" id="learningMediumGrid">
-                {% if supported_learning_languages %}
-                    {% for lang in supported_learning_languages %}
-                    <div class="learning-medium-card {% if lang.code == active_learning_language_code %}active{% endif %}"
-                         data-lang-code="{{ lang.code }}"
-                         data-lang-name="{{ lang.name }}"
-                         data-lang-native="{{ lang.native_name }}"
-                         onclick="selectLearningMedium('{{ lang.code }}')"
-                         role="button"
-                         tabindex="0"
-                         title="Learn in {{ lang.name }} ({{ lang.native_name }})">
-                        <span class="learning-medium-card-flag">{{ lang.flag }}</span>
-                        <div class="learning-medium-card-content">
-                            <div class="learning-medium-card-native">{{ lang.native_name }}</div>
-                            <div class="learning-medium-card-name">{{ lang.name }} &bull; <code>{{ lang.code }}</code></div>
-                            <div style="font-size: 0.72rem; color: #526B84; margin-top: 0.2rem;">{{ lang.description }}</div>
-                        </div>
-                        <div class="learning-medium-card-indicator">
-                            {% if lang.code == active_learning_language_code %}
-                            <span class="active-pill">✓ {{ t('learning.active') }}</span>
-                            {% else %}
-                            <span class="select-pill">{{ t('learning.select') }}</span>
-                            {% endif %}
-                        </div>
-                    </div>
-                    {% endfor %}
-                {% endif %}
-            </div>
-
-            <div class="learning-medium-footer">
-                <div style="font-size: 0.8rem; color: #526B84; display: flex; align-items: center; gap: 0.4rem;">
-                    <span>🔒</span>
-                    <span>{{ t('learning.separation_note') }}</span>
-                </div>
-                <button type="button" class="btn btn-secondary btn-sm" onclick="closeLearningMediumModal()" style="border-radius: 8px; font-weight: 700; padding: 0.45rem 1rem;">{{ t('learning.btn_done') }}</button>
-            </div>
-        </div>
-    </div>
 
     <!-- Global Search Modal Backdrop & Overlay -->
     <div class="search-modal-backdrop" id="globalSearchModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="globalSearchModalInput">
@@ -567,65 +491,7 @@
         }
     })();
 
-    // Universal Learning Medium Controller
-    function openLearningMediumModal() {
-        const modal = document.getElementById('modalLearningMedium');
-        if (modal) {
-            modal.style.display = 'flex';
-            const input = document.getElementById('learningMediumSearchInput');
-            if (input) {
-                input.value = '';
-                input.focus();
-                filterLearningMediumLanguages('');
-            }
-        }
-    }
 
-    function closeLearningMediumModal() {
-        const modal = document.getElementById('modalLearningMedium');
-        if (modal) modal.style.display = 'none';
-    }
-
-    function filterLearningMediumLanguages(val) {
-        const query = (val || '').toLowerCase().trim();
-        const cards = document.querySelectorAll('.learning-medium-card');
-        cards.forEach(card => {
-            const name = (card.getAttribute('data-lang-name') || '').toLowerCase();
-            const native = (card.getAttribute('data-lang-native') || '').toLowerCase();
-            const code = (card.getAttribute('data-lang-code') || '').toLowerCase();
-            if (!query || name.includes(query) || native.includes(query) || code.includes(query)) {
-                card.style.display = 'flex';
-            } else {
-                card.style.display = 'none';
-            }
-        });
-    }
-
-    async function selectLearningMedium(langCode) {
-        if (!langCode) return;
-        try {
-            const resp = await fetch('/api/settings/learning-language', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ language_code: langCode })
-            });
-            const data = await resp.json();
-            if (data.success) {
-                window.location.reload();
-            } else {
-                alert(data.error || 'Failed to update learning medium');
-            }
-        } catch (e) {
-            console.error('Failed to change learning medium:', e);
-            alert('Unable to update learning medium right now. Please try again.');
-        }
-    }
-
-    document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape') {
-            closeLearningMediumModal();
-        }
-    });
     </script>
     {% block extra_scripts %}{% endblock %}
 </body>

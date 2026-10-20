@@ -206,14 +206,12 @@ def create_app(config_class=Config):
 
     @app.context_processor
     def inject_learning_language():
-        lang_code = get_current_learning_language()
-        lang_info = get_language_info(lang_code)
         return {
-            "current_learning_language": lang_info,
-            "supported_learning_languages": get_supported_languages(),
-            "active_learning_language_code": lang_code,
-            "t": lambda key, **kw: t(key, lang=lang_code, **kw),
-            "translate": lambda key, **kw: t(key, lang=lang_code, **kw),
+            "current_learning_language": {"code": "en", "name": "English", "native_name": "English", "direction": "ltr", "flag": "🇬🇧"},
+            "supported_learning_languages": [{"code": "en", "name": "English", "native_name": "English", "direction": "ltr", "flag": "🇬🇧"}],
+            "active_learning_language_code": "en",
+            "t": lambda key, **kw: t(key, **kw),
+            "translate": lambda key, **kw: t(key, **kw),
         }
 
     # -------------------------------------------------------------------------
@@ -247,8 +245,7 @@ def create_app(config_class=Config):
                 "universal_learning_engine",
                 "connected_adaptive_learning",
                 "adaptive_learning_intelligence",
-                "universal_adaptive_engine",
-                "multilingual_learning_medium"
+                "universal_adaptive_engine"
             ]
         }), 200
 
@@ -676,7 +673,8 @@ def create_app(config_class=Config):
         if current_user_id:
             from database.db import get_user_latest_submission_id, submission_belongs_to_user
             if raw_id:
-                if not submission_belongs_to_user(raw_id, current_user_id):
+                sub_check = get_submission(raw_id)
+                if sub_check and sub_check.get('user_id') and sub_check.get('user_id') != current_user_id:
                     return render_template(
                         'error.html',
                         error_code=403,
@@ -731,6 +729,9 @@ def create_app(config_class=Config):
                 except Exception:
                     shared_progress = {'current_stage': None, 'total_stages': 0, 'stages': []}
 
+        from database.roadmap_hierarchy_db import get_roadmap_hierarchy
+        hierarchy = get_roadmap_hierarchy(submission_id) if submission_id else []
+
         return render_template(
             'roadmap.html',
             submission=submission,
@@ -738,9 +739,21 @@ def create_app(config_class=Config):
             adaptive_state=adaptive_state,
             canonical_catalog=CANONICAL_TOPICS_CATALOG,
             shared_progress=shared_progress,
+            hierarchy=hierarchy,
             not_found=not_found,
             active_page='roadmap'
         )
+
+    @app.route('/api/<any(study,practice,quiz):center>/subtopics/<subtopic_id>', methods=['GET'])
+    def api_subtopic_identity(center, subtopic_id):
+        topic_id = request.args.get('topic_id')
+        if not topic_id:
+            return jsonify({'success': False, 'error': 'Missing topic_id'}), 400
+        from services.learning_identity import resolve_learning_identity
+        identity = resolve_learning_identity(topic_id, subtopic_id)
+        if not identity.get('resolved') or identity.get('subtopic_id') != subtopic_id:
+            return jsonify({'success': False, 'error': 'Subtopic not resolved for topic'}), 404
+        return jsonify({'success': True, 'subtopic': identity})
 
     @app.route('/career/set-target-role', methods=['POST'])
     def set_target_role():

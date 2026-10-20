@@ -724,34 +724,18 @@ class RoadmapEngine:
             "next_step": "End-to-End Data Science & Machine Learning Capstone"
         })
 
-        if not has_apis:
-            stages.append({
-                "title": "Model Deployment, REST APIs & Serving",
-                "what": "Wrap trained models in RESTful API endpoints (Flask/FastAPI) for real-time and batch predictions.",
-                "why": "In production, data science models must integrate with backend applications and serve live user requests.",
-                "learn": ["Model serialization (joblib/pickle)", "Flask/FastAPI prediction routes", "JSON request validation", "Containerization basics with Docker"],
-                "practice": ["Create a POST /predict endpoint returning JSON predictions", "Test the API with automated curl or requests test scripts"],
-                "build": "Containerized microservice serving real-time model predictions.",
-                "resume_action": "Add Model Deployment and REST API Integration to your technical skill profile.",
-                "completion_condition": "Prediction endpoint handles valid inputs, returns predictions with confidence scores, and gracefully handles invalid inputs.",
-                "gaps_addressed": ["REST APIs", "Model Serving"],
-                "prerequisites": ["Trained ML models and Python"],
-                "learning_outcomes": ["Deploy machine learning models via REST APIs", "Handle inference validation and errors"],
-                "next_step": "End-to-End Data Science Capstone Project"
-            })
-
         stages.append({
-            "title": "End-to-End Data Science & Machine Learning Capstone",
-            "what": "Design and execute an end-to-end data science project solving a realistic business or scientific problem.",
-            "why": "Recruiters require evidence of the full lifecycle: problem formulation, data preparation, modeling, and insights.",
-            "learn": ["End-to-end workflow architecture", "Model interpretability (feature importance/SHAP)", "Reproducible experimentation", "Documentation and reporting"],
-            "practice": ["Train and compare 3 competing models", "Generate a clear visual summary of model performance"],
-            "build": "End-to-end data science project with public GitHub repository, visual charts, and README.",
-            "resume_action": "Add capstone project with bullet points highlighting dataset scale, modeling choices, and measurable impact.",
-            "completion_condition": "Project is publicly accessible with clear setup instructions, testable scripts, and documented results.",
-            "gaps_addressed": ["Data Science Capstone"],
+            "title": "End-to-End Data Science Capstone & REST API Serving",
+            "what": "Design and execute an end-to-end data science project, wrapping trained models in RESTful API endpoints (Flask/FastAPI).",
+            "why": "Recruiters require evidence of the full lifecycle: problem formulation, modeling, and production REST API serving.",
+            "learn": ["End-to-end workflow architecture", "RESTful API prediction routes (Flask/FastAPI)", "Model serialization (joblib/pickle)", "Model interpretability (feature importance/SHAP)"],
+            "practice": ["Train and compare 3 competing models", "Create a POST /predict REST endpoint returning JSON predictions"],
+            "build": "End-to-end data science project with containerized REST API serving predictions.",
+            "resume_action": "Add capstone project with bullet points highlighting dataset scale, modeling choices, and REST API deployment.",
+            "completion_condition": "Project is publicly accessible with live API prediction endpoints and documented results.",
+            "gaps_addressed": ["Data Science Capstone", "REST APIs", "Model Serving"],
             "prerequisites": ["Feature engineering and ML pipelines"],
-            "learning_outcomes": ["Deliver an end-to-end data science lifecycle project", "Interpret model results with SHAP"],
+            "learning_outcomes": ["Deliver an end-to-end data science project", "Deploy models via REST APIs"],
             "next_step": "ML System Design & Technical Interview Preparation"
         })
 
@@ -834,6 +818,21 @@ class RoadmapEngine:
                 "learning_outcomes": ["Identify and remediate OWASP Top 10 vulnerabilities", "Implement parameterized queries"],
                 "next_step": "SIEM & Security Telemetry Analysis"
             })
+
+        stages.append({
+            "title": "Vulnerability Assessment & Threat Hunting",
+            "what": "Conduct automated vulnerability scanning, manual threat hunting, and security assessments.",
+            "why": "Proactive vulnerability identification is essential to mitigate exposures before adversarial exploitation.",
+            "learn": ["Vulnerability assessment and CVSS scoring", "Nmap network scanning and port auditing", "Threat hunting methodology", "Security patching priorities"],
+            "practice": ["Execute vulnerability scanning against a sandbox host", "Draft a prioritized vulnerability remediation plan"],
+            "build": "Vulnerability assessment report with CVSS risk prioritization.",
+            "resume_action": "Add Vulnerability Assessment and Threat Hunting to security competencies.",
+            "completion_condition": "Successfully identify, document, and prioritize mitigations for discovered vulnerabilities.",
+            "gaps_addressed": ["Vulnerability Assessment", "Threat Hunting"],
+            "prerequisites": ["Networking and systems hardening"],
+            "learning_outcomes": ["Perform vulnerability assessments", "Prioritize risks via CVSS"],
+            "next_step": "SIEM & Security Telemetry Analysis"
+        })
 
         if not has_siem:
             stages.append({
