@@ -32,7 +32,11 @@ class Config:
     """Base application configuration."""
     BASE_DIR = Path(__file__).resolve().parent
     IS_VERCEL = IS_VERCEL
-    SECRET_KEY = os.environ.get('SECRET_KEY', 'resume-analyzer-phase1-dev-key-change-in-prod-2026')
+    SECRET_KEY = (
+        os.environ.get('SECRET_KEY')
+        or os.environ.get('FLASK_SECRET_KEY')
+        or 'resume-analyzer-phase1-dev-key-change-in-prod-2026'
+    )
 
     # Session & Cookie Security
     SESSION_COOKIE_HTTPONLY = True

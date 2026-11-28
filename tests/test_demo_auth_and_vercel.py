@@ -215,12 +215,17 @@ class TestDemoAuthAndVercel(unittest.TestCase):
         self.assertTrue(os.path.exists(vercel_json_path))
         with open(vercel_json_path, "r", encoding="utf-8") as f:
             vcfg = json.load(f)
-        self.assertIn("builds", vcfg)
-        self.assertIn("routes", vcfg)
-        self.assertEqual(vcfg["builds"][0]["src"], "api/index.py")
+        self.assertIn("rewrites", vcfg)
+        self.assertEqual(vcfg["rewrites"][0]["source"], "/(.*)")
+        self.assertEqual(vcfg["rewrites"][0]["destination"], "/api/index.py")
 
         from api.index import app as vercel_app
         self.assertIsNotNone(vercel_app)
+        # Ensure Flask serves static CSS assets when routed through api/index.py
+        vclient = vercel_app.test_client()
+        css_resp = vclient.get("/static/css/style.css")
+        self.assertEqual(css_resp.status_code, 200)
+        css_resp.close()
 
         # Verify _default_db_path & _default_upload_folder switch to /tmp under VERCEL=1
         import config as cfg_mod
