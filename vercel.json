@@ -1,9 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/api/index.py"
+  "framework": "flask",
+  "functions": {
+    "app.py": {
+      "includeFiles": "{templates/**,prompts/**,static/**}",
+      "maxDuration": 60
     }
-  ]
+  }
 }

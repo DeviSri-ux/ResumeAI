@@ -215,17 +215,30 @@ class TestDemoAuthAndVercel(unittest.TestCase):
         self.assertTrue(os.path.exists(vercel_json_path))
         with open(vercel_json_path, "r", encoding="utf-8") as f:
             vcfg = json.load(f)
-        self.assertIn("rewrites", vcfg)
-        self.assertEqual(vcfg["rewrites"][0]["source"], "/(.*)")
-        self.assertEqual(vcfg["rewrites"][0]["destination"], "/api/index.py")
+        self.assertEqual(vcfg.get("framework"), "flask")
+        self.assertIn("app.py", vcfg.get("functions", {}))
 
-        from api.index import app as vercel_app
-        self.assertIsNotNone(vercel_app)
-        # Ensure Flask serves static CSS assets when routed through api/index.py
-        vclient = vercel_app.test_client()
-        css_resp = vclient.get("/static/css/style.css")
-        self.assertEqual(css_resp.status_code, 200)
-        css_resp.close()
+        # Verify public/static mirrors static/ for Vercel Edge CDN serving
+        for rel_asset in ("css/design-system.css", "css/style.css", "css/search.css", "js/app.js"):
+            pub_path = os.path.join(str(Config.BASE_DIR), "public", "static", rel_asset)
+            self.assertTrue(os.path.exists(pub_path), f"Missing CDN asset: {pub_path}")
+
+        # Verify path normalization middleware rescues /api/index.py and /app.py
+        from app import _normalize_vercel_path, app as root_app
+        self.assertIsNotNone(root_app)
+        captured = {}
+        def dummy_wsgi(environ, start_response):
+            captured["path"] = environ.get("PATH_INFO")
+            return [b"ok"]
+        wrapped = _normalize_vercel_path(dummy_wsgi)
+        wrapped({"PATH_INFO": "/api/index.py"}, lambda *a: None)
+        self.assertEqual(captured["path"], "/")
+        wrapped({"PATH_INFO": "/api/index", "HTTP_X_VERCEL_ORIGINAL_PATH": "/dashboard"}, lambda *a: None)
+        self.assertEqual(captured["path"], "/dashboard")
+
+        vclient = root_app.test_client()
+        self.assertEqual(vclient.get("/static/css/style.css").status_code, 200)
+        self.assertEqual(vclient.get("/favicon.ico").status_code, 204)
 
         # Verify _default_db_path & _default_upload_folder switch to /tmp under VERCEL=1
         import config as cfg_mod

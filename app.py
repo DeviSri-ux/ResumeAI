@@ -180,9 +180,50 @@ def build_resume_summary(submission, career_data):
         "skill_gaps_total": len(skill_gaps),
     }
 
+def _normalize_vercel_path(wsgi_app):
+    """Ensure rewritten/proxy paths never leak entrypoint filenames into Flask routing."""
+    _entry_paths = {'/api/index', '/api/index.py', '/app', '/app.py'}
+
+    def _middleware(environ, start_response):
+        path = environ.get('PATH_INFO', '/') or '/'
+        if path in _entry_paths or any(path.startswith(p + '/') for p in _entry_paths):
+            orig = (
+                environ.get('HTTP_X_VERCEL_ORIGINAL_PATH')
+                or environ.get('HTTP_X_FORWARDED_URI')
+                or ''
+            )
+            if orig and not any(orig.startswith(p) for p in _entry_paths):
+                if '?' in orig:
+                    orig_path, orig_qs = orig.split('?', 1)
+                    if not environ.get('QUERY_STRING'):
+                        environ['QUERY_STRING'] = orig_qs
+                    orig = orig_path
+                environ['PATH_INFO'] = orig if orig.startswith('/') else f'/{orig}'
+            else:
+                trimmed = path
+                for p in _entry_paths:
+                    if trimmed == p:
+                        trimmed = '/'
+                        break
+                    if trimmed.startswith(p + '/'):
+                        trimmed = trimmed[len(p):]
+                        break
+                environ['PATH_INFO'] = trimmed or '/'
+            environ['SCRIPT_NAME'] = ''
+        return wsgi_app(environ, start_response)
+
+    return _middleware
+
+
 def create_app(config_class=Config):
     """Application factory for ResumeAI."""
-    app = Flask(__name__)
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    app = Flask(
+        __name__,
+        template_folder=os.path.join(base_dir, 'templates'),
+        static_folder=os.path.join(base_dir, 'static'),
+        static_url_path='/static',
+    )
     app.config.from_object(config_class)
 
     # Ensure uploads and database folders exist
@@ -201,7 +242,8 @@ def create_app(config_class=Config):
 
     if app.config.get('IS_VERCEL'):
         from werkzeug.middleware.proxy_fix import ProxyFix
-        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+        app.wsgi_app = _normalize_vercel_path(app.wsgi_app)
 
     # Register blueprints
     app.register_blueprint(career_bp)
@@ -263,6 +305,11 @@ def create_app(config_class=Config):
                 "universal_adaptive_engine"
             ]
         }), 200
+
+    @app.route('/favicon.ico', methods=['GET'])
+    def favicon():
+        """Avoid noisy 404 errors when browsers request /favicon.ico."""
+        return '', 204
 
     @app.route('/', methods=['GET'])
     def index():

@@ -143,7 +143,7 @@ ResumeAI automatically seeds a non-privileged Demo Account (`role="demo"`) on st
 - Demo credentials stay strictly server-side (configured via `DEMO_USER_EMAIL` / `DEMO_USER_PASSWORD`) and demo data is isolated from regular user accounts.
 
 ### 5. Deploying to Vercel
-ResumeAI includes `api/index.py`, `vercel.json`, and `.vercelignore` for Vercel Python serverless deployment:
+ResumeAI includes root-level `app.py`, `public/static/` (Edge CDN static assets), `vercel.json` (`framework: "flask"`), and `.vercelignore` for Vercel Python serverless deployment:
 1. Push the repository to GitHub/GitLab/Bitbucket and import it into Vercel (Root Directory: `.`).
 2. In **Vercel Project Settings -> Environment Variables**, add:
    - `SECRET_KEY` (strong random secret — required so session cookies remain valid across serverless invocations)
