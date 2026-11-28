@@ -4,31 +4,65 @@ from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent
 
-# Load environment variables from .env file before reading configuration
-load_dotenv(dotenv_path=BASE_DIR / '.env', override=True)
+# Load environment variables from .env file without overriding platform-injected variables (e.g. Vercel)
+load_dotenv(dotenv_path=BASE_DIR / '.env', override=False)
+
+IS_VERCEL = bool(os.environ.get('VERCEL') or os.environ.get('VERCEL_ENV'))
+
+
+def _default_db_path() -> str:
+    env_path = os.environ.get('DATABASE_PATH', '').strip()
+    if env_path:
+        return env_path
+    if IS_VERCEL:
+        return '/tmp/resumeai.db'
+    return os.path.join(str(BASE_DIR), 'database', 'resumes.db')
+
+
+def _default_upload_folder() -> str:
+    env_path = os.environ.get('UPLOAD_FOLDER', '').strip()
+    if env_path:
+        return env_path
+    if IS_VERCEL:
+        return '/tmp/resumeai_uploads'
+    return os.path.join(str(BASE_DIR), 'uploads')
+
 
 class Config:
     """Base application configuration."""
     BASE_DIR = Path(__file__).resolve().parent
+    IS_VERCEL = IS_VERCEL
     SECRET_KEY = os.environ.get('SECRET_KEY', 'resume-analyzer-phase1-dev-key-change-in-prod-2026')
-    
+
+    # Session & Cookie Security
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = os.environ.get('SESSION_COOKIE_SAMESITE', 'Lax')
+    SESSION_COOKIE_SECURE = IS_VERCEL or os.environ.get('SESSION_COOKIE_SECURE', 'False').lower() in ('true', '1', 't')
+    PREFERRED_URL_SCHEME = 'https' if IS_VERCEL else 'http'
+
     # Upload configurations
-    UPLOAD_FOLDER = os.path.join(str(BASE_DIR), 'uploads')
+    UPLOAD_FOLDER = _default_upload_folder()
     ALLOWED_EXTENSIONS = {'pdf', 'docx'}
     MAX_CONTENT_LENGTH = 10 * 1024 * 1024  # 10 MB limit
-    
-    # Database configurations (SQLite-ready architecture)
-    DATABASE_PATH = os.path.join(str(BASE_DIR), 'database', 'resumes.db')
-    
+
+    # Database configurations (SQLite-ready architecture; uses /tmp on Vercel serverless)
+    DATABASE_PATH = _default_db_path()
+
+    # Demo Account Configuration (server-side only; never exposed to browser JS)
+    DEMO_USER_EMAIL = os.environ.get('DEMO_USER_EMAIL', 'demo@resumeai.app')
+    DEMO_USER_NAME = os.environ.get('DEMO_USER_NAME', 'Alex Morgan')
+    DEMO_USER_PASSWORD = os.environ.get('DEMO_USER_PASSWORD', 'ResumeAI-Demo-2026!')
+
     # Application settings
     APP_NAME = "ResumeAI"
     TAGLINE = "Turn Your Resume Into a Stronger Career Profile"
     VERSION = os.environ.get('APP_VERSION', '5.0.0-milestone5')
-    BUILD_ID = os.environ.get('APP_BUILD_ID', 'build-2026.10.20-alignment-v2')
+    BUILD_ID = os.environ.get('APP_BUILD_ID', 'build-2026.09.26-m5')
+    ASSET_VERSION = os.environ.get('ASSET_VERSION', '5.0.0')
     DEBUG = os.environ.get('FLASK_DEBUG', 'False').lower() in ('true', '1', 't')
     TESTING = os.environ.get('TESTING', 'False').lower() in ('true', '1', 't')
-    TEMPLATES_AUTO_RELOAD = True
-    SEND_FILE_MAX_AGE_DEFAULT = 0
+    TEMPLATES_AUTO_RELOAD = not IS_VERCEL
+    SEND_FILE_MAX_AGE_DEFAULT = 3600 if IS_VERCEL else 0
 
     # LLM Settings (Multi-Agent Architecture)
     LLM_PROVIDER = os.environ.get('LLM_PROVIDER', 'huggingface').lower()

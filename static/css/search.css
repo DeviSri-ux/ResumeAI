@@ -198,18 +198,20 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
     margin-bottom: 1.5rem;
     padding-bottom: 0.75rem;
-    border-bottom: 1px solid var(--search-border);
+    border-bottom: 1px solid #D7E2EE;
 }
 
 .results-count {
-    color: var(--search-text-muted);
+    color: #294765;
     font-size: 0.95rem;
 }
 
 .results-count strong {
-    color: var(--search-text-main);
+    color: #102A43;
 }
 
 .search-mode-tag {
@@ -217,17 +219,18 @@
     align-items: center;
     gap: 0.4rem;
     font-size: 0.8rem;
-    color: var(--search-accent);
-    background: rgba(129, 140, 248, 0.1);
-    padding: 0.25rem 0.6rem;
-    border-radius: 4px;
-    font-weight: 500;
+    color: #1D4ED8;
+    background: #EFF6FF;
+    border: 1px solid #BFDBFE;
+    padding: 0.25rem 0.65rem;
+    border-radius: 6px;
+    font-weight: 700;
 }
 
 /* Cards Grid */
 .search-cards-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
     gap: 1.25rem;
 }
 

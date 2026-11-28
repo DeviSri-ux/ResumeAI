@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const targetRoleInput = document.getElementById('targetRoleInput');
     const rolePills = document.querySelectorAll('.role-pill');
     
-    const jdTextarea = document.getElementById('jobDescriptionInput');
+    const jdTextarea = document.getElementById('jdInput') || document.getElementById('jobDescriptionInput');
     const jdCounter = document.getElementById('jdCounter');
     
     const uploadForm = document.getElementById('resumeUploadForm');
@@ -49,17 +49,51 @@ document.addEventListener('DOMContentLoaded', () => {
     
     const mobileMenuBtn = document.getElementById('mobileMenuBtn');
     const navMenu = document.getElementById('navMenu');
+    const globalSidebar = document.getElementById('globalSidebar');
+    const sidebarBackdrop = document.getElementById('sidebarBackdrop');
 
     // Constants
     const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
     const ALLOWED_EXTENSIONS = ['pdf', 'docx'];
 
     // -------------------------------------------------------------------------
-    // Mobile Menu Toggle
+    // Mobile Menu & Sidebar Drawer Toggle
     // -------------------------------------------------------------------------
-    if (mobileMenuBtn && navMenu) {
+    function setSidebarOpen(isOpen) {
+        if (globalSidebar) {
+            globalSidebar.classList.toggle('open', isOpen);
+        }
+        if (sidebarBackdrop) {
+            sidebarBackdrop.classList.toggle('open', isOpen);
+        }
+        if (mobileMenuBtn) {
+            mobileMenuBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        }
+    }
+
+    if (mobileMenuBtn && globalSidebar) {
+        mobileMenuBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isOpen = !globalSidebar.classList.contains('open');
+            setSidebarOpen(isOpen);
+        });
+    } else if (mobileMenuBtn && navMenu) {
         mobileMenuBtn.addEventListener('click', () => {
             navMenu.classList.toggle('open');
+        });
+    }
+
+    if (sidebarBackdrop) {
+        sidebarBackdrop.addEventListener('click', () => setSidebarOpen(false));
+    }
+
+    if (globalSidebar) {
+        globalSidebar.querySelectorAll('.ref-nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth <= 900) {
+                    setSidebarOpen(false);
+                }
+            });
         });
     }
 
@@ -611,13 +645,17 @@ document.addEventListener('DOMContentLoaded', () => {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
+                        'Accept': 'application/json',
                         'X-Requested-With': 'XMLHttpRequest'
                     },
                     body: JSON.stringify(payload)
                 })
-                .then(res => res.json())
-                .then(data => {
-                    if (data.success) {
+                .then(async res => {
+                    const data = await res.json().catch(() => ({}));
+                    return { ok: res.ok, data };
+                })
+                .then(({ ok, data }) => {
+                    if (ok && data.success) {
                         if (authAlert) {
                             authAlert.style.display = 'block';
                             authAlert.style.background = '#DCFCE7';
@@ -627,7 +665,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         }
                         setTimeout(() => {
                             window.location.href = data.redirect_url || '/dashboard';
-                        }, 600);
+                        }, 450);
                     } else {
                         if (submitBtn) {
                             submitBtn.disabled = false;
@@ -642,7 +680,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         }
                     }
                 })
-                .catch(err => {
+                .catch(() => {
                     if (submitBtn) {
                         submitBtn.disabled = false;
                         submitBtn.textContent = isSignupMode ? 'Create Free Account' : 'Log In to Workspace';
@@ -658,6 +696,40 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
     }
+
+    // One-click Demo Login handler (works across landing page, login page, and auth modal)
+    document.querySelectorAll('.js-demo-login-form').forEach(form => {
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const btn = form.querySelector('button[type="submit"]');
+            const origHtml = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'Launching Demo Workspace...';
+            }
+            try {
+                const res = await fetch(form.action || '/auth/demo', {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok && data.success) {
+                    window.location.href = data.redirect_url || '/dashboard';
+                    return;
+                }
+                showToast('error', data.message || 'Could not start demo session.');
+            } catch (err) {
+                showToast('error', 'Network error while starting demo session.');
+            }
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+            }
+        });
+    });
 
     // The "Coming Next" feature modal was removed: every feature it gated is
     // live. nav-feature-trigger now only normalises Study/Practice navigation.
@@ -687,6 +759,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
             if (authModal) authModal.style.display = 'none';
+            setSidebarOpen(false);
         }
     });
 

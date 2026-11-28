@@ -192,6 +192,16 @@ def create_app(config_class=Config):
     # Initialize SQLite database schema
     with app.app_context():
         init_db()
+        if not app.config.get('TESTING'):
+            try:
+                from services.demo_service import ensure_demo_account_seeded
+                ensure_demo_account_seeded()
+            except Exception as demo_err:
+                app.logger.warning(f"Demo account startup seed notice: {demo_err}")
+
+    if app.config.get('IS_VERCEL'):
+        from werkzeug.middleware.proxy_fix import ProxyFix
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
 
     # Register blueprints
     app.register_blueprint(career_bp)
@@ -210,6 +220,11 @@ def create_app(config_class=Config):
             "current_learning_language": {"code": "en", "name": "English", "native_name": "English", "direction": "ltr", "flag": "🇬🇧"},
             "supported_learning_languages": [{"code": "en", "name": "English", "native_name": "English", "direction": "ltr", "flag": "🇬🇧"}],
             "active_learning_language_code": "en",
+            "is_authenticated": bool(session.get('user_id')),
+            "current_user_name": session.get('user_name') or 'Learner',
+            "current_user_email": session.get('user_email') or '',
+            "current_user_role": session.get('user_role') or 'guest',
+            "is_demo_user": bool(session.get('is_demo')),
             "t": lambda key, **kw: t(key, **kw),
             "translate": lambda key, **kw: t(key, **kw),
         }
@@ -771,6 +786,15 @@ def create_app(config_class=Config):
             flash("Please provide a valid target role.", "error")
             return redirect(url_for('roadmap_view', id=submission_id))
 
+        current_user_id = session.get('user_id')
+        if current_user_id:
+            from database.db import submission_belongs_to_user
+            if not submission_belongs_to_user(submission_id, current_user_id):
+                if request.is_json:
+                    return jsonify({"success": False, "error": "Access denied."}), 403
+                flash("You do not have permission to update another user's roadmap.", "error")
+                return redirect(url_for('dashboard_view'))
+
         from database.db import get_db_connection
         conn = get_db_connection()
         try:
@@ -1004,10 +1028,95 @@ def create_app(config_class=Config):
             active_page='progress'
         )
 
+    @app.route('/login', methods=['GET'])
+    def login_page():
+        """Render dedicated Sign In & Demo Login page."""
+        return render_template('auth/login.html', active_page='login')
+
+    @app.route('/signup', methods=['GET'])
+    def signup_page():
+        """Render dedicated Create Account page."""
+        return render_template('auth/signup.html', active_page='signup')
+
+    @app.route('/privacy', methods=['GET'])
+    def privacy_page():
+        """Render Privacy Policy information page."""
+        return render_template(
+            'legal/info.html',
+            page_title='Privacy Policy',
+            page_badge='Data & Privacy',
+            page_subtitle='How ResumeAI handles uploaded resumes, account data, and session security.',
+            sections=[
+                {
+                    'heading': 'Resume & Document Isolation',
+                    'body': 'Uploaded PDF and DOCX resumes are parsed to extract structured skills and career roadmap milestones. Authenticated accounts are strictly isolated so no account can view or modify another user\'s resume records.'
+                },
+                {
+                    'heading': 'Demo Account Separation',
+                    'body': 'The built-in Demo Account uses pre-seeded sample career data and runs in an isolated demo role separate from personal user accounts.'
+                },
+                {
+                    'heading': 'Credential & API Key Protection',
+                    'body': 'Passwords are stored using cryptographic salted hashes (Werkzeug PBKDF2/scrypt). Third-party AI provider tokens are kept strictly server-side and automatically redacted from logs.'
+                },
+            ],
+            active_page='landing'
+        )
+
+    @app.route('/terms', methods=['GET'])
+    def terms_page():
+        """Render Terms of Service information page."""
+        return render_template(
+            'legal/info.html',
+            page_title='Terms of Service',
+            page_badge='Platform Guidelines',
+            page_subtitle='Intended usage and evidence-based evaluation principles for ResumeAI.',
+            sections=[
+                {
+                    'heading': 'Evidence-Grounded Analysis',
+                    'body': 'ResumeAI evaluates your uploaded resume strictly against stated content and industry role benchmarks. Recommendations are advisory career guidance tools.'
+                },
+                {
+                    'heading': 'Acceptable Use',
+                    'body': 'Only upload documents you have the right to analyze. Automated scraping, unauthorized access attempts across accounts, or uploading non-resume executables is prohibited.'
+                },
+                {
+                    'heading': 'Serverless & Demo Environment Notice',
+                    'body': 'On demonstration deployments, temporary uploaded files and demo session changes may reset between serverless cold starts, while the seeded demo workspace remains available.'
+                },
+            ],
+            active_page='landing'
+        )
+
+    @app.route('/help', methods=['GET'])
+    def help_page():
+        """Render Help & Quick Start Guide page."""
+        return render_template(
+            'legal/info.html',
+            page_title='Help & Quick Start',
+            page_badge='Support Center',
+            page_subtitle='Get the most out of ResumeAI in four guided steps.',
+            sections=[
+                {
+                    'heading': '1. Try the Demo or Sign In',
+                    'body': 'Click "Try Demo Account" from the Login page or account modal to explore a pre-populated Full Stack Developer workspace, or create your own free account.'
+                },
+                {
+                    'heading': '2. Upload Your Resume (PDF or DOCX)',
+                    'body': 'Open Resume Analyzer, select a PDF or DOCX file (up to 10 MB), choose your target role, and optionally paste a job description for requirement matching.'
+                },
+                {
+                    'heading': '3. Follow Your Career Roadmap',
+                    'body': 'Review your verified skills and prioritized skill gaps in Career Intelligence, then step through Study Center, Practice Center, and Quiz Center in roadmap order.'
+                },
+            ],
+            active_page='help'
+        )
+
     @app.route('/auth/signup', methods=['POST'])
     @app.route('/auth/register', methods=['POST'])
     def auth_signup():
-        """Handle real user account registration."""
+        """Handle real user account registration with proper validation."""
         is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest' or \
                   'application/json' in request.headers.get('Accept', '') or \
                   request.is_json
@@ -1017,31 +1126,38 @@ def create_app(config_class=Config):
         password = (data.get('password') or '').strip()
         name = (data.get('name') or '').strip()
 
-        if not email or '@' not in email:
+        if not email or '@' not in email or '.' not in email.split('@')[-1]:
             msg = "Please provide a valid email address."
             if is_ajax:
                 return jsonify({'success': False, 'message': msg}), 400
             flash(msg, 'error')
-            return redirect(url_for('dashboard_view'))
+            return redirect(url_for('signup_page'))
 
-        if not password or len(password) < 4:
-            password = 'password123'
+        if not password or len(password) < 6:
+            msg = "Password must be at least 6 characters long."
+            if is_ajax:
+                return jsonify({'success': False, 'message': msg}), 400
+            flash(msg, 'error')
+            return redirect(url_for('signup_page'))
 
         from database.auth_db import get_user_by_email, create_user
         existing = get_user_by_email(email)
         if existing:
-            from database.auth_db import verify_user_credentials
-            user = verify_user_credentials(email, password)
-            if not user:
-                # If existing user logging in or switching, retrieve existing
-                user = existing
-        else:
-            user = create_user(email, password, name or email.split('@')[0].capitalize())
+            msg = "An account with this email already exists. Please log in instead."
+            if is_ajax:
+                return jsonify({'success': False, 'message': msg}), 409
+            flash(msg, 'error')
+            return redirect(url_for('login_page'))
+
+        user = create_user(email, password, name or email.split('@')[0].capitalize(), role='user', is_demo=False)
 
         # Establish session
         session['user_id'] = user['id']
         session['user_email'] = user['email']
         session['user_name'] = user['name']
+        session['user_role'] = user.get('role', 'user')
+        session['is_demo'] = False
+        session['avatar_id'] = user.get('avatar_id', 'starter_scholar')
 
         # Carry forward guest learning language to newly created user
         guest_lang = session.get('learning_language')
@@ -1065,7 +1181,13 @@ def create_app(config_class=Config):
             return jsonify({
                 'success': True,
                 'message': success_msg,
-                'user': {"id": user['id'], "email": user['email'], "name": user['name']},
+                'user': {
+                    "id": user['id'],
+                    "email": user['email'],
+                    "name": user['name'],
+                    "role": user.get('role', 'user'),
+                    "is_demo": False,
+                },
                 'redirect_url': url_for('dashboard_view')
             }), 200
         flash(success_msg, 'success')
@@ -1073,7 +1195,7 @@ def create_app(config_class=Config):
 
     @app.route('/auth/login', methods=['POST'])
     def auth_login():
-        """Handle user login and session restoration."""
+        """Handle user login with strict credential verification and session restoration."""
         is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest' or \
                   'application/json' in request.headers.get('Accept', '') or \
                   request.is_json
@@ -1082,28 +1204,29 @@ def create_app(config_class=Config):
         email = (data.get('email') or '').strip().lower()
         password = (data.get('password') or '').strip()
 
-        if not email:
-            msg = "Email is required."
+        if not email or not password:
+            msg = "Both email and password are required."
             if is_ajax:
                 return jsonify({'success': False, 'message': msg}), 400
             flash(msg, 'error')
-            return redirect(url_for('dashboard_view'))
+            return redirect(url_for('login_page'))
 
-        password = password or 'password123'
-
-        from database.auth_db import verify_user_credentials, get_user_by_email, create_user
+        from database.auth_db import verify_user_credentials
         user = verify_user_credentials(email, password)
         if not user:
-            existing = get_user_by_email(email)
-            if existing:
-                user = existing
-            else:
-                user = create_user(email, password, email.split('@')[0].capitalize())
+            msg = "Invalid email or password. Please check your credentials or try the Demo Account."
+            if is_ajax:
+                return jsonify({'success': False, 'message': msg}), 401
+            flash(msg, 'error')
+            return redirect(url_for('login_page'))
 
         # Establish session
         session['user_id'] = user['id']
         session['user_email'] = user['email']
         session['user_name'] = user['name']
+        session['user_role'] = user.get('role', 'user')
+        session['is_demo'] = bool(user.get('is_demo'))
+        session['avatar_id'] = user.get('avatar_id', 'starter_scholar')
 
         # Restore or carry forward learning language preference
         from database.auth_db import update_user_learning_language
@@ -1133,7 +1256,66 @@ def create_app(config_class=Config):
             return jsonify({
                 'success': True,
                 'message': success_msg,
-                'user': {"id": user['id'], "email": user['email'], "name": user['name']},
+                'user': {
+                    "id": user['id'],
+                    "email": user['email'],
+                    "name": user['name'],
+                    "role": user.get('role', 'user'),
+                    "is_demo": bool(user.get('is_demo')),
+                },
+                'redirect_url': url_for('dashboard_view')
+            }), 200
+        flash(success_msg, 'success')
+        return redirect(url_for('dashboard_view'))
+
+    @app.route('/auth/demo', methods=['POST'])
+    def auth_demo():
+        """
+        Sign in as the pre-seeded, non-privileged Demo Account.
+        Ensures demo data exists even on fresh serverless cold starts,
+        verifies credentials server-side, and isolates demo data from real users.
+        """
+        is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest' or \
+                  'application/json' in request.headers.get('Accept', '') or \
+                  request.is_json
+
+        try:
+            from services.demo_service import authenticate_demo_user
+            from database.db import get_user_latest_submission_id
+            user = authenticate_demo_user()
+        except Exception as err:
+            app.logger.error("Demo authentication error: %s", err)
+            msg = "Unable to start demo session right now. Please try again."
+            if is_ajax:
+                return jsonify({'success': False, 'message': msg}), 500
+            flash(msg, 'error')
+            return redirect(url_for('login_page'))
+
+        session['user_id'] = user['id']
+        session['user_email'] = user['email']
+        session['user_name'] = user['name']
+        session['user_role'] = user.get('role', 'demo')
+        session['is_demo'] = True
+        session['avatar_id'] = user.get('avatar_id', 'career_architect')
+
+        own_submission_id = get_user_latest_submission_id(user['id'])
+        if own_submission_id:
+            session['last_submission_id'] = own_submission_id
+        else:
+            session.pop('last_submission_id', None)
+
+        success_msg = f"Signed in to Demo Workspace as {user['name']}."
+        if is_ajax:
+            return jsonify({
+                'success': True,
+                'message': success_msg,
+                'user': {
+                    "id": user['id'],
+                    "email": user['email'],
+                    "name": user['name'],
+                    "role": user.get('role', 'demo'),
+                    "is_demo": True,
+                },
                 'redirect_url': url_for('dashboard_view')
             }), 200
         flash(success_msg, 'success')
@@ -1148,6 +1330,9 @@ def create_app(config_class=Config):
         session.pop('user_id', None)
         session.pop('user_email', None)
         session.pop('user_name', None)
+        session.pop('user_role', None)
+        session.pop('is_demo', None)
+        session.pop('avatar_id', None)
         session.pop('last_submission_id', None)
         msg = "You have been safely signed out."
         if is_ajax:

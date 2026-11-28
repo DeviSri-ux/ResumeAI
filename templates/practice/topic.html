@@ -63,7 +63,7 @@
         {% if topic.revision_summary.common_mistakes %}
         <div class="revision-mistakes-box">
             <div class="revision-mistakes-title">⚠️ Common Pitfalls to Watch For:</div>
-            <ul style="margin: 0 0 0 1rem; color: #fde68a; font-size: 0.9rem; line-height: 1.45;">
+            <ul style="margin: 0 0 0 1rem; color: #78350F; font-size: 0.9rem; line-height: 1.5;">
                 {% for mistake in topic.revision_summary.common_mistakes %}
                 <li>{{ mistake }}</li>
                 {% endfor %}
@@ -107,7 +107,7 @@
                 </label>
                 <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
                     {% for p_type in topic.supported_types %}
-                    <span style="background: rgba(255, 255, 255, 0.06); padding: 0.35rem 0.75rem; border-radius: 6px; font-size: 0.85rem; color: var(--prac-primary-ink);">
+                    <span style="background: #FFF7ED; border: 1px solid #FED7AA; padding: 0.35rem 0.75rem; border-radius: 6px; font-size: 0.85rem; font-weight: 600; color: var(--prac-primary-ink);">
                         ✓ {{ p_type.replace('_', ' ')|capitalize }}
                     </span>
                     {% endfor %}

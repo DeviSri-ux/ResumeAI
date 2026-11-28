@@ -72,6 +72,11 @@
                     <a class="lp-btn lp-btn-light" href="{{ url_for('analyzer_view') }}" id="lpHeroPrimaryCta">
                         {{ t('landing.cta_primary') }}
                     </a>
+                    <form method="POST" action="{{ url_for('auth_demo') }}" class="js-demo-login-form" style="display:inline-flex;margin:0;">
+                        <button type="submit" class="lp-btn lp-btn-outline-light" id="lpHeroDemoBtn">
+                            Try Live Demo &rarr;
+                        </button>
+                    </form>
                     <a class="lp-btn lp-btn-outline-light" href="#how-it-works" id="lpHeroSecondaryCta">
                         {{ t('landing.cta_secondary') }}
                     </a>
@@ -353,8 +358,9 @@
                     <button type="button" data-open-auth="login" class="lp-footer-btn">Login</button>
                     <button type="button" data-open-auth="signup" class="lp-footer-btn">Get Started</button>
                 {% endif %}
-                <a href="#">Privacy</a>
-                <a href="#">Terms</a>
+                <a href="{{ url_for('privacy_page') }}">Privacy</a>
+                <a href="{{ url_for('terms_page') }}">Terms</a>
+                <a href="{{ url_for('help_page') }}">Help</a>
             </nav>
         </div>
     </footer>

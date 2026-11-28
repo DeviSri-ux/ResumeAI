@@ -141,7 +141,7 @@
         </div>
 
         {% if data.filtered_topics %}
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 1.5rem;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 1.5rem;">
             {% for topic in data.filtered_topics %}
             <div class="roadmap-quiz-card" style="background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 16px; padding: 1.65rem; box-shadow: 0 4px 14px rgba(35, 65, 100, 0.05); display: flex; flex-direction: column; justify-content: space-between;">
                 <div>
@@ -200,7 +200,7 @@
             </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 1.5rem;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 1.5rem;">
             {% for item in data.roadmap_sequence %}
             <div class="roadmap-quiz-card" style="background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 16px; padding: 1.65rem; box-shadow: 0 4px 14px rgba(35, 65, 100, 0.05); display: flex; flex-direction: column; justify-content: space-between; position: relative;">
                 <div>
@@ -291,7 +291,7 @@
             <h3 style="font-size: 1.2rem; font-weight: 700; color: #102A43; margin: 0;">{{ t('quiz.recent_submissions') }}</h3>
             <a href="{{ url_for('quiz.quiz_history_view') }}" style="color: #6B21A8; font-size: 0.88rem; text-decoration: none;">{{ t('quiz.view_full_history') }} &rarr;</a>
         </div>
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 1rem;">
             {% for item in data.recent_history %}
             <div class="quiz-metric-card" style="padding: 1rem 1.25rem;">
                 <div style="display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--quiz-text-subtle);">
@@ -300,7 +300,7 @@
                 </div>
                 <div style="font-size: 1.05rem; font-weight: 700; color: #102A43;">{{ item.topic_title or 'Mixed Assessment' }}</div>
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.5rem;">
-                    <span style="font-size: 0.9rem; font-weight: 700; color: {% if item.accuracy >= 80 %}#34d399{% elif item.accuracy < 60 %}#f87171{% else %}#fbbf24{% endif %};">
+                    <span style="font-size: 0.9rem; font-weight: 700; color: {% if item.accuracy >= 80 %}#047857{% elif item.accuracy < 60 %}#B91C1C{% else %}#B45309{% endif %};">
                         Score: {{ item.score }}/{{ item.total_questions }} ({{ item.accuracy }}%)
                     </span>
                     <a href="{{ url_for('quiz.quiz_result_view', session_id=item.id) }}" class="btn-quiz-secondary" style="font-size: 0.75rem; padding: 0.2rem 0.5rem;">

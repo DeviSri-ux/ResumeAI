@@ -15,14 +15,14 @@
     <!-- TOP CONTEXTUAL NAV (BACK + SEARCH) -->
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.75rem;">
         <a href="{{ url_for('study.course_detail_view', course_id=topic.course_id) }}" class="back-link" style="display: inline-flex; align-items: center; gap: 0.5rem; color: #0369A1; text-decoration: none; font-size: 0.92rem; font-weight: 700;">
-            <i class="fas fa-arrow-left"></i> &larr; {{ t('study.back_to_course') }} {{ topic.course_title }}
+            <i class="fas fa-arrow-left"></i> {{ t('study.back_to_course') }} {{ topic.course_title }}
         </a>
         <div style="display: flex; gap: 0.6rem; align-items: center;">
             <a href="{{ url_for('study.study_hub_view') }}" style="color: #526B84; font-size: 0.85rem; text-decoration: none; font-weight: 600;">
                 {{ t('nav.study_center') }}
             </a>
             <button type="button" onclick="document.getElementById('navGlobalSearchTrigger')?.click()" class="btn-card-action" style="padding: 0.4rem 0.85rem; font-size: 0.85rem; font-weight: 700; background: #FFFFFF; color: #102A43; border: 1px solid #D7E2EE; border-radius: 8px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.04);">
-                🔍 {{ t('study.search_ctrl_k') }}
+                <i class="fas fa-search"></i> {{ t('study.search_ctrl_k') }}
             </button>
         </div>
     </div>
@@ -485,7 +485,7 @@
             </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1rem;">
             <a href="/practice/topic/{{ topic.slug }}" class="study-btn" id="btnNextActionPractice" style="background: #F0FDF4; border: 1px solid #BBF7D0; color: #166534; padding: 1.25rem; border-radius: 12px; display: flex; flex-direction: column; align-items: flex-start; text-decoration: none; transition: all 0.2s;">
                 <span style="font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #15803D; margin-bottom: 0.4rem;">
                     {{ t('study.step1_practice') }}

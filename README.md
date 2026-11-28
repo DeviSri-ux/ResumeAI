@@ -87,6 +87,14 @@ Configuration is managed via environment variables. See [`.env.example`](file://
 
 | Variable | Description | Default / Example |
 | :--- | :--- | :--- |
+| `SECRET_KEY` | Flask session signing secret (required in production) | Random 32+ char secret |
+| `FLASK_DEBUG` | Enable/disable Flask debug mode | `False` |
+| `SESSION_COOKIE_SECURE` | Enforce HTTPS-only session cookies | `True` on Vercel |
+| `DEMO_USER_EMAIL` | Demo account email seeded on startup | `demo@resumeai.app` |
+| `DEMO_USER_NAME` | Display name for the seeded demo user | `Alex Morgan` |
+| `DEMO_USER_PASSWORD` | Server-side password for the seeded demo user | Set in Vercel env vars |
+| `DATABASE_PATH` | Optional SQLite path override | `./database/resumes.db` (or `/tmp/resumeai.db` on Vercel) |
+| `UPLOAD_FOLDER` | Optional upload folder override | `./uploads` (or `/tmp/resumeai_uploads` on Vercel) |
 | `LLM_PROVIDER` | Provider adapter (`huggingface`, `gemini`, `openai`, or `mock`) | `huggingface` |
 | `HF_API_KEY` | Hugging Face API key for router inference | `hf_...` |
 | `HF_MODEL` | Hugging Face active model | `Qwen/Qwen2.5-Coder-32B-Instruct` |
@@ -94,10 +102,8 @@ Configuration is managed via environment variables. See [`.env.example`](file://
 | `GEMINI_API_KEY` | Alternative Google Gemini API key | `AIzaSy...` |
 | `GEMINI_MODEL` | Google Gemini model identifier | `gemini-3-flash-preview` |
 | `OPENAI_API_KEY` | Alternative OpenAI API key | `sk-...` |
-| `LLM_TIMEOUT` | Request timeout in seconds | `60` |
+| `LLM_TIMEOUT` | Request timeout in seconds | `30` |
 | `LLM_MAX_RETRIES` | Controlled retry attempts | `2` |
-| `SECRET_KEY` | Flask session secret key | Auto-generated dev key |
-| `FLASK_DEBUG` | Enable/disable Flask debug mode | `False` |
 
 ---
 
@@ -130,7 +136,25 @@ python app.py
 
 Visit `http://127.0.0.1:5000` in your web browser.
 
-### 4. Production Deployment Notes
+### 4. Demo Login (Local & Deployed)
+ResumeAI automatically seeds a non-privileged Demo Account (`role="demo"`) on startup and via `POST /auth/demo`:
+- Click **Try Live Demo** on `/`, **Try Demo Account** on `/login` or `/signup`, or open the account modal from any page header.
+- The demo user (`Alex Morgan`, `Full Stack Developer` track) comes pre-seeded with a sample analyzed resume, verified skills, prioritized skill gaps, 7-stage career roadmap, and sample study/quiz progress.
+- Demo credentials stay strictly server-side (configured via `DEMO_USER_EMAIL` / `DEMO_USER_PASSWORD`) and demo data is isolated from regular user accounts.
+
+### 5. Deploying to Vercel
+ResumeAI includes `api/index.py`, `vercel.json`, and `.vercelignore` for Vercel Python serverless deployment:
+1. Push the repository to GitHub/GitLab/Bitbucket and import it into Vercel (Root Directory: `.`).
+2. In **Vercel Project Settings -> Environment Variables**, add:
+   - `SECRET_KEY` (strong random secret — required so session cookies remain valid across serverless invocations)
+   - `FLASK_DEBUG=False`
+   - `SESSION_COOKIE_SECURE=True`
+   - `DEMO_USER_PASSWORD` (custom server-side demo password)
+   - `LLM_PROVIDER` and your provider key (`HF_API_KEY` or `GEMINI_API_KEY` or `OPENAI_API_KEY`, or `LLM_PROVIDER=mock`)
+3. Deploy. On Vercel (`VERCEL=1`), ResumeAI automatically configures `ProxyFix`, HTTPS secure cookies, `/tmp/resumeai.db`, `/tmp/resumeai_uploads`, and idempotent startup seeding of catalogs and the demo account.
+4. **Important Persistence Note**: Vercel Serverless `/tmp` storage is ephemeral across cold starts. The demo workspace re-seeds automatically on every cold start, whereas user-created accounts and uploads saved only to `/tmp` will not persist across cold-start instances unless an external persistent database/storage backend is attached.
+
+### 6. Production Deployment Notes (Self-Hosted WSGI)
 - Use a production WSGI server such as **Waitress** (Windows) or **Gunicorn** (Linux).
 - Ensure `FLASK_DEBUG=False` in production environments.
 - Set a strong, randomly generated `SECRET_KEY`.

@@ -44,7 +44,7 @@
             </div>
 
             <!-- Edit Display Name Action Form -->
-            <div style="background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 14px; padding: 1.25rem 1.5rem; min-width: 280px;">
+            <div style="background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 14px; padding: 1.25rem 1.5rem; min-width: min(100%, 280px); flex: 1 1 280px; max-width: 420px;">
                 <div style="font-size: 0.75rem; font-weight: 800; color: #93C5FD; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.5rem;">Edit Display Name</div>
                 <div style="display: flex; gap: 0.5rem;">
                     <input type="text" id="inputEditDisplayName" value="{{ user_name or '' }}" placeholder="Enter preferred name..." style="flex: 1; padding: 0.5rem 0.75rem; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.12); color: #FFFFFF; font-size: 0.9rem; outline: none;">
@@ -58,7 +58,7 @@
     </div>
 
     <!-- 2. RECOGNITION STATS STRIP -->
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; margin-bottom: 2.5rem;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 1.25rem; margin-bottom: 2.5rem;">
         <div style="background: #FFFFFF; border: 1px solid #D7E2EE; border-radius: 16px; padding: 1.4rem; box-shadow: 0 4px 14px rgba(35, 65, 100, 0.05); border-left: 4px solid #168CFF;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                 <span style="font-size: 0.76rem; font-weight: 800; color: #526B84; text-transform: uppercase; letter-spacing: 0.05em;">Total Experience</span>
@@ -107,7 +107,7 @@
             </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.25rem;" id="avatarGridContainer">
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 1.25rem;" id="avatarGridContainer">
             {% for av in gamification.avatars %}
             <div id="avatar-card-{{ av.id }}" style="background: {% if av.is_selected %}#F0FDF4{% else %}#FFFFFF{% endif %}; border: 2px solid {% if av.is_selected %}#16B878{% elif av.is_unlocked %}#CBD5E1{% else %}#E2E8F0{% endif %}; border-radius: 16px; padding: 1.35rem; display: flex; flex-direction: column; justify-content: space-between; position: relative; transition: all 0.2s;">
                 <div>
@@ -159,7 +159,7 @@
         </div>
 
         {% if gamification.badges %}
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.25rem;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 1.25rem;">
             {% for badge in gamification.badges %}
             <div style="background: #FFFFFF; border: 1px solid #D7E2EE; border-left: 5px solid #16B878; border-radius: 14px; padding: 1.35rem; box-shadow: 0 3px 12px rgba(35, 65, 100, 0.04); display: flex; gap: 1rem; align-items: flex-start;">
                 <div style="font-size: 2rem; line-height: 1;">{{ badge.icon or '🏅' }}</div>

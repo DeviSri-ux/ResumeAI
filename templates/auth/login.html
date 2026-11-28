@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In - ResumeAI{% endblock %}
+
+{% block app_header %}
+<header class="lp-nav" id="lpNav">
+    <div class="lp-nav-inner">
+        <a class="lp-brand" href="{{ url_for('index') }}">
+            <span class="lp-brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="8" y1="13" x2="15" y2="13"></line>
+                    <line x1="8" y1="17" x2="13" y2="17"></line>
+                </svg>
+            </span>
+            <span class="lp-brand-text">Resume<em>AI</em></span>
+        </a>
+        <div class="lp-nav-actions">
+            <a class="lp-btn lp-btn-ghost" href="{{ url_for('index') }}">Home</a>
+            <a class="lp-btn lp-btn-primary" href="{{ url_for('signup_page') }}">Create Account</a>
+        </div>
+    </div>
+</header>
+{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="auth-page-shell">
+    <div class="auth-page-card">
+        <div class="auth-page-header">
+            <div class="auth-page-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                    <polyline points="10 17 15 12 10 7"></polyline>
+                    <line x1="15" y1="12" x2="3" y2="12"></line>
+                </svg>
+            </div>
+            <h1 class="auth-page-title">Sign In to ResumeAI</h1>
+            <p class="auth-page-subtitle">Access your personal resume intelligence, skill gaps, and career growth roadmap.</p>
+        </div>
+
+        {% if is_authenticated %}
+        <div class="auth-page-banner is-info">
+            <div>
+                <strong>Signed in as {{ current_user_name }}</strong>
+                <span>({{ current_user_email }}{% if is_demo_user %} &bull; Demo Account{% endif %})</span>
+            </div>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.6rem;">
+                <a href="{{ url_for('dashboard_view') }}" class="btn btn-primary btn-sm">Go to Workspace &rarr;</a>
+                <a href="{{ url_for('auth_logout') }}" class="btn btn-secondary btn-sm">Sign Out</a>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Primary One-Click Demo Login -->
+        <div class="auth-demo-callout">
+            <div class="auth-demo-copy">
+                <span class="auth-demo-badge">Instant Reviewer Access</span>
+                <p>Explore the full platform immediately with pre-populated resume intelligence, roadmap stages, and progress metrics.</p>
+            </div>
+            <form method="POST" action="{{ url_for('auth_demo') }}" class="js-demo-login-form">
+                <button type="submit" class="btn-demo-login" id="pageDemoLoginBtn">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                    </svg>
+                    Try Demo Account
+                </button>
+            </form>
+        </div>
+
+        <div class="auth-divider"><span>or sign in with email</span></div>
+
+        <form method="POST" action="{{ url_for('auth_login') }}" class="auth-page-form" id="pageLoginForm">
+            <div class="form-group">
+                <label class="auth-page-label" for="pageLoginEmail">Email Address</label>
+                <input type="email" id="pageLoginEmail" name="email" class="auth-page-input" placeholder="you@domain.com" required autocomplete="email">
+            </div>
+            <div class="form-group">
+                <label class="auth-page-label" for="pageLoginPass">Password</label>
+                <input type="password" id="pageLoginPass" name="password" class="auth-page-input" placeholder="Enter your password" required autocomplete="current-password">
+            </div>
+            <button type="submit" class="btn btn-primary btn-block" id="pageLoginSubmitBtn">Sign In to Workspace</button>
+        </form>
+
+        <p class="auth-page-footer-note">
+            New to ResumeAI? <a href="{{ url_for('signup_page') }}">Create a free account</a>
+        </p>
+    </div>
+</section>
+{% endblock %}
+
+{% block app_footer %}
+<footer class="lp-footer">
+    <div class="lp-container lp-footer-inner">
+        <div class="lp-footer-brand">
+            <span class="lp-brand-text">Resume<em>AI</em></span>
+            <p class="lp-footer-tagline">Understand your resume. Discover your gaps. Build your future.</p>
+        </div>
+        <nav class="lp-footer-links" aria-label="Footer navigation">
+            <a href="{{ url_for('index') }}">Home</a>
+            <a href="{{ url_for('privacy_page') }}">Privacy</a>
+            <a href="{{ url_for('terms_page') }}">Terms</a>
+            <a href="{{ url_for('help_page') }}">Help</a>
+        </nav>
+    </div>
+</footer>
+{% endblock %}
+

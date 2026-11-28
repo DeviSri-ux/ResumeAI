@@ -76,7 +76,7 @@
     </div>
 
     <!-- 2. THREE CLARITY PILLARS (WHERE AM I, WHAT AM I MISSING, WHAT TO DO TODAY) -->
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem; margin-bottom: 2rem;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 1.25rem; margin-bottom: 2rem;">
         
         <!-- A. WHERE AM I? -->
         <div class="white-info-card" style="border-radius: 14px; border: 1px solid #D7E2EE; padding: 1.25rem; box-shadow: 0 4px 14px rgba(35, 65, 100, 0.06);">
@@ -215,7 +215,7 @@
                     <span style="display: block; font-size: 0.78rem; font-weight: 800; color: #102A43; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.6rem;">
                         {{ t('roadmap.required_concepts') }}
                     </span>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.75rem;">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 0.75rem;">
                         {% for item in stage.learn %}
                         <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 0.75rem; display: flex; flex-direction: column; justify-content: space-between;">
                             <div>
@@ -245,7 +245,7 @@
                 {% endif %}
 
                 <!-- Project & Resume Evidence Proof -->
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0.85rem; font-size: 0.85rem;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 0.85rem; font-size: 0.85rem;">
                     {% if stage.build or stage.practice %}
                     <div style="background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 8px; padding: 0.75rem;">
                         <strong style="color: #B45309; display: block; margin-bottom: 0.25rem;">🛠️ {{ t('roadmap.project_milestone') }}</strong>
@@ -262,7 +262,7 @@
 
                 <!-- Grounded Milestone Details: Gaps & Prerequisites -->
                 {% if stage.gaps_addressed or stage.prerequisites or stage.completion_condition %}
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.75rem; font-size: 0.82rem; margin-top: 0.75rem;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 0.75rem; font-size: 0.82rem; margin-top: 0.75rem;">
                     {% if stage.gaps_addressed %}
                     <div style="background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 8px; padding: 0.65rem 0.75rem;">
                         <strong style="color: #166534; display: block; margin-bottom: 0.2rem;">🎯 {{ t('roadmap.gaps_addressed') }}</strong>

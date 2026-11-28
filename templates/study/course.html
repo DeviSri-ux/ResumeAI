@@ -13,10 +13,10 @@
     <!-- TOP CONTEXTUAL NAV (BACK + SEARCH) -->
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.75rem;">
         <a href="{{ url_for('study.study_hub_view') }}" class="back-link" style="display: inline-flex; align-items: center; gap: 0.5rem; color: #0369A1; text-decoration: none; font-size: 0.92rem; font-weight: 700;">
-            <i class="fas fa-arrow-left"></i> &larr; Back to Study Center
+            <i class="fas fa-arrow-left"></i> Back to Study Center
         </a>
         <button type="button" onclick="document.getElementById('navGlobalSearchTrigger')?.click()" class="btn-card-action" style="padding: 0.4rem 0.85rem; font-size: 0.85rem; font-weight: 700; background: #FFFFFF; color: #102A43; border: 1px solid #D7E2EE; border-radius: 8px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.04);">
-            🔍 Search Catalog (Ctrl+K)
+            <i class="fas fa-search"></i> Search Catalog (Ctrl+K)
         </button>
     </div>
 
@@ -76,7 +76,7 @@
                 <!-- Modules within Subject -->
                 {% if subj.modules %}
                     {% for mod in subj.modules %}
-                    <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid var(--study-border); border-radius: 8px; padding: 1.25rem; margin-bottom: 1.25rem;">
+                    <div style="background: #F8FAFC; border: 1px solid var(--study-border); border-radius: 12px; padding: 1.25rem; margin-bottom: 1.25rem;">
                         <div style="font-size: 0.8rem; font-weight: 700; color: #3730A3; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem;">
                             Module {{ loop.index }}: {{ mod.title }}
                         </div>
@@ -88,12 +88,12 @@
 
                         <!-- Topics Grid -->
                         {% if mod.topics %}
-                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.15rem;">
+                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 1.15rem;">
                             {% for topic in mod.topics %}
                             <div class="study-rec-card" style="background: linear-gradient(135deg, rgba(14, 37, 82, 0.9) 0%, rgba(7, 27, 58, 0.95) 100%); border: 1px solid rgba(123, 77, 255, 0.28); border-radius: 16px; padding: 1.25rem; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.15); display: flex; flex-direction: column; justify-content: space-between;">
                                 <div>
                                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem;">
-                                        <span style="font-size: 0.78rem; color: #0E7490; font-weight: 700;">
+                                        <span style="font-size: 0.78rem; color: #7DD3FC; font-weight: 700;">
                                             <i class="fas fa-clock"></i> {{ topic.est_minutes }} min
                                         </span>
                                         <span class="study-category-badge" style="font-size: 0.7rem; font-weight: 700;">

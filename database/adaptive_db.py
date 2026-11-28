@@ -8,16 +8,7 @@ import sqlite3
 import json
 from datetime import datetime, timezone
 from typing import Optional, Dict, Any, List
-from config import Config
-
-
-def get_db_connection():
-    """Create and return a database connection with dict-like row access."""
-    db_path = Config.DATABASE_PATH
-    conn = sqlite3.connect(db_path, timeout=10.0)
-    conn.execute("PRAGMA busy_timeout = 5000")
-    conn.row_factory = sqlite3.Row
-    return conn
+from database.db import get_db_connection
 
 
 def init_adaptive_tables(conn: Optional[sqlite3.Connection] = None):

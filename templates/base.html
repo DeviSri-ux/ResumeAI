@@ -12,9 +12,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     
     <!-- Application Styles -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/design-system.css') }}?v={{ config.BUILD_ID }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v={{ config.BUILD_ID }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/search.css') }}?v={{ config.BUILD_ID }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/design-system.css') }}?v={{ config.ASSET_VERSION }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v={{ config.ASSET_VERSION }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/search.css') }}?v={{ config.ASSET_VERSION }}">
     {% block extra_head %}{% endblock %}
 </head>
 <body class="ref-app-body dark-theme">
@@ -80,15 +80,22 @@
                         <span class="ref-notif-dot" id="navNotifDot"></span>
                     </a>
 
-                    <button type="button" class="ref-header-profile-btn" id="navProfile" title="Profile / Account" onclick="document.getElementById('authModal').style.display='flex'">
-                        <span class="profile-avatar-emoji">👑</span>
+                    <button type="button" class="ref-header-profile-btn" id="navProfile" title="{% if is_authenticated %}{{ current_user_name }}{% if is_demo_user %} (Demo){% endif %}{% else %}Sign In / Account{% endif %}" aria-label="Account and Session">
+                        {% if is_authenticated %}
+                        <span class="profile-avatar-initial">{{ current_user_name[0]|upper }}</span>
+                        {% else %}
+                        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                        {% endif %}
                     </button>
 
                     <a href="{{ url_for('analyzer_view') }}" class="ref-header-cta" id="headerAnalyzeBtn">
                         <span>{{ t('nav.analyze') }} &rarr;</span>
                     </a>
 
-                    <button class="ref-mobile-toggle" id="mobileMenuBtn" aria-label="Toggle Navigation">
+                    <button type="button" class="ref-mobile-toggle" id="mobileMenuBtn" aria-label="Toggle Navigation" aria-expanded="false" aria-controls="globalSidebar">
                         <span></span><span></span><span></span>
                     </button>
                 </div>
@@ -105,18 +112,24 @@
     <div class="ref-layout-shell{% if active_page == 'landing' %} ref-layout-shell--standalone{% endif %}" id="appShell">
         {% if active_page != 'landing' %}
         <!-- DARK NAVY SIDEBAR (~190px - 200px, #071B3A) -->
+        <div class="ref-sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
         <aside class="ref-sidebar" id="globalSidebar">
             <!-- User Profile Box -->
             <div class="ref-sidebar-user-card">
                 <div class="ref-user-avatar">
-                    <span class="avatar-crown-icon">👑</span>
                     <div class="avatar-circle">
-                        <span>{{ (user_name[0] if user_name else 'L')|upper }}</span>
+                        <span>{{ (user_name[0] if user_name else (current_user_name[0] if current_user_name else 'L'))|upper }}</span>
                     </div>
                 </div>
                 <div class="ref-user-meta">
-                    <div class="ref-user-name">{{ user_name or "Learner" }}</div>
-                    <div class="ref-user-title">{{ target_role or "Career Explorer" }}</div>
+                    <div class="ref-user-name">{{ user_name or current_user_name or "Learner" }}</div>
+                    <div class="ref-user-title">
+                        {% if is_demo_user %}
+                            <span class="sidebar-demo-pill">Demo Workspace</span>
+                        {% else %}
+                            {{ target_role or "Career Explorer" }}
+                        {% endif %}
+                    </div>
                 </div>
             </div>
 
@@ -191,6 +204,17 @@
                     </li>
                 </ul>
             </nav>
+            <div class="ref-sidebar-footer">
+                {% if is_authenticated %}
+                <a href="{{ url_for('auth_logout') }}" class="ref-sidebar-auth-btn" id="sidebarLogoutBtn">
+                    Sign Out
+                </a>
+                {% else %}
+                <a href="{{ url_for('login_page') }}" class="ref-sidebar-auth-btn" id="sidebarSignInBtn">
+                    Sign In / Demo
+                </a>
+                {% endif %}
+            </div>
         </aside>
         {% endif %}
 
@@ -234,11 +258,11 @@
                         <span class="ref-logo-text" style="font-size: 1.05rem; font-weight: 800; color: #102A43;">Resume<span class="ref-logo-gradient">AI</span></span>
                         <span style="font-size: 0.85rem; color: #526B84;">&bull; Analyze &bull; Learn &bull; Grow &bull; Build Your Future</span>
                     </div>
-                    <div class="footer-meta" style="font-size: 0.85rem; color: #526B84; display: flex; align-items: center; gap: 1.25rem;">
+                    <div class="footer-meta" style="font-size: 0.85rem; color: #526B84; display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap;">
                         <span>&copy; 2026 ResumeAI</span>
-                        <a href="#" style="color: #405B76; text-decoration: none;">Privacy</a>
-                        <a href="#" style="color: #405B76; text-decoration: none;">Terms</a>
-                        <a href="#" style="color: #405B76; text-decoration: none;">Help</a>
+                        <a href="{{ url_for('privacy_page') }}" style="color: #405B76; text-decoration: none;">Privacy</a>
+                        <a href="{{ url_for('terms_page') }}" style="color: #405B76; text-decoration: none;">Terms</a>
+                        <a href="{{ url_for('help_page') }}" style="color: #405B76; text-decoration: none;">Help</a>
                     </div>
                 </div>
             </footer>
@@ -262,14 +286,38 @@
             </div>
             <div class="modal-body">
                 <div class="session-status-card">
+                    {% if is_authenticated %}
                     <div class="session-status-badge">
                         <span class="status-dot-inline green"></span>
-                        {{ t('auth.active_session') }}
+                        Signed in as {{ current_user_name }}{% if is_demo_user %} (Demo){% endif %}
                     </div>
                     <p class="session-status-note">
-                        {{ t('auth.session_note') }}
+                        Active account: <strong>{{ current_user_email }}</strong>
                     </p>
+                    <div style="display: flex; gap: 0.5rem; margin-top: 0.65rem; flex-wrap: wrap;">
+                        <a href="{{ url_for('dashboard_view') }}" class="btn btn-primary btn-sm" style="flex:1;">Open Workspace &rarr;</a>
+                        <a href="{{ url_for('auth_logout') }}" class="btn btn-secondary btn-sm">Sign Out</a>
+                    </div>
+                    {% else %}
+                    <div class="session-status-badge" style="color: #93C5FD;">
+                        <span class="status-dot-inline" style="background: #38BDF8;"></span>
+                        Candidate Preview Session
+                    </div>
+                    <p class="session-status-note">
+                        Sign in, create an account, or launch the instant Demo Account to explore a pre-loaded career workspace.
+                    </p>
+                    {% endif %}
                 </div>
+
+                <!-- Instant Demo Access -->
+                <form method="POST" action="{{ url_for('auth_demo') }}" class="js-demo-login-form" style="margin-bottom: 1rem;">
+                    <button type="submit" class="btn-modal-demo" id="modalDemoLoginBtn">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                        </svg>
+                        <span>Try Demo Account (Instant Access)</span>
+                    </button>
+                </form>
 
                 <div class="auth-tabs-row">
                     <button type="button" class="auth-tab-btn active" id="tabLoginBtn">{{ t('auth.tab_login') }}</button>

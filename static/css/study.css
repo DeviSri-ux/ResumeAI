@@ -69,11 +69,11 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: #5B21B6;
-    background: rgba(123, 77, 255, 0.2);
+    color: #EDE9FE;
+    background: #3B0764;
     padding: 0.35rem 0.85rem;
     border-radius: 9999px;
-    border: 1px solid rgba(123, 77, 255, 0.45);
+    border: 1px solid rgba(221, 214, 254, 0.45);
     margin-bottom: 0.85rem;
 }
 
@@ -298,7 +298,7 @@
 
 .study-search-box {
     position: relative;
-    min-width: 280px;
+    min-width: min(100%, 280px);
 }
 
 .study-search-input {
@@ -329,7 +329,7 @@
 /* Course Cards Grid */
 .study-courses-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
     gap: 1.5rem;
     margin-bottom: 3rem;
 }

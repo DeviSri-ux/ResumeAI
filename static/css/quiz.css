@@ -75,10 +75,10 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0.35rem 0.85rem;
-    background: rgba(244, 63, 140, 0.2);
-    border: 1px solid rgba(244, 63, 140, 0.45);
+    background: #831843;
+    border: 1px solid rgba(251, 207, 232, 0.45);
     border-radius: 9999px;
-    color: #9D174D;
+    color: #FCE7F3;
     font-size: 0.8rem;
     font-weight: 700;
     text-transform: uppercase;
@@ -96,7 +96,7 @@
 
 .quiz-hero-subtitle {
     font-size: 1.05rem;
-    color: var(--quiz-text-muted);
+    color: #E2E8F0;
     line-height: 1.6;
     margin: 0;
 }
@@ -317,7 +317,7 @@
 /* Topics Grid */
 .quiz-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
     gap: 1.5rem;
     margin-bottom: 3rem;
 }

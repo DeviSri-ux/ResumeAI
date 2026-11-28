@@ -9616,6 +9616,269 @@ code {
     }
 }
 
+/* ==========================================================================
+   SIDEBAR BACKDROP, AUTH FOOTER, DEMO CALLOUTS & DEDICATED AUTH PAGES
+   ========================================================================== */
+.ref-sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 78px 0 0 0;
+    background: rgba(5, 16, 36, 0.55);
+    backdrop-filter: blur(2px);
+    z-index: 850;
+}
+.ref-sidebar-backdrop.open {
+    display: block;
+}
+
+.profile-avatar-initial {
+    font-weight: 800;
+    font-size: 0.92rem;
+    color: #FFFFFF;
+}
+
+.sidebar-demo-pill {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #BAE6FD;
+    background: rgba(22, 140, 255, 0.25);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 9999px;
+    padding: 0.1rem 0.5rem;
+    margin-top: 0.15rem;
+}
+
+.ref-sidebar-footer {
+    margin-top: 1rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.ref-sidebar-auth-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 0.55rem 0.85rem;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #E8F1FF;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+.ref-sidebar-auth-btn:hover {
+    background: rgba(22, 140, 255, 0.25);
+    border-color: rgba(56, 189, 248, 0.55);
+    color: #FFFFFF;
+}
+
+.btn-modal-demo {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1rem;
+    border-radius: 10px;
+    border: 1px solid rgba(56, 189, 248, 0.5);
+    background: linear-gradient(135deg, #0EA5E9 0%, #2563EB 100%);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
+    transition: transform 0.15s ease, filter 0.15s ease;
+}
+.btn-modal-demo:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+}
+.btn-modal-demo:disabled {
+    opacity: 0.75;
+    cursor: wait;
+}
+
+/* Dedicated /login & /signup pages */
+.auth-page-shell {
+    min-height: calc(100vh - 160px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2.5rem 1.25rem;
+    background: #F4F8FD;
+}
+.auth-page-card {
+    width: 100%;
+    max-width: 460px;
+    background: #FFFFFF;
+    border: 1px solid #D7E2EE;
+    border-radius: 18px;
+    padding: 2rem 2rem 1.75rem;
+    box-shadow: 0 12px 32px rgba(16, 42, 67, 0.08);
+}
+.auth-page-header {
+    text-align: center;
+    margin-bottom: 1.4rem;
+}
+.auth-page-icon {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 0.85rem;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #168CFF, #0E4C97);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 16px rgba(22, 140, 255, 0.25);
+}
+.auth-page-title {
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: #102A43;
+    margin: 0 0 0.35rem;
+}
+.auth-page-subtitle {
+    font-size: 0.9rem;
+    color: #405B78;
+    margin: 0;
+    line-height: 1.5;
+}
+.auth-page-banner {
+    background: #EFF6FF;
+    border: 1px solid #BFDBFE;
+    border-radius: 12px;
+    padding: 0.9rem 1rem;
+    margin-bottom: 1.2rem;
+    font-size: 0.85rem;
+    color: #102A43;
+}
+.auth-page-banner span {
+    display: block;
+    color: #405B78;
+    margin-top: 0.15rem;
+}
+.auth-demo-callout {
+    background: #F0F7FF;
+    border: 1px solid #BFDBFE;
+    border-radius: 12px;
+    padding: 1rem 1.1rem;
+    margin-bottom: 1.25rem;
+}
+.auth-demo-badge {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #1D4ED8;
+    background: #DBEAFE;
+    padding: 0.15rem 0.55rem;
+    border-radius: 9999px;
+    margin-bottom: 0.4rem;
+}
+.auth-demo-copy p {
+    font-size: 0.83rem;
+    color: #294765;
+    margin: 0 0 0.75rem;
+    line-height: 1.45;
+}
+.btn-demo-login {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.68rem 1rem;
+    border-radius: 10px;
+    border: none;
+    background: linear-gradient(135deg, #168CFF 0%, #1D4ED8 100%);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(22, 140, 255, 0.28);
+    transition: transform 0.12s ease, filter 0.15s ease;
+}
+.btn-demo-login:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.05);
+}
+.auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 1rem 0;
+    color: #526B84;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+.auth-divider::before,
+.auth-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: #E2E8F0;
+}
+.auth-page-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+}
+.auth-page-label {
+    display: block;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #102A43;
+    margin-bottom: 0.35rem;
+}
+.auth-page-input {
+    width: 100%;
+    padding: 0.65rem 0.85rem;
+    border-radius: 10px;
+    border: 1px solid #CBD5E1;
+    background: #FFFFFF;
+    color: #102A43;
+    font-family: inherit;
+    font-size: 0.92rem;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.auth-page-input:focus {
+    border-color: #168CFF;
+    box-shadow: 0 0 0 3px rgba(22, 140, 255, 0.15);
+}
+.auth-page-footer-note {
+    margin: 1.25rem 0 0;
+    text-align: center;
+    font-size: 0.86rem;
+    color: #405B78;
+}
+.auth-page-footer-note a {
+    color: #1668C4;
+    font-weight: 700;
+}
+
+@media (max-width: 540px) {
+    .modal-dialog {
+        padding: 1.5rem 1.25rem;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+    .auth-page-card {
+        padding: 1.5rem 1.25rem;
+    }
+}
+
+
 
 
 

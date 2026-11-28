@@ -100,7 +100,7 @@
     </div>
     {% else %}
     <div class="runner-card" style="text-align: center; padding: 3rem;">
-        <h3 style="color: #fff; margin-bottom: 1rem;">Quiz Session Complete</h3>
+        <h3 style="color: #102A43; margin-bottom: 1rem;">Quiz Session Complete</h3>
         <p style="color: var(--quiz-text-muted); margin-bottom: 1.5rem;">All questions have been evaluated.</p>
         <a href="{{ url_for('quiz.quiz_result_view', session_id=state.session_id) }}" class="btn-daily-start">
             View Assessment Results &rarr;

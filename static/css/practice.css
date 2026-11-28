@@ -87,10 +87,10 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0.35rem 0.85rem;
-    background: rgba(255, 138, 0, 0.2);
-    border: 1px solid rgba(255, 138, 0, 0.45);
+    background: #7C2D12;
+    border: 1px solid rgba(253, 230, 138, 0.45);
     border-radius: 9999px;
-    color: #9A3412;
+    color: #FEF3C7;
     font-size: 0.8rem;
     font-weight: 700;
     text-transform: uppercase;
@@ -340,7 +340,7 @@
 /* Explore Topics Grid */
 .practice-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
     gap: 1.5rem;
     margin-bottom: 3rem;
 }
@@ -587,10 +587,14 @@
 }
 
 .revision-concept {
-    font-size: 1.1rem;
+    font-size: 1.08rem;
     color: #FFFFFF;
     margin-bottom: 1.25rem;
-    line-height: 1.5;
+    line-height: 1.6;
+}
+
+.revision-card .revision-concept {
+    color: #12315B;
 }
 
 .revision-list {
@@ -617,14 +621,14 @@
 
 .difficulty-picker {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
     gap: 1rem;
     margin-bottom: 2rem;
 }
 
 .diff-radio-label {
-    background: rgba(15, 23, 42, 0.6);
-    border: 1px solid var(--prac-border);
+    background: #F8FAFC;
+    border: 1.5px solid var(--prac-border);
     border-radius: 10px;
     padding: 1.25rem;
     cursor: pointer;
@@ -637,13 +641,14 @@
 }
 
 .diff-radio-label:hover {
-    border-color: rgba(56, 189, 248, 0.4);
-    background: rgba(30, 41, 59, 0.6);
+    border-color: rgba(255, 138, 0, 0.55);
+    background: #FFF7ED;
 }
 
 .diff-radio-label.active {
     border-color: var(--prac-primary);
-    background: rgba(56, 189, 248, 0.12);
+    background: #FFF7ED;
+    box-shadow: 0 4px 12px rgba(255, 138, 0, 0.14);
 }
 
 .diff-radio-label input {
@@ -651,14 +656,14 @@
 }
 
 .diff-name {
-    font-weight: 700;
-    color: #FFFFFF;
+    font-weight: 800;
+    color: #102A43;
     font-size: 1.05rem;
 }
 
 .diff-desc {
-    font-size: 0.8rem;
-    color: #FFFFFF;
+    font-size: 0.82rem;
+    color: #405B78;
 }
 
 /* =============================================================================
